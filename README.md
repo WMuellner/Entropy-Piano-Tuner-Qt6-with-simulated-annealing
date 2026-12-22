@@ -1,6 +1,5 @@
-# Entropy Piano Tuner (Fork from Qt6 with approvements, simulated annealing process, and upgrade to FFTW3.3.11)
-
-This is a fork of the Entropy Piano Tuner project, updated to support **FFTW 3.3.11** with oignial cmake within Qt 6.20
+# Entropy Piano Tuner (Fork from Qt6 with approvements)
+This is a fork of the Entropy Piano Tuner project, updated to support **FFTW 3.3.11** with original cmake within Qt 6.12
 
 ## Information
 This fork was taken from the QT6 port at https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6
@@ -8,11 +7,11 @@ This fork was taken from the QT6 port at https://github.com/smcoppola/Entropy-Pi
 ## Key Changes in this Fork (simulated annealing algorithm)
 This version of the project has added a new optimization algorithm based on the 'simulated annealing' process.
 
-- **Addition of a new simulated annealing process:** automatic tuning of start temperature and adaption during re-heating process
+- **Added new simulated annealing algorithm:** automatic tuning of start temperature and adaption during re-heating process
 - **Audio API Updates**: Correction of some initialization issues with the audio player
 - **adding of newest FFT algorithms:** included FFT 3.3.11 from https://www.fftw.org/download.html, with original cmake environment embedded into qmake.
+- **TuningCurve display:** added cent scale at both sides of the tuning curve
 
-- **Encoding**: Removed dependencies on `QTextCodec` as Qt 6 defaults to UTF-8.
 - **Modern Regex**: Migrated from `QRegExp` to `QRegularExpression`.
 - **Dependency Updates**: Compatible with **Qwt 6.2+**, **FFTW3**, and **libuv**.
 

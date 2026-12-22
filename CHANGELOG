@@ -1,3 +1,14 @@
+entropypianotuner (1.3.0) stable - WINDOWS version only (2026)
+	* added special 'Simulated Annealing' algorithm
+	* display bugs fixed
+	* scale-text on tuning curve added
+	* info-dialog can stay open by 'apply' changes
+	* a fews more supported languages and texts adapted
+	* added most recent fftw3, w. SSE and MIMD support
+	* audio bug fixes
+
+-- Walter Müllner (1.3.0), Windows only
+
 entropypianotuner (1.2.0) stable; urgency=medium
 
   * Disabled all context menus on the tool bars (Closes: #32)

@@ -128,6 +128,12 @@ void AudioRecorder::resetInputLevelControl()
 void AudioRecorder::setMuted (bool muted)
 {
     mMuted = muted;
+    if (mMuted)
+    {
+        mSlidingLevel = 0;
+        MessageHandler::send<MessageRecorderEnergyChanged>(
+                    MessageRecorderEnergyChanged::LevelType::LEVEL_INPUT, 0);
+    }
 }
 
 //-----------------------------------------------------------------------------

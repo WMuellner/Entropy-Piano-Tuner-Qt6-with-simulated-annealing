@@ -210,19 +210,53 @@ void TuningCurveGraphDrawer::manuallyEditTuningCurveByClick (double relX, double
 
 void TuningCurveGraphDrawer::drawGrid ()
 {
-    // Draw a horizontal background line for each 10 cents
-    for (int cents=-rangeInCents+1; cents<rangeInCents; cents++)
-        if (cents%10==0 or (abs(cents)<10 and mOperationMode==MODE_TUNING))
+    // Draw horizontal background lines (10 cents) and 5-cent scale ticks on left & right edges
+    for (int cents = -rangeInCents + 1; cents < rangeInCents; cents++)
+    {
+        if (cents % 10 == 0 || (abs(cents) < 10 && mOperationMode == MODE_TUNING))
         {
             double y = convertCentsToY(cents);
             auto type = (cents ? centlines : middleline);
             mGraphics->drawLine(0, y, 1, y, type)->setItemRole(ROLE_GRID);
         }
+
+        // 5-cent and 10-cent scale ticks + labels (+50, +25, 0, -25, -50) outside left & right borders
+        if (cents % 5 == 0)
+        {
+            double y = convertCentsToY(cents);
+            bool isLabelStep = (cents % 25 == 0);
+            bool isTenStep = (cents % 10 == 0);
+            bool isFiftyOrZero = (cents == 0 || abs(cents) == 50);
+
+            double tickLen = isLabelStep ? 0.008 : (isTenStep ? 0.005 : 0.0025);
+            PenType tickPen = isFiftyOrZero ? GraphicsViewAdapter::PEN_MEDIUM_BLACK
+                                            : ((isLabelStep || isTenStep) ? GraphicsViewAdapter::PEN_THIN_DARK_GRAY
+                                                                          : GraphicsViewAdapter::PEN_THIN_LIGHT_GRAY);
+
+            if (GraphicsItem *leftTick = mGraphics->drawLine(-tickLen, y, 0.0, y, tickPen))
+                leftTick->setItemRole(ROLE_GRID);
+            if (GraphicsItem *rightTick = mGraphics->drawLine(1.0, y, 1.0 + tickLen, y, tickPen))
+                rightTick->setItemRole(ROLE_GRID);
+
+            // Zahlen-Labels nur bei +50, +25, 0, -25, -50 (luftig & gut lesbar)
+            if (isLabelStep)
+            {
+                std::string label = (cents > 0 ? "+" : "") + std::to_string(cents);
+                PenType textPen = isFiftyOrZero ? GraphicsViewAdapter::PEN_THIN_BLACK
+                                                : GraphicsViewAdapter::PEN_THIN_DARK_GRAY;
+                if (GraphicsItem *leftText = mGraphics->drawText(-tickLen, y, label, textPen))
+                    leftText->setItemRole(ROLE_GRID);
+                if (GraphicsItem *rightText = mGraphics->drawText(1.0 + tickLen, y, label, textPen))
+                    rightText->setItemRole(ROLE_GRID);
+            }
+        }
+    }
+
     // Draw vertical lines according to the keys
     if (mNumberOfKeys > 0) {
         const double dx = 1.0 / mNumberOfKeys;
         for (int i = 0; i <= mNumberOfKeys; i++)
-            mGraphics->drawLine(i*dx, 0,i*dx, 1, gridcolor)->setItemRole(ROLE_GRID);
+            mGraphics->drawLine(i*dx, 0, i*dx, 1, gridcolor)->setItemRole(ROLE_GRID);
     }
 
     // Draw green background in tuning mode

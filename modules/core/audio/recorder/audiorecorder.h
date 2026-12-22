@@ -61,17 +61,13 @@ public:
     Stroboscope *getStroboscope() {return &mStroboscope;}
     void setStandby (bool flag) { mStandby = flag; }
     void setWaitingFlag (bool flag) { mWaiting = flag; }
+
+    void setMuted(bool muted);              // Mute the input device
+
 private:
 
     virtual int64_t read(char *, int64_t) override final {return 0;}
     virtual int64_t write(const char *data, int64_t max_bytes) override final;
-
-
-    void setMuted(bool muted);              // Mute the input device
-
-
-
-
 
     // The implementation calls the following functions:
     void pushRawData (const PacketType &data);

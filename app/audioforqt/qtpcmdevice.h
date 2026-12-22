@@ -18,8 +18,9 @@ public:
     void setDevice(PCMDevice *device);
     PCMDevice *getDevice() const {return mDevice;}
 
+	virtual bool isSequential() const override {return true;}
+    virtual qint64 bytesAvailable() const override { return 4096 + QIODevice::bytesAvailable(); }
 
-    virtual bool isSequential() const override {return false;}
 private:
     virtual qint64 readData(char *data, qint64 maxSize) override final;
     virtual qint64 writeData(const char *data, qint64 maxSize) override final;

@@ -23,11 +23,18 @@
 
 #include "fourierspectrumgraphdrawer.h"
 
+#include "../messages/messagekeyselectionchanged.h"
+#include "../messages/messagekeydatachanged.h"
+#include "../piano/key.h"
+
 #include "../messages/messagenewfftcalculated.h"
 #include "../messages/messagefinalkey.h"
 #include "../messages/messageprojectfile.h"
 #include "../messages/messagemodechanged.h"
 #include "../math/mathtools.h"
+
+
+
 
 const double FourierSpectrumGraphDrawer::updateInterval = 1.0;
 
@@ -46,10 +53,11 @@ FourierSpectrumGraphDrawer::FourierSpectrumGraphDrawer(GraphicsViewAdapter *grap
       mKeyNumberOfA4(0),
       mNumberOfKeys(-1),
       mSamplingRate(0),
-      mCurrentOperationMode(MODE_IDLE)
+      mCurrentOperationMode(MODE_IDLE),
+      mSelectedKey(nullptr),
+      mSelectedKeyIndex(-1)
 {
 }
-
 
 //-----------------------------------------------------------------------------
 //                           Draw the spectrum
@@ -92,14 +100,13 @@ void FourierSpectrumGraphDrawer::draw()
 
 void FourierSpectrumGraphDrawer::updateSpectrum()
 {
-    // delete old peaks and chart
+    // delete old peaks and charts
     // ==========================================================================
 
-    GraphicsItem *item = mGraphics->getGraphicItemByRole(ROLE_CHART);
-    if (item)
+    GraphicItemsList chartItems = mGraphics->getGraphicItemsByRole(ROLE_CHART);
+    for (GraphicsItem *chartItem : chartItems)
     {
-        delete item;
-        item = nullptr;
+        delete chartItem;
     }
 
     GraphicItemsList peakItems = mGraphics->getGraphicItemsByRole(ROLE_PEAK);
@@ -108,64 +115,132 @@ void FourierSpectrumGraphDrawer::updateSpectrum()
         delete peakItem;
     }
 
-    // draw new peaks and chart
-    // ==========================================================================
+    GraphicsItem *item = nullptr;
 
+    if (mConcertPitch <= 0 or mNumberOfKeys <= 0) return;
 
-    // check if data is available, otherwise quit
-    if (not mPolygon) return;
-
-    // lambda function mapping the frequency to an x-coodinate in [0,1]:
-    const double a = (mKeyNumberOfA4+0.5)/mNumberOfKeys;
+    // lambda function mapping the frequency to an x-coordinate in:
+    const double a = (mKeyNumberOfA4 + 0.5) / mNumberOfKeys;
     const double b = 12.0 / mNumberOfKeys / MathTools::LOG2;
-    auto xposition = [a,b,this] (double f) { return a + b*log(f/mConcertPitch); };
-
-
-    // MARK PEAKS AS THIN BLUE DOTS IN THE BACKGROUND (mKey needed)
+    auto xposition = [a, b, this](double f) { return a + b * log(f / mConcertPitch); };
 
     const double exponent = 0.3; // magnify low power spectral lines nonlinearly
 
-    if (mCurrentOperationMode == MODE_RECORDING) if (mKey)
+    // FALL 1: Live-Spektrum während der Aufnahme (wenn mPolygon vorhanden ist)
+    if (mPolygon)
     {
-        Key::PeakListType peaks = mKey->getPeaks();
-        for (auto p : peaks)
+        if (mCurrentOperationMode == MODE_RECORDING && mKey)
         {
-            double x = xposition(p.first);
-
-            // Search for the corresponding peaks in the polygon:
-            auto pos1 = mPolygon->begin();
-            while (pos1!=mPolygon->end() and pos1->first < p.first*0.995) pos1++;
-            auto pos2 = pos1;
-            while (pos2!=mPolygon->end() and pos2->first < p.first*1.005) pos2++;
-            auto comp = [] (const std::pair<double,double> &a, const std::pair<double,double> &b)
-                { return a.second < b.second; };
-            auto maxelem = std::max_element(pos1,pos2, comp);
-            if (maxelem != mPolygon->end())
+            Key::PeakListType peaks = mKey->getPeaks();
+            for (auto p : peaks)
             {
-                double y = 1-0.95*pow(maxelem->second, exponent);
-                const double dx=0.003;
-                const double dy=0.02;
-                item = mGraphics->drawFilledRect(x-dx/2,y-dy/2,dx,dy,
-                                                 GraphicsViewAdapter::PEN_THIN_TRANSPARENT,
-                                                 GraphicsViewAdapter::FILL_BLUE);
-                if (item) item->setItemRole(ROLE_PEAK);
+                double x = xposition(p.first);
+                auto pos1 = mPolygon->begin();
+                while (pos1 != mPolygon->end() && pos1->first < p.first * 0.995) pos1++;
+                auto pos2 = pos1;
+                while (pos2 != mPolygon->end() && pos2->first < p.first * 1.005) pos2++;
+                auto comp = [](const std::pair<double, double> &a, const std::pair<double, double> &b)
+                    { return a.second < b.second; };
+                auto maxelem = std::max_element(pos1, pos2, comp);
+                if (maxelem != mPolygon->end())
+                {
+                    double y = 1.0 - 0.95 * pow(maxelem->second, exponent);
+                    const double dx = 0.003;
+                    const double dy = 0.02;
+                    item = mGraphics->drawFilledRect(x - dx / 2, y - dy / 2, dx, dy,
+                                                     GraphicsViewAdapter::PEN_THIN_TRANSPARENT,
+                                                     GraphicsViewAdapter::FILL_BLUE);
+                    if (item) item->setItemRole(ROLE_PEAK);
+                }
             }
         }
+
+        std::vector<GraphicsViewAdapter::Point> points;
+        for (auto &p : *mPolygon)
+        {
+            double x = xposition(p.first);
+            if (x >= 0 && x <= 1) points.push_back({x, 1.0 - 0.95 * pow(p.second, exponent)});
+        }
+        item = mGraphics->drawChart(points, GraphicsViewAdapter::PEN_THIN_RED);
+        if (item) item->setItemRole(ROLE_CHART);
+        return;
     }
 
-    // DRAW SPECTRUM
-
-    std::vector<GraphicsViewAdapter::Point> points;
-    EptAssert(mConcertPitch > 0,"concert pitch should be positive");
-    EptAssert(mNumberOfKeys > 0,"invalid number of keys");
-
-    for (auto &p : *mPolygon)
+     // FALL 2: Gespeichertes Spektrum der ausgewählten Taste, verschoben auf die berechnete Ziel-Tonhöhe
+    if (mSelectedKey && mSelectedKey->isRecorded())
     {
-        double x=xposition(p.first);
-        if (x>=0 and x<=1) points.push_back({x, 1-0.95*pow(p.second,exponent)});
+        const Key::SpectrumType &spec = mSelectedKey->getSpectrum();
+        if (spec.empty()) return;
+
+        double fRec = mSelectedKey->getRecordedFrequency();
+        double fTarget = mSelectedKey->getComputedFrequency();
+        double shiftRatio = (fRec > 0.0 && fTarget > 0.0) ? (fTarget / fRec) : 1.0;
+
+        // Maximalwert im Spektrum für saubere Normierung ermitteln
+        double maxVal = *std::max_element(spec.begin(), spec.end());
+        if (maxVal <= 0.0) return;
+
+        // 1. Aufgenommenes Originalspektrum als blaue Referenzkurve (falls Zielkurve abweicht)
+        if (fRec > 0.0 && fTarget > 0.0 && std::abs(fTarget - fRec) > 0.01)
+        {
+            std::vector<GraphicsViewAdapter::Point> origPoints;
+            origPoints.reserve(spec.size() / 4 + 1);
+            for (int i = 0; i < static_cast<int>(spec.size()); i += 4)
+            {
+                double fOrig = Key::IndexToFrequency(i);
+                double x = xposition(fOrig);
+                if (x >= 0.0 && x <= 1.0)
+                {
+                    double norm = spec[i] / maxVal;
+                    origPoints.push_back({x, 1.0 - 0.95 * pow(norm, exponent)});
+                }
+            }
+            GraphicsItem *origItem = mGraphics->drawChart(origPoints, GraphicsViewAdapter::PEN_THIN_BLUE);
+            if (origItem)
+            {
+                origItem->setItemRole(ROLE_CHART);
+                origItem->setZOrder(-0.5);
+            }
+        }
+
+        // 2. Verschobene Teilton-Peaks als blaue Marker einzeichnen
+        for (const auto &p : mSelectedKey->getPeaks())
+        {
+            double fShifted = p.first * shiftRatio;
+            double x = xposition(fShifted);
+            if (x >= 0.0 && x <= 1.0)
+            {
+                int idx = Key::FrequencyToIndex(p.first);
+                double amp = (idx >= 0 && idx < static_cast<int>(spec.size())) ? (spec[idx] / maxVal) : 0.0;
+                if (amp > 0.0)
+                {
+                    double y = 1.0 - 0.95 * pow(amp, exponent);
+                    const double dx = 0.003;
+                    const double dy = 0.02;
+                    item = mGraphics->drawFilledRect(x - dx / 2, y - dy / 2, dx, dy,
+                                                     GraphicsViewAdapter::PEN_THIN_TRANSPARENT,
+                                                     GraphicsViewAdapter::FILL_BLUE);
+                    if (item) item->setItemRole(ROLE_PEAK);
+                }
+            }
+        }
+
+        // Logarithmisch gebinntes Ziel-Spektrum als rote Kurve zeichnen (Schrittweite 4 Cent für flüssige Performance auf Mobilgeräten)
+        std::vector<GraphicsViewAdapter::Point> points;
+        points.reserve(spec.size() / 4 + 1);
+        for (int i = 0; i < static_cast<int>(spec.size()); i += 4)
+        {
+            double fShifted = Key::IndexToFrequency(i) * shiftRatio;
+            double x = xposition(fShifted);
+            if (x >= 0.0 && x <= 1.0)
+            {
+                double norm = spec[i] / maxVal;
+                points.push_back({x, 1.0 - 0.95 * pow(norm, exponent)});
+            }
+        }
+        item = mGraphics->drawChart(points, GraphicsViewAdapter::PEN_THIN_RED);
+        if (item) item->setItemRole(ROLE_CHART);
     }
-    item = mGraphics->drawChart(points, GraphicsViewAdapter::PEN_THIN_RED);
-    if (item) item->setItemRole(ROLE_CHART);
 }
 
 
@@ -194,22 +269,50 @@ void FourierSpectrumGraphDrawer::handleMessage(MessagePtr m)
     {
     case Message::MSG_PROJECT_FILE:
     {
-        // Update local parameter
         auto mpf(std::static_pointer_cast<MessageProjectFile>(m));
         mConcertPitch = mpf->getPiano().getConcertPitch();
         mNumberOfKeys = mpf->getPiano().getKeyboard().getNumberOfKeys();
         mKeyNumberOfA4 = mpf->getPiano().getKeyboard().getKeyNumberOfA4();
         mPolygon.reset();
+        mSelectedKey = nullptr;
+        mSelectedKeyIndex = -1;
         redraw(true);
         break;
     }
     case Message::MSG_MODE_CHANGED:
     {
-        // Update operation mode
         auto mmc(std::static_pointer_cast<MessageModeChanged>(m));
         mCurrentOperationMode = mmc->getMode();
+        if (mCurrentOperationMode != MODE_RECORDING)
+        {
+            mPolygon.reset();
+            updateSpectrum();
+        }
         break;
     }
+    case Message::MSG_KEY_SELECTION_CHANGED:
+    {
+        auto mksc(std::static_pointer_cast<MessageKeySelectionChanged>(m));
+        mSelectedKey = mksc->getKey();
+        mSelectedKeyIndex = mksc->getKeyNumber();
+        if (mCurrentOperationMode != MODE_RECORDING)
+        {
+            mPolygon.reset();
+            updateSpectrum();
+        }
+        break;
+    }
+    case Message::MSG_KEY_DATA_CHANGED:
+    {
+        auto mkdc(std::static_pointer_cast<MessageKeyDataChanged>(m));
+        if (mSelectedKey && mkdc->getIndex() == mSelectedKeyIndex &&
+            mCurrentOperationMode != MODE_RECORDING)
+        {
+            updateSpectrum();
+        }
+        break;
+    }
+
     case Message::MSG_NEW_FFT_CALCULATED:
     {
         // Update mPolygon
@@ -233,6 +336,8 @@ void FourierSpectrumGraphDrawer::handleMessage(MessagePtr m)
         // Clear everything, cancel spectrum
         mPolygon.reset();
         mKey.reset();
+        mSelectedKey = nullptr;
+        mSelectedKeyIndex = -1;
         redraw(true);
         break;
     case Message::MSG_CALCULATION_PROGRESS:

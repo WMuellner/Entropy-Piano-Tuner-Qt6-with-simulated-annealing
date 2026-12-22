@@ -1,0 +1,118 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 4.3.7.2 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="2015-07-20T15:09:55.466202060"/>
+	<style type="text/css">
+		td p { color: #000000 }
+		h1 { color: #000000 }
+		p { color: #000000 }
+	</style>
+</head>
+<body lang="ko-KR" text="#000000" dir="ltr" style="background: transparent">
+<h1 align="center"><i>Entropy Piano Tuner</i></h1>
+<p align="center"><font color="#800000"><font size="4" style="font-size: 14pt"><i><b>빠른 시작 가이드</b></i></font></font></p>
+<p><i>Entropy Piano Tuner(EPT)에 오신 것을 환영합니다. 이 애플리케이션을 통해 주파수 스펙트럼의 무질서도(엔트로피)를 최소화하는 <a href="http://sbfisica.org.br">새로운 전자식 피아노 조율 방법</a>을 테스트할 수 있습니다. 이 문서는 시작하기 위한 간단한 안내서입니다. 자세한 내용은 <a href="#">사용 설명서</a>를 다운로드하여 참조하십시오.</i></p>
+<hr/>
+
+<table width="100%" cellpadding="8" cellspacing="0">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<tr valign="top">
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#" target="_top"><span style="text-decoration: none"><b><span style="background: transparent">홈</span></b></span></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="https://youtube.com"><span style="text-decoration: none"><b><span style="background: transparent">동영상</span></b></span></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#"><span style="text-decoration: none"><font size="3" style="font-size: 12pt"><b><span style="background: transparent">설명서</span></b></font></span></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#license"><span style="text-decoration: none"><b><span style="background: transparent">라이선스</span></b></span></a></p>
+		</td>
+	</tr>
+</table>
+<hr/>
+
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<tr valign="top">
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#first steps"><font color="#800000"><span style="text-decoration: none"><font size="3" style="font-size: 12pt"><b><span style="background: transparent">시작</span></b></font></span></font></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#recording"><font color="#800000"><span style="text-decoration: none"><b><span style="background: transparent">녹음</span></b></span></font></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#calculating"><font color="#800000"><span style="text-decoration: none"><b><span style="background: transparent">계산</span></b></span></font></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#tuning"><font color="#800000"><span style="text-decoration: none"><b><span style="background: transparent">조율</span></b></span></font></a></p>
+		</td>
+	</tr>
+</table>
+<hr/>
+
+<p style="margin-top: 0.42cm"><a name="installation"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b><br>하드웨어 요구 사항 및 설치</b></font></font></p>
+<p><b>컴퓨터: </b><span style="font-weight: normal">EPT는 대부분의 노트북과 태블릿 컴퓨터, 심지어 스마트폰에서도 실행됩니다. </span></p>
+<p><b>마이크: </b>튜너를 작동하려면 품질이 좋은 외장 마이크가 필요합니다. 평탄한 주파수 응답 특성을 가진 저잡음 콘덴서 마이크를 권장합니다. 태블릿이나 스마트폰의 내장 마이크도 테스트용으로 사용할 수 있지만, 저음역과 고음역에서는 제대로 작동하지 않을 수 있습니다.</p>
+<p><b>헤드폰:</b> 선택 사항으로 일반 헤드폰을 사용하면 녹음된 음을 확인하는 데 유용합니다. 헤드폰을 사용하지 않는 경우, 마이크를 통한 의도치 않은 하울링(피드백)을 방지하기 위해 기기의 스피커를 음소거해야 합니다.</p>
+<p><b>MIDI 키보드: </b>선택 사항으로 기기에 MIDI 키보드를 연결하면 계산된 조율 결과를 미리 연주하여 들어볼 수 있습니다. 그러나 조율을 위해 MIDI 키보드가 반드시 필요한 것은 아닙니다.</p>
+<p><b>설치:</b> Entropy Piano Tuner는 OS-X, iOS, Android, Windows 및 Linux에서 사용할 수 있습니다. <a href="#">다운로드 페이지</a>를 방문하십시오.</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>첫 단계</b></font></font></p>
+<p>마이크를 연결하고 EPT를 시작합니다. VU 미터가 마이크에 반응하고 입력 레벨이 자동으로 조정되는지 확인하십시오. 악기를 처음 조율하는 경우 <i>파일-새로 만들기</i>를 선택하고 표준 음고(기준 주파수)를 지정한 뒤 필요한 정보를 입력합니다. 왼쪽 도구 모음을 통해 마우스 클릭이나 TAB 키로 선택할 수 있는 네 가지 작동 모드 간에 전환할 수 있습니다. 이러한 작동 모드는 조율 절차의 세 가지 주요 단계에 해당합니다:</p>
+<ul>
+	<li/>
+<p>피아노의 모든 건반 녹음.</p>
+	<li/>
+<p>엔트로피 최적화된 조율 계산.</p>
+	<li/>
+<p>전자식 지원을 통한 수동 피아노 조율.</p>
+</ul>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="recording"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>1. 녹음</b></font></font></p>
+<p>녹음 모드를 선택하고 건반을 녹음하기 위해 피아노의 모든 건반을 왼쪽에서 오른쪽으로 차례대로 칩니다. VU 미터가 'on' 표시를 넘어가면 녹음이 시작되고 'off' 표시 아래로 내려가면 중지됩니다. 누른 건반은 자동으로 인식됩니다. 건반 위에는 배음(부분음)이 빨간색 선으로 표시된 주파수 스펙트럼이 나타납니다.</p>
+<p>빨간색 녹음 기호가 사라질 때까지 피아노 건반을 누른 상태로 유지하고 데이터 처리가 완료될 때까지 기다려 주십시오. 헤드폰을 사용하는 경우, 녹음이 성공하면 같은 음높이의 짧은 에코음이 들립니다. 해당 건반에는 녹색 체크 표시가 나타납니다.</p>
+<p>특정 음을 다시 녹음하려면 마우스 클릭이나 화살표 키를 사용하여 해당 건반을 선택합니다. 저음역이나 고음역 등에서 건반이 올바르게 인식되지 않는 경우, 건반을 두 번 클릭하거나 Enter 키를 눌러 인식을 강제할 수 있습니다.</p>
+<p>각 녹음이 끝나면 EPT는 녹음된 신호의 품질을 표시합니다. 이 품질이 최대치일 필요는 없지만 건반마다 완만하게 변해야 합니다. 한 음에 여러 현이 있는 경우, 다른 현들은 뮤트(약음) 처리하고 한 현만 녹음하는 것이 좋습니다.</p>
+<p>녹음하는 동안 스펙트럼 위에 두 개의 곡선이 나타납니다. 파란색 마커는 평균율 대비 측정된 음높이를 나타냅니다. 반대로 회색 마커는 위아래가 뒤집힌 형태로 표시된 비조화성(inharmonicity)을 정량화합니다. 대각선으로 교차하는 두 현 구간의 경계에서의 단차를 제외하면, 비조화성 수준은 완만하게 변해야 합니다. 최고 옥타브에서는 비조화성이 측정되지 않습니다.</p>
+<p>모든 건반에 녹색 체크 표시가 나타나면 작업을 저장하십시오(<i>파일-다른 이름으로 저장...</i> 사용). MIDI 키보드를 사용하면 녹음된 건반을 청각적으로 확인할 수 있습니다.</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="calculating"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>2. 계산</b></font></font></p>
+<p>계산 모드로 이동하여 엔트로피 최소화(Entropy minimizer)를 선택하고 계산을 시작합니다. 조율 곡선 창에서 조율 과정이 어떻게 진행되는지 모니터링할 수 있습니다. 보시는 바와 같이 알고리즘은 녹색 마커로 표시되는 조율 곡선을 생성합니다. 더 이상 큰 변화가 없으면 계산 과정을 중지해도 됩니다.</p>
+<p>이제 MIDI 키보드로 연주하여 계산된 조율 결과를 테스트할 수 있습니다. 여기서 EPT는 비조화성을 고려하여 녹음된 소리를 바탕으로 인공적인 소리를 합성합니다. 특정 건반이 명백하게 조율이 맞지 않는다고 판단되면, 마우스를 이용해 해당 녹색 마커를 움직여 수정할 수 있습니다.</p>
+<p>계산이 성공적으로 완료되면 프로젝트를 다시 저장해야 합니다.</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="tuning"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>3. 조율</b></font></font></p>
+<p>이제 조율 모드로 전환합니다. 여기서 EPT는 일반 조율기와 동일한 방식으로 작동합니다. 그러나 비조화성이 반영되어 있으므로, 녹음했던 바로 그 악기에서만 작동합니다.</p>
+<p>현을 조율하려면 분석기(Analyzer) 창의 직사각형 마커를 중앙으로 맞추십시오. 또는 빨간색 마커를 중앙의 녹색으로 강조 표시된 영역으로 이동시키십시오. 한 음에 여러 현이 있는 건반의 경우, 먼저 한 현을 조율한 다음 나머지 현들은 첫 번째 현에 맞추어 청각으로 조율하는 것이 좋습니다.</p>
+<p>조율 모드에서 EPT는 조율 중인 건반을 자동으로 인식합니다. 동시에 헤드폰에서 현의 소리와 일치해야 하는 합성음이 생성됩니다. 마찬가지로 특정 건반을 선택하여 인식을 강제할 수도 있습니다.</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="license"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>라이선스 / 면책 조항</b></font></font></p>
+<p>Entropy Piano Tuner는 완전히 <b>무료</b>이며 개인적 목적뿐만 아니라 상업적 목적으로도 사용할 수 있습니다. 이 소프트웨어는 <a href="https://gnu.org">GNU-GPL 라이선스</a>에 따라 <span style="font-weight: normal">오픈 소스</span> 소프트웨어로 배포됩니다. <font color="#800000"><b>피아노 조율은 수년간의 포괄적인 전문 교육이 필요한 매우 정교한 작업임을 알려드립니다. 부적절한 조율은 악기에 심각한 손상을 입힐 수 있습니다. 본 프로그램의 사용에 따른 모든 책임은 사용자 본인에게 있음을 유의하시기 바랍니다. </b></font></p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>피드백</b></font></font></p>
+<p>질문이나 의견이 있으시면 <b>N/A</b>로 이메일을 보내주시거나 <span style="font-weight: normal">웹사이트의 <a href="#">문의 양식</a>을 이용해 주십시오.</span></p>
+<p><br/>
+<br/>
+
+</p>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<RCC>
+    <qresource prefix="/">
+        <file alias="Tp3LogView.qml">../../../../../thirdparty/tp3log/tp3logview/Tp3LogView.qml</file>
+        <file alias="Tp3CurrentLogView.qml">../../../../../thirdparty/tp3log/tp3logview/Tp3CurrentLogView.qml</file>
+        <file alias="Tp3PreviousLogView.qml">../../../../../thirdparty/tp3log/tp3logview/Tp3PreviousLogView.qml</file>
+        <file alias="Tp3CustomLogView.qml">../../../../../thirdparty/tp3log/tp3logview/Tp3CustomLogView.qml</file>
+    </qresource>
+</RCC>

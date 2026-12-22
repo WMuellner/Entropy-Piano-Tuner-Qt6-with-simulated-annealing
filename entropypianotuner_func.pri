@@ -112,7 +112,7 @@ defineReplace(depends_fftw3) {
         } else:contains(FFTW_LIB_MODE_CONFIG, staticlib) {
         } else {
             win32 {
-                DLLS += $$FFTW_DESTDIR/fftw3.dll
+                DLLS += $$FFTW_DESTDIR/libfftw3.dll
             } else:android {
                 ANDROID_EXTRA_LIBS += $$FFTW_DESTDIR/libfftw3.so
             } else:linux {
@@ -247,7 +247,7 @@ defineReplace(depends_winrtbridge) {
 
 defineReplace(depends_qtmidi) {
     INCLUDEPATH += $$EPT_ROOT_DIR/qtmidi
-    LIBS += -L$$EPT_ROOT_DIR/qtmidi/qtmidi/lib -lqtmidi
+	LIBS += -L$$EPT_ROOT_OUT_DIR/qtmidi/qtmidi/lib -lqtmidi
     win32:LIBS += -lwinmm
     export(INCLUDEPATH)
     export(LIBS)

@@ -196,6 +196,12 @@ public:
 
     ///@}
 
+    virtual GraphicsItem* drawText(double x, double y, const std::string &text, PenType pen = PEN_THIN_DARK_GRAY)
+    {
+        (void)x; (void)y; (void)text; (void)pen;
+        return nullptr;
+    }
+
 private:
     GraphicItemsList mGraphicItems; ///< List of all graphic items in the view
 };

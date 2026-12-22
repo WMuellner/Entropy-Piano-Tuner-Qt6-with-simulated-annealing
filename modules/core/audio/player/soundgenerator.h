@@ -79,6 +79,7 @@ private:
     int mSelectedKey;                           ///< Copy of selected key.
     int mResonatingKey;                         ///< Keynumber of the resonating sound
     double mResonatingVolume;                   ///< Volume of the resonating sound
+    AudioInterface *mAudioInterface;
 };
 
 #endif // SOUNDGENERATOR_H

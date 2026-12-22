@@ -3,42 +3,90 @@
     <name>
         <string>Entropy minimizer</string>
         <string lang="de">Entropieminimierer</string>
+        <string lang="es">Minimizador de entropía</string>
+        <string lang="fr">Minimiseur d'entropie</string>
+        <string lang="ko">엔트로피 최소화</string>
+        <string lang="pl">Minimalizator entropii</string>
+        <string lang="pt">Minimizador de entropia</string>
+        <string lang="ru">Минимизатор энтропии</string>
         <string lang="zh">熵极小</string>
     </name>
     <description>
         <string>This algorithm minimizes the entropy of the superposed spectra of all keys (see user manual).</string>
         <string lang="de">Dieser Algorithmus minimiert die Entropie des überlagerten Spektrums aller Tasten (siehe Bedienungsanleitung).</string>
+        <string lang="es">Este algoritmo minimiza la entropía de los espectros superpuestos de todas las teclas (véase el manual de usuario).</string>
+        <string lang="fr">Cet algorithme minimise l'entropie des spectres superposés de toutes les touches (voir le manuel d'utilisation).</string>
+        <string lang="ko">이 알고리즘은 모든 건반의 중첩된 스펙트럼 엔트로피를 최소화합니다(사용 설명서 참조).</string>
+        <string lang="pl">Ten algorytm minimalizuje entropię nałożonych widm wszystkich klawiszy (patrz instrukcja obsługi).</string>
+        <string lang="pt">Este algoritmo minimiza a entropia dos espectros sobrepostos de todas as teclas (consulte o manual do usuário).</string>
+        <string lang="ru">Этот алгоритм минимизирует энтропию наложенных спектров всех клавиш (см. руководство пользователя).</string>
         <string lang="zh">算法是所有键叠加频谱熵的最小化（参见用户手册）.</string>
     </description>
     <param id="accuracy" type="list" default="standard">
         <label>
             <string>Calculation accuracy</string>
             <string lang="de">Berechnungsgenauigkeit</string>
+            <string lang="es">Precisión de cálculo</string>
+            <string lang="fr">Précision du calcul</string>
+            <string lang="ko">계산 정확도</string>
+            <string lang="pl">Dokładność obliczeń</string>
+            <string lang="pt">Precisão de cálculo</string>
+            <string lang="ru">Точность вычислений</string>
             <string lang="zh">计算精度</string>
         </label>
         <description>
             <string>Select the accuracy of the algorithm. A higher accuracy will take more computing time.</string>
             <string lang="de">Wählen Sie die Genauigkeit des Algorithmus. Eine größere Genauigkeit wird eine längere Berechnungszeit in Anspruch nehmen.</string>
+            <string lang="es">Seleccione la precisión del algoritmo. Una mayor precisión requerirá más tiempo de cálculo.</string>
+            <string lang="fr">Sélectionnez la précision de l'algorithme. Une précision plus élevée nécessitera plus de temps de calcul.</string>
+            <string lang="ko">알고리즘의 정확도를 선택하십시오. 정확도가 높을수록 계산 시간이 더 오래 걸립니다.</string>
+            <string lang="pl">Wybierz dokładność algorytmu. Większa dokładność będzie wymagała dłuższego czasu obliczeń.</string>
+            <string lang="pt">Selecione a precisão do algoritmo. Uma precisão maior exigirá mais tempo de computação.</string>
+            <string lang="ru">Выберите точность алгоритма. Более высокая точность потребует больше времени на вычисления.</string>
             <string lang="zh">选择算法精度，较高的精度将花费计算时间。</string>
         </description>
         <entry value="low">
             <string>Low</string>
             <string lang="de">Niedrig</string>
+            <string lang="es">Baja</string>
+            <string lang="fr">Faible</string>
+            <string lang="ko">낮음</string>
+            <string lang="pl">Niska</string>
+            <string lang="pt">Baixa</string>
+            <string lang="ru">Низкая</string>
             <string lang="zh">低</string>
         </entry>
         <entry value="standard">
             <string>Standard</string>
             <string lang="de">Standard</string>
+            <string lang="es">Estándar</string>
+            <string lang="fr">Standard</string>
+            <string lang="ko">표준</string>
+            <string lang="pl">Standardowa</string>
+            <string lang="pt">Padrão</string>
+            <string lang="ru">Стандартная</string>
             <string lang="zh">标准</string>
         </entry>
         <entry value="high">
             <string>High</string>
             <string lang="de">Hoch</string>
+            <string lang="es">Alta</string>
+            <string lang="fr">Élevée</string>
+            <string lang="ko">높음</string>
+            <string lang="pl">Wysoka</string>
+            <string lang="pt">Alta</string>
+            <string lang="ru">Высокая</string>
             <string lang="zh">高</string>
         </entry>
         <entry value="infinite">
             <string>Infinite</string>
             <string lang="de">Unendlich</string>
+            <string lang="es">Infinita</string>
+            <string lang="fr">Infinie</string>
+            <string lang="ko">무한</string>
+            <string lang="pl">Nieskończona</string>
+            <string lang="pt">Infinita</string>
+            <string lang="ru">Бесконечная</string>
             <string lang="zh">无限</string>
         </entry>
     </param>
@@ -46,11 +94,23 @@
         <label>
             <string>Seed</string>
             <string lang="de">Seed</string>
+            <string lang="es">Semilla</string>
+            <string lang="fr">Graine</string>
+            <string lang="ko">시드</string>
+            <string lang="pl">Ziarno (Seed)</string>
+            <string lang="pt">Semente</string>
+            <string lang="ru">Начальное число (Seed)</string>
             <string lang="zh">种子</string>
         </label>
         <description>
             <string>Set this value to any integer number to initialize the pseudo random number generator to compute a deterministic tuning. Set the seed to 0 to initialize the generator with a random number generated by the system.</string>
-            <string lang="de">Setzen Sie diesen Wert auf eine beliebige ganze Zahl, um den Pseudozufallszahlengenerator zu initializieren, womit eine deterministische Stimmung berechnet wird. Setzen Sie den Seed auf 0, um den Generator mit einer Zufallszahl zu initializieren, die vom System generiert wird.</string>
+            <string lang="de">Setzen Sie diesen Wert auf eine beliebige ganze Zahl, um den Pseudozufallszahlengenerator zu initialisieren, womit eine deterministische Stimmung berechnet wird. Setzen Sie den Seed auf 0, um den Generator mit einer Zufallszahl zu initialisieren, die vom System generiert wird.</string>
+            <string lang="es">Establezca este valor en cualquier número entero para inicializar el generador de números pseudoaleatorios y calcular una afinación determinista. Establezca la semilla en 0 para inicializar el generador con un número aleatorio generado por el sistema.</string>
+            <string lang="fr">Définissez cette valeur sur un nombre entier quelconque pour initialiser le générateur de nombres pseudo-aléatoires afin de calculer un accordage déterministe. Définissez la graine sur 0 pour initialiser le générateur avec un nombre aléatoire généré par le système.</string>
+            <string lang="ko">결정론적 조율을 계산하기 위해 의사 난수 생성기를 초기화하려면 이 값을 임의의 정수로 설정하십시오. 시스템에서 생성된 난수로 생성기를 초기화하려면 시드를 0으로 설정하십시오.</string>
+            <string lang="pl">Ustaw tę wartość na dowolną liczbę całkowitą, aby zainicjować generator liczb pseudolosowych w celu obliczenia deterministycznego strojenia. Ustaw wartość na 0, aby zainicjować generator liczbą losową wygenerowaną przez system.</string>
+            <string lang="pt">Defina este valor como qualquer número inteiro para inicializar o gerador de números pseudoaleatórios e calcular uma afinação determinística. Defina a semente como 0 para inicializar o gerador com um número aleatório gerado pelo sistema.</string>
+            <string lang="ru">Установите любое целое число для инициализации генератора псевдослучайных чисел, чтобы вычислить детерминированную настройку. Установите значение 0, чтобы инициализировать генератор случайным числом, сгенерированным системой.</string>
             <string lang="zh">设置这个值为任何整数，用于初始化伪随机数发生器，来计算确定调律。种子为0时初始化由系统产生随机数。</string>
         </description>
     </param>
@@ -58,11 +118,23 @@
         <label>
             <string>Entropy</string>
             <string lang="de">Entropie</string>
+            <string lang="es">Entropía</string>
+            <string lang="fr">Entropie</string>
+            <string lang="ko">엔트로피</string>
+            <string lang="pl">Entropia</string>
+            <string lang="pt">Entropia</string>
+            <string lang="ru">Энтропия</string>
             <string lang="zh">熵</string>
         </label>
         <description>
             <string>This value displays the current computed value of the entropy. A value of 0 states that there was no calculation yet.</string>
             <string lang="de">Dieser Wert zeigt den aktuell berechneten Wert der Entropie an. Ein Wert von 0 besagt, dass noch keine Berechnung durchgeführt wurde.</string>
+            <string lang="es">Este valor muestra el valor calculado actual de la entropía. Un valor de 0 indica que aún no se ha realizado ningún cálculo.</string>
+            <string lang="fr">Cette valeur affiche la valeur calculée actuelle de l'entropie. Une valeur de 0 indique qu'aucun calcul n'a encore été effectué.</string>
+            <string lang="ko">이 값은 현재 계산된 엔트로피 값을 표시합니다. 값이 0이면 아직 계산이 수행되지 않았음을 나타냅니다.</string>
+            <string lang="pl">Ta wartość wyświetla aktualnie obliczoną wartość entropii. Wartość 0 oznacza, że nie przeprowadzono jeszcze żadnych obliczeń.</string>
+            <string lang="pt">Este valor exibe o valor calculado atual da entropia. Um valor de 0 indica que ainda não foi realizado nenhum cálculo.</string>
+            <string lang="ru">Это значение отображает текущее вычисленное значение энтропии. Значение 0 означает, что вычисления еще не проводились.</string>
             <string lang="zh">该值显示熵的当前计算值。值为0表示没有计算。</string>
         </description>
     </param>

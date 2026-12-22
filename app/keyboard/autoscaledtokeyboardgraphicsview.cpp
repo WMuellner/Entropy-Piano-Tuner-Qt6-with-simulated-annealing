@@ -14,7 +14,7 @@
  * more details.
  *
  * You should have received a copy of the GNU General Public License along with
- * Entropy Piano Tuner. If not, see http://www.gnu.org/licenses/.
+ * Entropy Piano Tuner. If not, see http://gnu.org.
  *****************************************************************************/
 
 #include "autoscaledtokeyboardgraphicsview.h"
@@ -23,10 +23,11 @@
 
 AutoScaledToKeyboardGraphicsView::AutoScaledToKeyboardGraphicsView(QWidget *parent, DrawerBase *drawer)
     : GraphicsViewAdapterForQt(parent, drawer, QRectF()),
-      mKeyboardGraphicsView(nullptr) {
+    mKeyboardGraphicsView(nullptr) {
 
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    setAlignment(Qt::AlignLeft | Qt::AlignTop);
 }
 
 AutoScaledToKeyboardGraphicsView::~AutoScaledToKeyboardGraphicsView()
@@ -60,13 +61,17 @@ void AutoScaledToKeyboardGraphicsView::highlightKey(int key) {
 }
 
 void AutoScaledToKeyboardGraphicsView::showEvent(QShowEvent *event) {
-    fitInView(mKeyboardGraphicsView->getVisibleContentsRect(), Qt::IgnoreAspectRatio);
+    QRectF visibleRect(mKeyboardGraphicsView->getVisibleContentsRect());
+    scene()->setSceneRect(visibleRect);
+    fitInView(visibleRect, Qt::IgnoreAspectRatio);
 
     QGraphicsView::showEvent(event);
 }
 
 void AutoScaledToKeyboardGraphicsView::resizeEvent(QResizeEvent *event) {
-    fitInView(mKeyboardGraphicsView->getVisibleContentsRect(), Qt::IgnoreAspectRatio);
+    QRectF visibleRect(mKeyboardGraphicsView->getVisibleContentsRect());
+    scene()->setSceneRect(visibleRect);
+    fitInView(visibleRect, Qt::IgnoreAspectRatio);
 
     QGraphicsView::resizeEvent(event);
 }

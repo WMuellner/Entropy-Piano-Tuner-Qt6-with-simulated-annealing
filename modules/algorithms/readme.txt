@@ -63,7 +63,3 @@ Now you can proceed to implement your own algorithm in the
 files mynewtuningmethod.cpp and mynewtuningmethod.h.
 
 END
-
-    
-   
-	

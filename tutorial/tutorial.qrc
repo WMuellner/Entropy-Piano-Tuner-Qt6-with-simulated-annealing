@@ -2,8 +2,12 @@
     <qresource prefix="/tutorial">
         <file>tutorial_de.html</file>
         <file>tutorial_en.html</file>
-        <file>tutorial_pt.html</file>
+        <file>tutorial_es.html</file>
         <file>tutorial_fr.html</file>
+        <file>tutorial_ko.html</file>
+        <file>tutorial_pl.html</file>
+        <file>tutorial_pt.html</file>
+        <file>tutorial_ru.html</file>
         <file>tutorial_zh.html</file>
     </qresource>
 </RCC>

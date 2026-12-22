@@ -1,0 +1,352 @@
+<?xml version="1.0"?>
+<algorithm year="2026" author="Walter Müllner, based on Haye Hinrichsen">
+
+	<name>
+		<string>Human Tuner, with simulated annealing (D4–E5)</string>
+		<string lang="de">Klavierstimmer-Modus, mit simulierter Abkühlung (D4–E5)</string>
+		<string lang="en">Human Tuner, with simulated annealing (D4–E5)</string>
+		<string lang="es">Afinador humano, con recocido simulado (D4–E5)</string>
+		<string lang="fr">Accordeur humain, avec recuit simulé (D4–E5)</string>
+		<string lang="ko">휴먼 튜너, 담금질 기법 적용 (D4–E5)</string>
+		<string lang="pl">Stroiciel ludzki, z symulowanym wyżarzaniem (D4–E5)</string>
+		<string lang="pt">Afinador humano, com recozimento simulado (D4–E5)</string>
+		<string lang="ru">Настройщик (человек), с имитацией отжига (D4–E5)</string>
+		<string lang="zh">人工调音师，模拟退火算法 (D4–E5)</string>
+	</name>
+	<description>
+		<string>Human Tuner (D4–E5) - This algorithm minimizes the entropy of the superposed spectra of all keys by Simulated Annealing.</string>
+		<string lang="de">Klavierstimmer-Modus (D4–E5) – Dieser Algorithmus minimiert die Entropie der überlagerten Spektren aller Tasten mittels simulierter Abkühlung.</string>
+		<string lang="es">Afinador humano (D4–E5): este algoritmo minimiza la entropía de los espectros superpuestos de todas las teclas mediante recocido simulado.</string>
+		<string lang="fr">Accordeur humain (D4–E5) – Cet algorithme minimise l'entropie des spectres superposés de toutes les touches par recuit simulé.</string>
+		<string lang="ko">휴먼 튜너 (D4–E5) - 이 알고리즘은 담금질 기법(Simulated Annealing)을 통해 모든 건반의 중첩된 스펙트럼 엔트로피를 최소화합니다.</string>
+		<string lang="pl">Stroiciel ludzki (D4–E5) – ten algorytm minimalizuje entropię nałożonych widm wszystkich klawiszy za pomocą symulowanego wyżarzania.</string>
+		<string lang="pt">Afinador humano (D4–E5) - Este algoritmo minimiza a entropia dos espectros sobrepostos de todas as teclas por recozimento simulado.</string>
+		<string lang="ru">Настройщик (человек) (D4–E5) — этот алгоритм минимизирует энтропию наложенных спектров всех клавиш методом имитации отжига.</string>
+		<string lang="zh">人工调音师 (D4–E5) - 该算法通过模拟退火算法最小化所有琴键叠加频谱的熵。</string>
+	</description>
+    <param id="accuracy" type="list" default="standard">
+        <label>
+            <string>Cooling speed</string>
+            <string lang="de">Abkühlungsgeschwindigkeit</string>
+            <string lang="es">Velocidad de enfriamiento</string>
+            <string lang="fr">Vitesse de refroidissement</string>
+            <string lang="ko">냉각 속도</string>
+            <string lang="pl">Szybkość chłodzenia</string>
+            <string lang="pt">Velocidade de resfriamento</string>
+            <string lang="ru">Скорость охлаждения</string>
+            <string lang="zh">冷却速度</string>
+        </label>
+        <description>
+            <string>Controls the cooling rate and steps per temperature of the Simulated Annealing.</string>
+            <string lang="de">Steuert die Abkühlungsrate und die Schritte pro Temperaturstufe bei der simulierten Abkühlung.</string>
+            <string lang="es">Controla la tasa de enfriamiento y los pasos por nivel de temperatura del recocido simulado.</string>
+            <string lang="fr">Contrôle le taux de refroidissement et les étapes par palier de température du recuit simulé.</string>
+            <string lang="ko">담금질 기법의 냉각률과 온도 단계별 스텝 수를 제어합니다.</string>
+            <string lang="pl">Steruje szybkością chłodzenia oraz liczbą kroków na poziom temperatury w symulowanym wyżarzaniu.</string>
+            <string lang="pt">Controla a taxa de resfriamento e os passos por temperatura do recozimento simulado.</string>
+            <string lang="ru">Управляет скоростью охлаждения и количеством шагов на каждый температурный уровень при имитации отжига.</string>
+            <string lang="zh">控制模拟退火的冷却速率以及每个温度阶段的步数。</string>
+        </description>
+        <entry value="low">
+            <string>Fast (coarse)</string>
+            <string lang="de">Schnell (grob)</string>
+            <string lang="es">Rápido (aproximado)</string>
+            <string lang="fr">Rapide (grossier)</string>
+            <string lang="ko">빠름 (대략적)</string>
+            <string lang="pl">Szybkie (zgrubne)</string>
+            <string lang="pt">Rápido (grosseiro)</string>
+            <string lang="ru">Быстро (грубо)</string>
+            <string lang="zh">快速（粗略）</string>
+        </entry>
+        <entry value="standard">
+            <string>Medium (balanced)</string>
+            <string lang="de">Mittel (ausgewogen)</string>
+            <string lang="es">Medio (equilibrado)</string>
+            <string lang="fr">Moyen (équilibré)</string>
+            <string lang="ko">보통 (균형)</string>
+            <string lang="pl">Średnie (zrównoważone)</string>
+            <string lang="pt">Médio (equilibrado)</string>
+            <string lang="ru">Средне (сбалансированно)</string>
+            <string lang="zh">中等（平衡）</string>
+        </entry>
+        <entry value="high">
+            <string>Slow (thorough)</string>
+            <string lang="de">Langsam (gründlich)</string>
+            <string lang="es">Lento (exhaustivo)</string>
+            <string lang="fr">Lent (approfondi)</string>
+            <string lang="ko">느림 (정밀)</string>
+            <string lang="pl">Wolne (dokładne)</string>
+            <string lang="pt">Lento (minucioso)</string>
+            <string lang="ru">Медленно (тщательно)</string>
+            <string lang="zh">慢速（精细）</string>
+        </entry>
+    </param>
+
+    <param id="tuningModel" type="list" default="human">
+        <label>
+            <string>Tolerance model</string>
+            <string lang="de">Toleranz-Modell</string>
+            <string lang="es">Modelo de tolerancia</string>
+            <string lang="fr">Modèle de tolérance</string>
+            <string lang="ko">허용 오차 모델</string>
+            <string lang="pl">Model tolerancji</string>
+            <string lang="pt">Modelo de tolerância</string>
+            <string lang="ru">Модель допуска</string>
+            <string lang="zh">容差模型</string>
+        </label>
+        <description>
+            <string>Controls the allowed pitch deviation around the initial curve.</string>
+            <string lang="de">Steuert den erlaubten Cent-Spielraum um die Startkurve.</string>
+            <string lang="es">Controla la desviación de tono permitida alrededor de la curva inicial.</string>
+            <string lang="fr">Contrôle l'écart de hauteur autorisé autour de la courbe initiale.</string>
+            <string lang="ko">초기 곡선 주변의 허용 음높이 편차(센트 범위)를 제어합니다.</string>
+            <string lang="pl">Steruje dozwolonym odchyleniem wysokości dźwięku wokół krzywej początkowej.</string>
+            <string lang="pt">Controla o desvio de afinação permitido em torno da curva inicial.</string>
+            <string lang="ru">Управляет допустимым отклонением высоты тона относительно начальной кривой.</string>
+            <string lang="zh">控制初始曲线周围允许的音高偏差范围。</string>
+        </description>
+        <entry value="strict">
+            <string>Strict (Original EPT ±5 ct)</string>
+            <string lang="de">Streng (Original EPT ±5 ct)</string>
+            <string lang="es">Estricto (EPT original ±5 ct)</string>
+            <string lang="fr">Strict (EPT d'origine ±5 ct)</string>
+            <string lang="ko">엄격 (원본 EPT ±5 ct)</string>
+            <string lang="pl">Ścisły (Oryginalny EPT ±5 ct)</string>
+            <string lang="pt">Estrito (EPT original ±5 ct)</string>
+            <string lang="ru">Строгий (оригинальный EPT ±5 ct)</string>
+            <string lang="zh">严格（原始 EPT ±5 ct）</string>
+        </entry>
+        <entry value="human">
+            <string>Human Tuner (±12 ct)</string>
+            <string lang="de">Klavierstimmer (±12 ct)</string>
+            <string lang="es">Afinador humano (±12 ct)</string>
+            <string lang="fr">Accordeur humain (±12 ct)</string>
+            <string lang="ko">피아노 조율사 (±12 ct)</string>
+            <string lang="pl">Stroiciel fortepianów (±12 ct)</string>
+            <string lang="pt">Afinador humano (±12 ct)</string>
+            <string lang="ru">Настройщик фортепиано (±12 ct)</string>
+            <string lang="zh">人工调音师（±12 ct）</string>
+        </entry>
+        <entry value="wide">
+            <string>Wide (±20 ct)</string>
+            <string lang="de">Frei (±20 ct)</string>
+            <string lang="es">Amplio (±20 ct)</string>
+            <string lang="fr">Large (±20 ct)</string>
+            <string lang="ko">넓음 (±20 ct)</string>
+            <string lang="pl">Szeroki (±20 ct)</string>
+            <string lang="pt">Amplo (±20 ct)</string>
+            <string lang="ru">Широкий (±20 ct)</string>
+            <string lang="zh">宽松（±20 ct）</string>
+        </entry>
+    </param>
+   
+    <param id="seed" type="int" default="0" min="0" max="999999" slider="false">
+        <label>
+            <string>Seed</string>
+            <string lang="de">Startwert (Seed)</string>
+            <string lang="es">Semilla</string>
+            <string lang="fr">Graine</string>
+            <string lang="ko">시드</string>
+            <string lang="pl">Ziarno (Seed)</string>
+            <string lang="pt">Semente</string>
+            <string lang="ru">Начальное число (Seed)</string>
+            <string lang="zh">随机种子</string>
+        </label>
+        <description>
+            <string>Set this value to any integer number to initialize the pseudo random number generator to compute a deterministic tuning. Set the seed to 0 to initialize the generator with a random number generated by the system.</string>
+            <string lang="de">Setzen Sie diesen Wert auf eine beliebige ganze Zahl, um den Pseudozufallszahlengenerator zu initialisieren, womit eine deterministische Stimmung berechnet wird. Setzen Sie den Startwert auf 0, um den Generator mit einer Zufallszahl zu initialisieren, die vom System generiert wird.</string>
+            <string lang="es">Establezca este valor en cualquier número entero para inicializar el generador de números pseudoaleatorios y calcular una afinación determinista. Establezca la semilla en 0 para inicializar el generador con un número aleatorio generado por el sistema.</string>
+            <string lang="fr">Définissez cette valeur sur un nombre entier quelconque pour initialiser le générateur de nombres pseudo-aléatoires afin de calculer un accordage déterministe. Définissez la graine sur 0 pour initialiser le générateur avec un nombre aléatoire généré par le système.</string>
+            <string lang="ko">결정론적 조율을 계산하기 위해 의사 난수 생성기를 초기화하려면 이 값을 임의의 정수로 설정하십시오. 시스템에서 생성된 난수로 생성기를 초기화하려면 시드를 0으로 설정하십시오.</string>
+            <string lang="pl">Ustaw tę wartość na dowolną liczbę całkowitą, aby zainicjować generator liczb pseudolosowych w celu obliczenia deterministycznego strojenia. Ustaw wartość na 0, aby zainicjować generator liczbą losową wygenerowaną przez system.</string>
+            <string lang="pt">Defina este valor como qualquer número inteiro para inicializar o gerador de números pseudoaleatórios e calcular uma afinação determinística. Defina a semente como 0 para inicializar o gerador com um número aleatório gerado pelo sistema.</string>
+            <string lang="ru">Установите любое целое число для инициализации генератора псевдослучайных чисел, чтобы вычислить детерминированную настройку. Установите значение 0, чтобы инициализировать генератор случайным числом, сгенерированным системой.</string>
+            <string lang="zh">将此值设为任意整数以初始化伪随机数生成器，从而计算确定性调音结果。将种子设为 0 则使用系统生成的随机数初始化生成器。</string>
+        </description>
+    </param>
+
+    <param id="temperature" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="10" readOnly="true" updateInterval="200">
+        <label>
+            <string>Temperature</string>
+            <string lang="de">Temperatur (SA)</string>
+            <string lang="es">Temperatura</string>
+            <string lang="fr">Température</string>
+            <string lang="ko">온도</string>
+            <string lang="pl">Temperatura</string>
+            <string lang="pt">Temperatura</string>
+            <string lang="ru">Температура</string>
+            <string lang="zh">温度</string>
+        </label>
+        <description>
+            <string>Current temperature of the Simulated Annealing process.</string>
+            <string lang="de">Aktuelle Temperatur der simulierten Abkühlung.</string>
+            <string lang="es">Temperatura actual del proceso de recocido simulado.</string>
+            <string lang="fr">Température actuelle du processus de recuit simulé.</string>
+            <string lang="ko">담금질 기법 프로세스의 현재 온도입니다.</string>
+            <string lang="pl">Aktualna temperatura procesu symulowanego wyżarzania.</string>
+            <string lang="pt">Temperatura atual do processo de recozimento simulado.</string>
+            <string lang="ru">Текущая температура процесса имитации отжига.</string>
+            <string lang="zh">模拟退火过程的当前温度。</string>
+        </description>
+    </param>
+
+    <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="10" readOnly="true" updateInterval="300">
+        <label>
+            <string>Entropy</string>
+            <string lang="de">Entropie</string>
+            <string lang="es">Entropía</string>
+            <string lang="fr">Entropie</string>
+            <string lang="ko">엔트로피</string>
+            <string lang="pl">Entropia</string>
+            <string lang="pt">Entropia</string>
+            <string lang="ru">Энтропия</string>
+            <string lang="zh">熵</string>
+        </label>
+        <description>
+            <string>This value displays the current computed value of the entropy. A value of 0 states that there was no calculation yet.</string>
+            <string lang="de">Dieser Wert zeigt den aktuell berechneten Wert der Entropie an. Ein Wert von 0 besagt, dass noch keine Berechnung durchgeführt wurde.</string>
+            <string lang="es">Este valor muestra el valor calculado actual de la entropía. Un valor de 0 indica que aún no se ha realizado ningún cálculo.</string>
+            <string lang="fr">Cette valeur affiche la valeur calculée actuelle de l'entropie. Une valeur de 0 indique qu'aucun calcul n'a encore été effectué.</string>
+            <string lang="ko">이 값은 현재 계산된 엔트로피 값을 표시합니다. 값이 0이면 아직 계산이 수행되지 않았음을 나타냅니다.</string>
+            <string lang="pl">Ta wartość wyświetla aktualnie obliczoną wartość entropii. Wartość 0 oznacza, że nie przeprowadzono jeszcze żadnych obliczeń.</string>
+            <string lang="pt">Este valor exibe o valor calculado atual da entropia. Um valor de 0 indica que ainda não foi realizado nenhum cálculo.</string>
+            <string lang="ru">Это значение отображает текущее вычисленное значение энтропии. Значение 0 означает, что вычисления еще не проводились.</string>
+            <string lang="zh">此值显示当前计算的熵值。值为 0 表示尚未进行计算。</string>
+        </description>
+    </param>
+    <param id="phase" type="list" default="ready" readOnly="true" updateInterval="200">
+        <label>
+            <string>Current Stage</string>
+            <string lang="de">Aktuelle Phase</string>
+            <string lang="es">Etapa actual</string>
+            <string lang="fr">Étape actuelle</string>
+            <string lang="ko">현재 단계</string>
+            <string lang="pl">Bieżący etap</string>
+            <string lang="pt">Etapa atual</string>
+            <string lang="ru">Текущий этап</string>
+            <string lang="zh">当前阶段</string>
+        </label>
+        <description>
+            <string>Shows the current optimization stage of the Simulated Annealing process.</string>
+            <string lang="de">Zeigt die aktuelle Optimierungsphase der simulierten Abkühlung an.</string>
+            <string lang="es">Muestra la etapa de optimización actual del proceso de recocido simulado.</string>
+            <string lang="fr">Affiche l'étape d'optimisation actuelle du processus de recuit simulé.</string>
+            <string lang="ko">담금질 기법 프로세스의 현재 최적화 단계를 표시합니다.</string>
+            <string lang="pl">Pokazuje bieżący etap optymalizacji procesu symulowanego wyżarzania.</string>
+            <string lang="pt">Mostra a etapa de otimização atual do processo de recozimento simulado.</string>
+            <string lang="ru">Показывает текущий этап оптимизации процесса имитации отжига.</string>
+            <string lang="zh">显示模拟退火过程的当前优化阶段。</string>
+        </description>
+        <entry value="ready">
+            <string>Ready</string>
+            <string lang="de">Bereit</string>
+            <string lang="es">Listo</string>
+            <string lang="fr">Prêt</string>
+            <string lang="ko">준비됨</string>
+            <string lang="pl">Gotowy</string>
+            <string lang="pt">Pronto</string>
+            <string lang="ru">Готово</string>
+            <string lang="zh">就绪</string>
+        </entry>
+		<entry value="temp_sa">
+		  <string>1a. Temperament SA (D4-E5)</string>
+		  <string lang="de">1a. Temperierung: Abkühlung (D4–E5)</string>
+		  <string lang="es">1a. Temperamento SA (D4-E5)</string>
+		  <string lang="fr">1a. Tempérament RS (D4-E5)</string>
+		  <string lang="ko">1a. 음률 SA (D4-E5)</string>
+		  <string lang="pl">1a. Temperacja SA (D4-E5)</string>
+		  <string lang="pt">1a. Temperamento SA (D4-E5)</string>
+		  <string lang="ru">1a. Темперация SA (D4-E5)</string>
+		  <string lang="zh">1a. 律制模拟退火 (D4-E5)</string>
+		</entry>
+		<entry value="temp_reheat">
+		  <string>1b. Temperament Reheating (D4-E5)</string>
+		  <string lang="de">1b. Temperierung: Wiedererwärmung (D4–E5)</string>
+		  <string lang="es">1b. Recalentamiento de temperamento (D4-E5)</string>
+		  <string lang="fr">1b. Réchauffage du tempérament (D4-E5)</string>
+		  <string lang="ko">1b. 음률 재가열 (D4-E5)</string>
+		  <string lang="pl">1b. Ponowne wyżarzanie temperacji (D4-E5)</string>
+		  <string lang="pt">1b. Reaquecimento de temperamento (D4-E5)</string>
+		  <string lang="ru">1b. Повторный нагрев темперации (D4-E5)</string>
+		  <string lang="zh">1b. 律制再升温 (D4-E5)</string>
+		</entry>
+		<entry value="temp_polish">
+		  <string>1c. Temperament Polishing (T=0)</string>
+		  <string lang="de">1c. Temperierung: Feinschliff (T=0)</string>
+		  <string lang="es">1c. Ajuste fino de temperamento (T=0)</string>
+		  <string lang="fr">1c. Finition du tempérament (T=0)</string>
+		  <string lang="ko">1c. 음률 미세 조정 (T=0)</string>
+		  <string lang="pl">1c. Szlifowanie temperacji (T=0)</string>
+		  <string lang="pt">1c. Ajuste fino de temperamento (T=0)</string>
+		  <string lang="ru">1c. Тонкая настройка темперации (T=0)</string>
+		  <string lang="zh">1c. 律制微调 (T=0)</string>
+		</entry>
+		<entry value="global_sa">
+		  <string>2a. Global SA (D4-E5 locked)</string>
+		  <string lang="de">2a. Globale Abkühlung (D4–E5 fixiert)</string>
+		  <string lang="es">2a. SA global (D4-E5 bloqueado)</string>
+		  <string lang="fr">2a. RS global (D4-E5 verrouillé)</string>
+		  <string lang="ko">2a. 전체 SA (D4-E5 고정)</string>
+		  <string lang="pl">2a. Globalne SA (D4-E5 zablokowane)</string>
+		  <string lang="pt">2a. SA global (D4-E5 bloqueado)</string>
+		  <string lang="ru">2a. Глобальный SA (D4-E5 зафиксирован)</string>
+		  <string lang="zh">2a. 全局模拟退火 (D4-E5 锁定)</string>
+		</entry>
+		<entry value="global_locked_reheat">
+		  <string>2b. Locked Reheating (D4-E5 locked)</string>
+		  <string lang="de">2b. Wiedererwärmung (D4–E5 fixiert)</string>
+		  <string lang="es">2b. Recalentamiento bloqueado (D4-E5 bloqueado)</string>
+		  <string lang="fr">2b. Réchauffage verrouillé (D4-E5 verrouillé)</string>
+		  <string lang="ko">2b. 고정 재가열 (D4-E5 고정)</string>
+		  <string lang="pl">2b. Zablokowane ponowne wyżarzanie (D4-E5 zablokowane)</string>
+		  <string lang="pt">2b. Reaquecimento bloqueado (D4-E5 bloqueado)</string>
+		  <string lang="ru">2b. Повторный нагрев (D4-E5 зафиксирован)</string>
+		  <string lang="zh">2b. 锁定再升温 (D4-E5 锁定)</string>
+		</entry>
+        <entry value="global_reheat1">
+            <string>3a. Free Reheating 1 (all keys)</string>
+            <string lang="de">3a. Freie Wiedererwärmung 1 (alle Tasten)</string>
+            <string lang="es">3a. Recalentamiento libre 1 (todas las teclas)</string>
+            <string lang="fr">3a. Réchauffage libre 1 (toutes les touches)</string>
+            <string lang="ko">3a. 자유 재가열 1 (모든 건반)</string>
+            <string lang="pl">3a. Swobodne ponowne wyżarzanie 1 (wszystkie klawisze)</string>
+            <string lang="pt">3a. Reaquecimento livre 1 (todas as teclas)</string>
+            <string lang="ru">3a. Свободный повторный нагрев 1 (все клавиши)</string>
+            <string lang="zh">3a. 自由再升温 1 (所有琴键)</string>
+        </entry>
+        <entry value="global_reheat2">
+            <string>3b. Free Reheating 2 (fine balance)</string>
+            <string lang="de">3b. Freie Wiedererwärmung 2 (Feinausgleich)</string>
+            <string lang="es">3b. Recalentamiento libre 2 (equilibrio fino)</string>
+            <string lang="fr">3b. Réchauffage libre 2 (équilibrage fin)</string>
+            <string lang="ko">3b. 자유 재가열 2 (미세 균형)</string>
+            <string lang="pl">3b. Swobodne ponowne wyżarzanie 2 (precyzyjne równoważenie)</string>
+            <string lang="pt">3b. Reaquecimento livre 2 (equilíbrio fino)</string>
+            <string lang="ru">3b. Свободный повторный нагрев 2 (тонкая балансировка)</string>
+            <string lang="zh">3b. 自由再升温 2 (精细平衡)</string>
+        </entry>
+        <entry value="global_polish">
+            <string>3c. Final Polishing (T=0, all keys)</string>
+            <string lang="de">3c. Feinschliff (T=0, alle Tasten)</string>
+            <string lang="es">3c. Ajuste fino final (T=0, todas las teclas)</string>
+            <string lang="fr">3c. Finition finale (T=0, toutes les touches)</string>
+            <string lang="ko">3c. 최종 미세 조정 (T=0, 모든 건반)</string>
+            <string lang="pl">3c. Końcowe szlifowanie (T=0, wszystkie klawisze)</string>
+            <string lang="pt">3c. Ajuste fino final (T=0, todas as teclas)</string>
+            <string lang="ru">3c. Финальная тонкая настройка (T=0, все клавиши)</string>
+            <string lang="zh">3c. 最终微调 (T=0, 所有琴键)</string>
+        </entry>
+        <entry value="done">
+            <string>Completed</string>
+            <string lang="de">Abgeschlossen</string>
+            <string lang="es">Completado</string>
+            <string lang="fr">Terminé</string>
+            <string lang="ko">완료됨</string>
+            <string lang="pl">Zakończono</string>
+            <string lang="pt">Concluído</string>
+            <string lang="ru">Завершено</string>
+            <string lang="zh">已完成</string>
+        </entry>
+    </param>
+
+</algorithm>

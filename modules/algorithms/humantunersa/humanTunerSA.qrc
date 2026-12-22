@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/algorithms">
+        <file>humantunersa.xml</file>
+    </qresource>
+</RCC>

@@ -29,6 +29,7 @@
 #include <QPushButton>
 #include <QComboBox>
 #include <QMap>
+#include <QPointer>
 
 #include "prerequisites.h"
 
@@ -38,6 +39,7 @@
 #include "widgets/displaysizedependinggroupbox.h"
 
 class AlgorithmInformation;
+class AlgorithmDialog;
 
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief Visible QGroupBox to handle the calculation.
@@ -75,11 +77,12 @@ private slots:
     void showAlgorithmInfo();
 
 private:
-
     bool mCalculationInProgress;            ///< Flag: calculation is in progress.
     QLabel *mStatusLabel;                   ///< Pointer to the status label
     QProgressBar *mCalculationProgressBar;  ///< Pointer to the progress bar
     QPushButton *mStartCancelButton;        ///< Pointer to the start and cancel button
+    QPointer<AlgorithmDialog> mAlgorithmDialog;
+
 };
 
 #endif // CALCULATIONPROGRESSGROUP_H

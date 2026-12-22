@@ -54,6 +54,8 @@
 #include <QStandardPaths>
 #include <QTranslator>
 #include <qdebug.h>
+// for disabling ffmpeg logging in certain cases
+#include <QLoggingCategory>
 
 #include "core/config.h"
 #include "core/system/eptexception.h"
@@ -66,7 +68,12 @@
 #include "runguard.h"
 #include "tunerapplication.h"
 
-int main(int argc, char *argv[]) {
+int main(int argc, char *argv[])
+{
+  // Unterdrückt unkritische FFmpeg-Codec-/MFT-Meldungen (wie av1_mf / hevc_mf)
+  qputenv("FFMPEG_LOG_LEVEL", "quiet");
+  QLoggingCategory::setFilterRules(QStringLiteral("qt.multimedia.ffmpeg*=false"));
+
   // basic application properties (needed for settings)
   QCoreApplication::setOrganizationName("tp3");
   QCoreApplication::setOrganizationDomain(serverinfo::SERVER_DOMAIN.c_str());

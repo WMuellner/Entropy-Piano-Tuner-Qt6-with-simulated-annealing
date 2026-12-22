@@ -23,6 +23,11 @@
 #include "../core/math/mathtools.h"
 #include "../core/system/eptexception.h"
 #include "graphicsitemforqt.h"
+#include <QGraphicsSimpleTextItem>
+#include <QFont>
+#include <QTextDocument>
+#include <QTextOption>
+#include <QGraphicsTextItem>
 
 //-----------------------------------------------------------------------------
 //                              Constructor
@@ -134,14 +139,17 @@ void GraphicsViewAdapterForQt::clear() {
 
 GraphicsItem *GraphicsViewAdapterForQt::drawLine(double x1, double y1,
                                                  double x2, double y2,
-                                                 PenType pen) {
-  if (x1 < 0 || x1 > 1) {
+                                                 PenType pen) 
+{
+//	allow for some space at left/right outside of drawing area)
+
+  if (x1 < -0.1 || x1 > 1.1) {
     return nullptr;
   }
   if (y1 < 0 || y1 > 1) {
     return nullptr;
   }
-  if (x2 < 0 || x2 > 1) {
+  if (x2 < -0.1 || x2 > 1.1) {
     return nullptr;
   }
   if (y2 < 0 || y2 > 1) {
@@ -152,6 +160,7 @@ GraphicsItem *GraphicsViewAdapterForQt::drawLine(double x1, double y1,
   line->setPos(convertRelToAbs(QPointF(x1, y1)));
   return new GraphicsItemForQt(this, line);
 }
+
 
 //-----------------------------------------------------------------------------
 //
@@ -217,6 +226,48 @@ GraphicsItem *GraphicsViewAdapterForQt::drawFilledRect(double x, double y,
                                   convertRelToAbs(QSizeF(w, h))),
                            getPen(pen), getFill(fill)));
 }
+
+GraphicsItem *GraphicsViewAdapterForQt::drawText(double x, double y,
+                                                 const std::string &text,
+                                                 PenType pen) {
+    if (x < -0.15 || x > 1.15 || y < 0.0 || y > 1.0) {
+        return nullptr;
+    }
+
+    QGraphicsTextItem *textItem =
+        mScene.addText(QString::fromStdString(text));
+    QFont font = textItem->font();
+    font.setPointSize(6);
+    textItem->setFont(font);
+    textItem->setDefaultTextColor(getPen(pen).color());
+    textItem->document()->setDocumentMargin(0);
+    textItem->setFlag(QGraphicsItem::ItemIgnoresTransformations, true);
+
+    QPointF scenePos = convertRelToAbs(QPointF(x, y));
+    QRectF br = textItem->boundingRect();
+
+    double approxScaleY = viewport()->height() > 0 ? (viewport()->height() / mSceneRect.height()) : 1.0;
+    double textHeightInScene = br.height() / approxScaleY;
+
+    if (x < 0.0) {
+        // Feste Box-Breite in Pixeln + echtes Rechtsbündig-Alignment:
+        const qreal boxWidthPx = 24.0;
+        textItem->setTextWidth(boxWidthPx);
+        QTextOption opt = textItem->document()->defaultTextOption();
+        opt.setAlignment(Qt::AlignRight);
+        textItem->document()->setDefaultTextOption(opt);
+
+        // Box endet genau am Teilstrich (scenePos.x()), mit 2px Abstand nach links:
+        double approxScaleX = viewport()->width() > 0 ? (viewport()->width() / (mSceneRect.width() + 56.0)) : 1.0;
+        double boxWidthInScene = (boxWidthPx + 2.0) / approxScaleX;
+        textItem->setPos(scenePos.x() - boxWidthInScene, scenePos.y() - textHeightInScene * 0.5);
+    } else {
+        textItem->setPos(scenePos.x() + 2.0, scenePos.y() - textHeightInScene * 0.5);
+    }
+
+    return new GraphicsItemForQt(this, textItem);
+}
+
 
 //-----------------------------------------------------------------------------
 //

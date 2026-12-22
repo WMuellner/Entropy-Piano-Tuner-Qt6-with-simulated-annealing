@@ -114,10 +114,13 @@ AlgorithmDialog::AlgorithmDialog(
   // button box
   QDialogButtonBox *buttons = new QDialogButtonBox;
   mainLayout->addWidget(buttons);
-  buttons->setStandardButtons(QDialogButtonBox::Ok);
+  buttons->setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Apply);
 
   QObject::connect(buttons, SIGNAL(accepted()), this, SLOT(accept()));
   QObject::connect(buttons, SIGNAL(rejected()), this, SLOT(reject()));
+  if (QPushButton *applyBtn = buttons->button(QDialogButtonBox::Apply)) {
+    QObject::connect(applyBtn, &QPushButton::clicked, this, &AlgorithmDialog::applyClicked);
+  }
 
   algorithmSelectionChanged(comboBox->currentIndex());
 
@@ -284,10 +287,12 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
         if (param.displayLineEdit()) {
           le = new QLineEdit();
           le->setReadOnly(param.readOnly());
+          int prec = param.getDoublePrecision();
           le->setValidator(new QDoubleValidator(param.getDoubleMinValue(),
                                                 param.getDoubleMaxValue(),
-                                                param.getDoublePrecision()));
-          le->setText(QString::number(value));
+                                                prec));
+          le->setText(prec >= 0 ? QString::number(value, 'g', prec)
+                                : QString::number(value));
           dataLayout->addWidget(le);
           dataWidget = le;
         }
@@ -516,8 +521,13 @@ void AlgorithmDialog::defaultButtonClicked() {
   }
 }
 
+void AlgorithmDialog::applyClicked() {
+  acceptCurrent();
+  emit algorithmApplied(mCurrentAlgorithmInformation);
+}
+
 void AlgorithmDialog::accept() {
   QDialog::accept();
-
   acceptCurrent();
 }
+

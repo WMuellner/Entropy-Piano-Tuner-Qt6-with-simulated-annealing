@@ -323,10 +323,39 @@ void CalculationProgressGroup::startCancelPressed()
 /// \brief Show information about the algorithm
 ///////////////////////////////////////////////////////////////////////////////
 
+// void CalculationProgressGroup::showAlgorithmInfo()
+//{
+//    AlgorithmDialog dialog(CalculationManager::getSingleton().getCurrentAlgorithmInformation(), PianoManager::getSingletonPtr()->getPiano(), parentWidget());
+//    dialog.exec();
+//    CalculationManager::getSingleton().setCurrentAlgorithmInformation(dialog.getAlgorithmInformation());
+//    updateTitle();
+//}
+
 void CalculationProgressGroup::showAlgorithmInfo()
 {
-    AlgorithmDialog dialog(CalculationManager::getSingleton().getCurrentAlgorithmInformation(), PianoManager::getSingletonPtr()->getPiano(), parentWidget());
-    dialog.exec();
-    CalculationManager::getSingleton().setCurrentAlgorithmInformation(dialog.getAlgorithmInformation());
-    updateTitle();
+    if (mAlgorithmDialog) {
+        mAlgorithmDialog->raise();
+        mAlgorithmDialog->activateWindow();
+        return;
+    }
+
+    mAlgorithmDialog = new AlgorithmDialog( CalculationManager::getSingleton().getCurrentAlgorithmInformation(), PianoManager::getSingletonPtr()->getPiano(), parentWidget() );
+    mAlgorithmDialog->setAttribute(Qt::WA_DeleteOnClose);
+
+    auto applySelection = [this](std::shared_ptr<const AlgorithmInformation> info) {
+        if (info) {
+            CalculationManager::getSingleton().setCurrentAlgorithmInformation(info);
+            updateTitle();
+        }
+    };
+
+    QObject::connect(mAlgorithmDialog, &AlgorithmDialog::algorithmApplied, this, applySelection);
+    QObject::connect(mAlgorithmDialog, &QDialog::accepted, this, [this, applySelection]() {
+        if (mAlgorithmDialog) {
+            applySelection(mAlgorithmDialog->getAlgorithmInformation());
+        }
+    });
+
+    mAlgorithmDialog->show();
 }
+

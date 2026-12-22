@@ -44,6 +44,10 @@ public:
     AlgorithmDialog(std::shared_ptr<const AlgorithmInformation> currentAlgorithm, Piano &piano, QWidget *parent);
 
     std::shared_ptr<const AlgorithmInformation> getAlgorithmInformation() const {return mCurrentAlgorithmInformation;}
+
+signals:
+    void algorithmApplied(std::shared_ptr<const AlgorithmInformation> info);
+
 private:
     void acceptCurrent();
     virtual bool eventFilter(QObject *o, QEvent *e) override final;
@@ -51,6 +55,7 @@ private:
 private slots:
     void algorithmSelectionChanged(int index);
     void defaultButtonClicked();
+	void applyClicked();
     void accept() override;
 
 private:

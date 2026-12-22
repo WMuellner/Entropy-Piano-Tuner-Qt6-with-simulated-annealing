@@ -128,19 +128,19 @@ void Core::init(CoreInitialisationAdapter *initAdapter)
     initAdapter->updateProgress (22);   // Initialize player
     mPlayerInterface->init();
 
-    initAdapter->updateProgress (33);   // Start the player, so that the startup sound is played
-    mPlayerInterface->start();
-
-    initAdapter->updateProgress (44);   // Initialize the signal analyzer
+    initAdapter->updateProgress (33);   // Initialize the signal analyzer
     mSignalAnalyzer.init();
 
-    initAdapter->updateProgress (55);   // Initialize the sound generator
+    initAdapter->updateProgress (44);   // Initialize the sound generator
     if (mEnableSoundGenerator) {
         mSoundGenerator.reset(new SoundGenerator(mPlayerInterface));
         mSoundGenerator->init();
     } else {
         LogI("SoundGenerator is disabled. Possibly low physical memory!");
     }
+
+    initAdapter->updateProgress (55);   // Start the player after SoundGenerator is attached
+    mPlayerInterface->start();
 
     initAdapter->updateProgress (65);   // Initialize the recording manager
     mRecordingManager.init();

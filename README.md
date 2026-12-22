@@ -1,15 +1,17 @@
-# Entropy Piano Tuner (Qt 6 Migration Fork)
+# Entropy Piano Tuner (Fork from Qt6 with approvements, simulated annealing process, and upgrade to FFTW3.3.11)
 
-This is a fork of the Entropy Piano Tuner project, updated to support **Qt 6** and modern building environments.
+This is a fork of the Entropy Piano Tuner project, updated to support **FFTW 3.3.11** with oignial cmake within Qt 6.20
 
 ## Information
-The original homepage of the Entropy Piano Tuner project (piano-tuner.org) is no longer available. This fork maintains the source code and provides updates for modern systems.
+This fork was taken from the QT6 port at https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6
 
-## Key Changes in this Fork (Qt 6 Migration)
-This version of the project has been significantly refactored to support **Qt 6.10+**. Key changes include:
-- **Multimedia Migration**: Replaced deprecated `QMediaPlayer` APIs with the new Qt 6 Multimedia module (incl. `QAudioOutput`).
-- **Audio API Updates**: Migrated from `QAudioDeviceInfo` to `QAudioDevice` and updated audio mode handling.
-- **UI & Layouts**: Fixed deprecated layout margins (`setMargin` -> `setContentsMargins`) and font metrics (`width` -> `horizontalAdvance`).
+## Key Changes in this Fork (simulated annealing algorithm)
+This version of the project has added a new optimization algorithm based on the 'simulated annealing' process.
+
+- **Addition of a new simulated annealing process:** automatic tuning of start temperature and adaption during re-heating process
+- **Audio API Updates**: Correction of some initialization issues with the audio player
+- **adding of newest FFT algorithms:** included FFT 3.3.11 from https://www.fftw.org/download.html, with original cmake environment embedded into qmake.
+
 - **Encoding**: Removed dependencies on `QTextCodec` as Qt 6 defaults to UTF-8.
 - **Modern Regex**: Migrated from `QRegExp` to `QRegularExpression`.
 - **Dependency Updates**: Compatible with **Qwt 6.2+**, **FFTW3**, and **libuv**.
@@ -17,9 +19,9 @@ This version of the project has been significantly refactored to support **Qt 6.
 ## Building
 
 ### Prerequisites
-- **Qt 6.10+** (specifically tested with 6.10.2)
-- **C++ Compiler**: MSVC 2022 (Windows)
-- **Visual Studio Build Tools 2022**
+- **Qt 6.10+** (specifically tested with 6.21.0)
+- **embedded MingW compierenvironmentQt 6.10+** (specifically tested with 6.21.0)
+
 
 ### Windows Build Instructions
 A automated build script is provided to simplify the process:

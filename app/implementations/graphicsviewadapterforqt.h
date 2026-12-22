@@ -122,6 +122,8 @@ protected:
     DrawerBase *mDrawer;        ///< The drawer of this GraphicsViewAdapterForQt
     QGraphicsScene mScene;      ///< The QGraphicsScene
     QRectF mSceneRect;          ///< The scene rect
+    virtual GraphicsItem* drawText(double x, double y, const std::string &text, PenType pen = PEN_THIN_DARK_GRAY) override;
+
 };
 
 #endif // GRAPHICSVIEWADAPTERFORQT_H

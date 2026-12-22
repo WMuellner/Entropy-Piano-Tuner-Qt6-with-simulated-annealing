@@ -48,7 +48,11 @@ void AlgorithmDialogParameterUpdateTimer::update()
     switch (mParameterDescription.getType()) {
     case AlgorithmParameterDescription::TYPE_DOUBLE:
         if (mParameterDescription.displayLineEdit()) {
-            dynamic_cast<QLineEdit*>(mOutputWidget)->setText(QString::number(mAlgorithmParameters->getDoubleParameter(mParameterDescription.getID())));
+            int prec = mParameterDescription.getDoublePrecision();
+            double val = mAlgorithmParameters->getDoubleParameter(mParameterDescription.getID());
+            dynamic_cast<QLineEdit*>(mOutputWidget)->setText(
+                prec >= 0 ? QString::number(val, 'g', prec) : QString::number(val)
+            );
         }
         if (mParameterDescription.displaySpinBox()) {
             dynamic_cast<QDoubleSpinBox*>(mOutputWidget)->setValue(mAlgorithmParameters->getDoubleParameter(mParameterDescription.getID()));

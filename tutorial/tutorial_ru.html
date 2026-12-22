@@ -1,0 +1,120 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 4.3.7.2 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="2015-07-20T15:09:55.466202060"/>
+	<style type="text/css">
+		td p { color: #000000 }
+		h1 { color: #000000 }
+		p { color: #000000 }
+	</style>
+</head>
+<body lang="ru-RU" text="#000000" dir="ltr" style="background: transparent">
+<h1 align="center"><i>Entropy Piano Tuner</i></h1>
+<p align="center"><font color="#800000"><font size="4" style="font-size: 14pt"><i><b>Краткое руководство</b></i></font></font></p>
+<p><i>Добро пожаловать в Entropy Piano Tuner (EPT). Это приложение позволяет протестировать <a href="http://sbfisica.org.br">новый электронный метод</a> настройки фортепиано, который минимизирует неупорядоченность (энтропию) частотных спектров. Это краткое руководство для начала работы. Для получения подробной информации скачайте <a href="#">руководство пользователя</a>.</i></p>
+<hr/>
+
+<table width="100%" cellpadding="8" cellspacing="0">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<tr valign="top">
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#" target="_top"><span style="text-decoration: none"><b><span style="background: transparent">Главная</span></b></span></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="https://youtube.com"><span style="text-decoration: none"><b><span style="background: transparent">Видео</span></b></span></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#"><span style="text-decoration: none"><font size="3" style="font-size: 12pt"><b><span style="background: transparent">Руководство</span></b></font></span></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#license"><span style="text-decoration: none"><b><span style="background: transparent">Лицензия</span></b></span></a></p>
+		</td>
+	</tr>
+</table>
+<hr/>
+
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<tr valign="top">
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#first steps"><font color="#800000"><span style="text-decoration: none"><font size="3" style="font-size: 12pt"><b><span style="background: transparent">Старт</span></b></font></span></font></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#recording"><font color="#800000"><span style="text-decoration: none"><b><span style="background: transparent">Запись</span></b></span></font></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#calculating"><font color="#800000"><span style="text-decoration: none"><b><span style="background: transparent">Расчет</span></b></span></font></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#tuning"><font color="#800000"><span style="text-decoration: none"><b><span style="background: transparent">Настройка</span></b></span></font></a></p>
+		</td>
+	</tr>
+</table>
+<hr/>
+
+<p style="margin-top: 0.42cm"><a name="installation"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b><br>Аппаратные требования и установка</b></font></font></p>
+<p><b>Компьютер: </b><span style="font-weight: normal">Программа EPT работает на большинстве ноутбуков и планшетов и даже на мобильных телефонах. </span></p>
+<p><b>Микрофон: </b>Для работы тюнера необходим качественный внешний микрофон. Мы рекомендуем малошумящий конденсаторный микрофон с линейной амплитудно-частотной характеристикой. Встроенные микрофоны планшетов и смартфонов можно использовать для тестирования, но они могут плохо справляться с низкими и высокими частотами.</p>
+<p><b>Наушники:</b> При желании обычные наушники пригодятся для проверки записанных тонов. Если вы не используете наушники, следует отключить динамик устройства, чтобы избежать нежелательной обратной связи через микрофон.</p>
+<p><b>MIDI-клавиатура: </b>При желании вы можете подключить к устройству MIDI-клавиатуру, что позволит заранее проиграть и прослушать вычисленный строй. Однако для самой настройки MIDI-клавиатура не требуется.</p>
+<p><b>Установка:</b> Программа Entropy Piano Tuner доступна для OS-X, iOS, Android, Windows и Linux. Посетите нашу <a href="#">страницу загрузки</a>.</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>Первые шаги</b></font></font></p>
+<p>Подключите микрофон и запустите EPT. Убедитесь, что индикатор уровня (VU-метр) реагирует на микрофон и входной уровень регулируется автоматически. Если вы настраиваете инструмент впервые, выберите <i>Файл-Создать</i>, укажите частоту камертона и введите необходимую информацию. Левая панель инструментов позволяет переключаться между четырьмя различными режимами работы, которые можно выбрать щелчком мыши или клавишей TAB. Эти режимы соответствуют трем основным этапам процедуры настройки:</p>
+<ul>
+	<li/>
+<p>Запись всех клавиш фортепиано.</p>
+	<li/>
+<p>Расчет оптимального по энтропии строя.</p>
+	<li/>
+<p>Ручная настройка фортепиано с электронной поддержкой.</p>
+</ul>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="recording"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>1. Запись</b></font></font></p>
+<p>Выберите режим записи и последовательно нажимайте все клавиши фортепиано слева направо, чтобы записать их. Запись начинается, когда индикатор уровня пересекает отметку «on», и останавливается, когда он опускается ниже отметки «off». Нажатая клавиша распознается автоматически. Над клавишами появится частотный спектр с обертонами (гармониками) в виде красной линии.</p>
+<p>Удерживайте клавишу фортепиано нажатой до тех пор, пока не исчезнет красный значок записи, и дождитесь завершения обработки данных. Если вы используете наушники, успешная запись будет подтверждена коротким эхо-сигналом той же высоты. Соответствующая клавиша будет отмечена зеленой галочкой.</p>
+<p>Если вы решите перезаписать определенную ноту, выберите соответствующую клавишу щелчком мыши или с помощью клавиш со стрелками. Если клавиша распознается неправильно, например в басах или в верхнем регистре, можно принудительно запустить распознавание двойным щелчком по клавише или нажатием клавиши Enter.</p>
+<p>После каждой записи EPT отображает качество записанного сигнала. Оно не обязательно должно быть максимальным, но должно плавно меняться от клавиши к клавише. Для тонов с несколькими струнами рекомендуется записывать только одну струну, заглушив остальные.</p>
+<p>Во время записи над спектром появятся две кривые. Синие маркеры измеряют высоту тона относительно равномерной темперации. Серые маркеры, напротив, количественно отображают негармоничность в перевернутом виде. За исключением скачка между двумя диагональными секциями струн, уровни негармоничности должны меняться плавно. В самой верхней октаве негармоничность не измеряется.</p>
+<p>Когда все клавиши будут отмечены зеленой галочкой, сохраните свою работу (через <i>Файл-Сохранить как...</i>). С помощью MIDI-клавиатуры можно проверить записанные клавиши на слух.</p>
+
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="calculating"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>2. Расчет</b></font></font></p>
+<p>Перейдите в режим расчета, выберите минимизатор энтропии и запустите вычисление. В окне кривой настройки можно наблюдать за ходом процесса. Как видите, алгоритм создает строй, представленный зелеными маркерами. Когда существенных изменений больше не происходит, процесс расчета можно остановить.</p>
+<p>Теперь вычисленный строй можно протестировать, играя на MIDI-клавиатуре. При этом EPT синтезирует искусственные звуки на основе записанных с учетом негармоничности. Если вы обнаружите, что отдельные клавиши явно расстроены, их можно скорректировать, перемещая зеленые маркеры с помощью мыши.</p>
+<p>После успешного завершения расчета необходимо снова сохранить проект.</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="tuning"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>3. Настройка</b></font></font></p>
+<p>Теперь переключитесь в режим настройки. Здесь EPT работает так же, как обычный электронный тюнер. Однако, поскольку учитывается негармоничность, он корректно работает только с тем же инструментом, который был записан.</p>
+<p>Чтобы настроить струну, просто постарайтесь совместить прямоугольный маркер в окне анализатора с центром. Либо переместите красные маркеры в центральную область, выделенную зеленым цветом. Для клавиш с несколькими струнами на один тон рекомендуется сначала настроить одну из них, а затем настроить остальные на слух относительно первой.</p>
+<p>В режиме настройки EPT автоматически распознает настраиваемую клавишу. Одновременно в наушниках генерируется синтетический звук, который должен совпадать со звучанием струны. Здесь также можно выбрать конкретную клавишу и принудительно включить ее распознавание.</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="license"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>Лицензия / Отказ от ответственности</b></font></font></p>
+<p>Программа Entropy Piano Tuner предоставляется абсолютно <b>бесплатно</b> и может использоваться как в личных, так и в профессиональных целях. Она распространяется как программное обеспечение с <span style="font-weight: normal">открытым исходным кодом</span> под <a href="https://gnu.org">лицензией GNU-GPL</a>. <font color="#800000"><b>Обращаем ваше внимание на то, что настройка фортепиано — это сложная задача, требующая многолетней всесторонней профессиональной подготовки. Неправильная настройка может нанести серьезный ущерб вашему инструменту. Помните, что вы используете эту программу на свой страх и риск. </b></font></p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>Обратная связь</b></font></font></p>
+<p>Если у вас есть вопросы или комментарии, отправьте нам электронное письмо по адресу <b>N/A</b> <span style="font-weight: normal">или воспользуйтесь <a href="#">контактной формой</a> на нашем веб-сайте.</span></p>
+<p><br/>
+<br/>
+
+</p>
+</body>
+</html>
+

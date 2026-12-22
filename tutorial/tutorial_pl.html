@@ -1,0 +1,120 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<html>
+<head>
+	<meta http-equiv="content-type" content="text/html; charset=utf-8"/>
+	<title></title>
+	<meta name="generator" content="LibreOffice 4.3.7.2 (Linux)"/>
+	<meta name="created" content="00:00:00"/>
+	<meta name="changed" content="2015-07-20T15:09:55.466202060"/>
+	<style type="text/css">
+		td p { color: #000000 }
+		h1 { color: #000000 }
+		p { color: #000000 }
+	</style>
+</head>
+<body lang="pl-PL" text="#000000" dir="ltr" style="background: transparent">
+<h1 align="center"><i>Entropy Piano Tuner</i></h1>
+<p align="center"><font color="#800000"><font size="4" style="font-size: 14pt"><i><b>Szybki start</b></i></font></font></p>
+<p><i>Witamy w programie Entropy Piano Tuner (EPT). Aplikacja ta pozwala przetestować <a href="http://sbfisica.org.br">nową elektroniczną metodę</a> strojenia fortepianów, która minimalizuje nieuporządkowanie (entropię) widm częstotliwości. Jest to krótki przewodnik na początek. Szczegółowe informacje można znaleźć w <a href="#">instrukcji obsługi</a>.</i></p>
+<hr/>
+
+<table width="100%" cellpadding="8" cellspacing="0">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<tr valign="top">
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#" target="_top"><span style="text-decoration: none"><b><span style="background: transparent">Strona główna</span></b></span></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="https://youtube.com"><span style="text-decoration: none"><b><span style="background: transparent">Wideo</span></b></span></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#"><span style="text-decoration: none"><font size="3" style="font-size: 12pt"><b><span style="background: transparent">Instrukcja</span></b></font></span></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#license"><span style="text-decoration: none"><b><span style="background: transparent">Licencja</span></b></span></a></p>
+		</td>
+	</tr>
+</table>
+<hr/>
+
+<table width="100%" cellpadding="4" cellspacing="0">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<col width="64*">
+	<tr valign="top">
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#first steps"><font color="#800000"><span style="text-decoration: none"><font size="3" style="font-size: 12pt"><b><span style="background: transparent">Start</span></b></font></span></font></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#recording"><font color="#800000"><span style="text-decoration: none"><b><span style="background: transparent">Nagrywanie</span></b></span></font></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#calculating"><font color="#800000"><span style="text-decoration: none"><b><span style="background: transparent">Obliczenia</span></b></span></font></a></p>
+		</td>
+		<td width="25%" style="border: none; padding: 0cm">
+			<p align="center" style="margin-top: 0.1cm; background: transparent">
+			<a href="#tuning"><font color="#800000"><span style="text-decoration: none"><b><span style="background: transparent">Strojenie</span></b></span></font></a></p>
+		</td>
+	</tr>
+</table>
+<hr/>
+
+<p style="margin-top: 0.42cm"><a name="installation"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b><br>Wymagania sprzętowe i instalacja</b></font></font></p>
+<p><b>Komputer: </b><span style="font-weight: normal">Program EPT działa na większości laptopów i tabletów, a nawet na telefonach komórkowych. </span></p>
+<p><b>Mikrofon: </b>Do obsługi stroika potrzebny jest zewnętrzny mikrofon dobrej jakości. Zalecamy niskoszumowy mikrofon pojemnościowy o liniowej charakterystyce częstotliwościowej. Wbudowane mikrofony tabletów i smartfonów mogą być używane do testów, ale mogą zawodzić przy niskich i wysokich częstotliwościach.</p>
+<p><b>Słuchawki:</b> Opcjonalnie przydadzą się zwykłe słuchawki do sprawdzania nagranych dźwięków. Jeśli nie używasz słuchawek, wycisz głośnik urządzenia, aby uniknąć niezamierzonego sprzężenia zwrotnego przez mikrofon.</p>
+<p><b>Klawiatura MIDI: </b>Opcjonalnie możesz podłączyć do urządzenia klawiaturę MIDI, co pozwoli zagrać i odsłuchać obliczony strój z wyprzedzeniem. Klawiatura MIDI nie jest jednak wymagana do samego strojenia.</p>
+<p><b>Instalacja:</b> Entropy Piano Tuner jest dostępny dla systemów OS-X, iOS, Android, Windows i Linux. Odwiedź naszą <a href="#">stronę pobierania</a>.</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>Pierwsze kroki</b></font></font></p>
+<p>Podłącz mikrofon i uruchom EPT. Upewnij się, że wskaźnik wysterowania (VU meter) reaguje na mikrofon, a poziom wejściowy jest automatycznie regulowany. Jeśli stroisz instrument po raz pierwszy, wybierz <i>Plik-Nowy</i>, określ strój koncertowy (kamerton) i podaj niezbędne informacje. Lewy pasek narzędzi umożliwia przełączanie między czterema różnymi trybami pracy, które można wybrać kliknięciem myszy lub za pomocą klawisza TAB. Tryby te odpowiadają trzem głównym etapom procedury strojenia:</p>
+<ul>
+	<li/>
+<p>Nagranie wszystkich klawiszy fortepianu.</p>
+	<li/>
+<p>Obliczenie stroju zoptymalizowanego pod kątem entropii.</p>
+	<li/>
+<p>Ręczne strojenie fortepianu ze wspomaganiem elektronicznym.</p>
+</ul>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="recording"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>1. Nagrywanie</b></font></font></p>
+<p>Wybierz tryb nagrywania i uderzaj kolejno we wszystkie klawisze fortepianu od lewej do prawej strony, aby je nagrać. Nagrywanie rozpoczyna się, gdy wskaźnik wysterowania przekroczy znacznik „on”, a kończy, gdy spadnie poniżej znacznika „off”. Naciśnięty klawisz jest rozpoznawany automatycznie. Nad klawiszami pojawi się widmo częstotliwości z tonami składowymi w postaci czerwonej linii.</p>
+<p>Przytrzymaj klawisz fortepianu wciśnięty, aż zniknie czerwony symbol nagrywania, i poczekaj na przetworzenie danych. Jeśli używasz słuchawek, udane nagranie zostanie potwierdzone krótkim echem o tej samej wysokości. Odpowiedni klawisz zostanie oznaczony zielonym znacznikiem wyboru.</p>
+<p>Jeśli zdecydujesz się nagrać określoną nutę ponownie, wybierz odpowiedni klawisz kliknięciem myszy lub za pomocą klawiszy strzałek. Jeśli klawisz nie zostanie rozpoznany prawidłowo, np. w basie lub w najwyższych rejestrach, można wymusić rozpoznanie, klikając klawisz dwukrotnie lub naciskając klawisz Enter.</p>
+<p>Po każdym nagraniu EPT wyświetla jakość nagranego sygnału. Jakość ta nie musi być maksymalna, ale powinna zmieniać się płynnie od klawisza do klawisza. W przypadku dźwięków z kilkoma strunami zaleca się nagranie tylko jednej struny przy jednoczesnym wytłumieniu pozostałych.</p>
+<p>Podczas nagrywania nad widmem pojawią się dwie krzywe. Niebieskie znaczniki mierzą wysokość dźwięku względem stroju równomiernie temperowanego. Szare znaczniki określają natomiast nieharmoniczność przedstawioną w sposób odwrócony. Pomijając skok między dwiema ukośnymi sekcjami strun, poziomy nieharmoniczności powinny zmieniać się płynnie. W najwyższej oktawie nieharmoniczność nie jest mierzona.</p>
+<p>Gdy wszystkie klawisze zostaną oznaczone zielonym znacznikiem, zapisz swoją pracę (używając opcji <i>Plik-Zapisz jako...</i>). Za pomocą klawiatury MIDI można akustycznie zweryfikować nagrane klawisze.</p>
+
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="calculating"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>2. Obliczenia</b></font></font></p>
+<p>Przejdź do trybu obliczeń, wybierz minimalizator entropii i rozpocznij obliczenia. W oknie krzywej strojenia możesz obserwować przebieg procesu strojenia. Jak widać, algorytm tworzy strój reprezentowany przez zielone znaczniki. Gdy nie zachodzą już żadne istotne zmiany, możesz zatrzymać proces obliczeń.</p>
+<p>Teraz można przetestować obliczony strój, grając na klawiaturze MIDI. Program EPT syntetyzuje wówczas sztuczne dźwięki na podstawie nagranych, uwzględniając nieharmoniczność. Jeśli zauważysz, że poszczególne klawisze są wyraźnie rozstrojone, możesz je skorygować, przesuwając zielone znaczniki za pomocą myszy.</p>
+<p>Po pomyślnym zakończeniu obliczeń należy ponownie zapisać projekt.</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="tuning"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>3. Strojenie</b></font></font></p>
+<p>Teraz przełącz się na tryb strojenia. W tym trybie EPT działa w taki sam sposób jak zwykły stroik elektroniczny. Ponieważ jednak uwzględniana jest nieharmoniczność, działa on prawidłowo wyłącznie z tym samym instrumentem, który został nagrany.</p>
+<p>Aby nastroić strunę, postaraj się ustawić prostokątny znacznik w oknie analizatora na samym środku. Alternatywnie przesuń czerwone znaczniki do obszaru na środku podświetlonego na zielono. W przypadku klawiszy z kilkoma strunami na jeden dźwięk zaleca się najpierw nastroić jedną z nich, a następnie dostroić pozostałe ze słuchu względem pierwszej.</p>
+<p>W trybie strojenia EPT automatycznie rozpoznaje strojony klawisz. Jednocześnie w słuchawkach generowany jest syntetyczny dźwięk, który powinien pokrywać się z dźwiękiem struny. Również tutaj można wybrać konkretny klawisz i wymusić jego rozpoznanie.</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><a name="license"></a>
+<font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>Licencja / Wyłączenie odpowiedzialności</b></font></font></p>
+<p>Program Entropy Piano Tuner jest całkowicie <b>bezpłatny</b> i może być używany zarówno do celów prywatnych, jak i komercyjnych. Jest publikowany jako oprogramowanie <span style="font-weight: normal">open source</span> na <a href="https://gnu.org">licencji GNU-GPL</a>. <font color="#800000"><b>Zwracamy uwagę, że strojenie fortepianów jest bardzo złożonym zadaniem, które wymaga wieloletniego, wszechstronnego przygotowania zawodowego. Nieprawidłowe strojenie może spowodować poważne uszkodzenie instrumentu. Należy pamiętać, że korzystasz z tego programu na własne ryzyko. </b></font></p>
+<p style="margin-top: 0.42cm; page-break-after: avoid"><font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>Opinie</b></font></font></p>
+<p>Jeśli masz pytania lub uwagi, wyślij nam wiadomość e-mail na adres <b>N/A</b> <span style="font-weight: normal">lub skorzystaj z <a href="#">formularza kontaktowego</a> na naszej stronie internetowej.</span></p>
+<p><br/>
+<br/>
+
+</p>
+</body>
+</html>
+

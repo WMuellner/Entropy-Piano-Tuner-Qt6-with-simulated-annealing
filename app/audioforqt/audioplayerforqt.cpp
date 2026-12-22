@@ -97,20 +97,24 @@ void AudioPlayerForQt::exit() {
 }
 
 void AudioPlayerForQt::start() {
-  LogI("Start Qt audio device") if (not mAudioSink) {
-    LogI("Audio device was not created and thus cannot be started.");
+  LogI("AudioPlayerForQt: QT audio device started");
+  if (not mAudioSink) {
+    LogI("AudioPlayerForQt: Audio device was not created and thus cannot be started.");
     return;
   }
   if (!mPCMDevice.isOpen()) {
     if (!mPCMDevice.open(QIODevice::ReadOnly)) {
-      LogE("Could not open io device");
-    } else {
-      mAudioSink->start(&mPCMDevice);
-      if (mAudioSink->error() != QAudio::NoError) {
-        qWarning() << "Error opening QAudioSink with error "
-                   << mAudioSink->error();
-      }
+      LogE("AudioPlayerForQt: Could not open io device");
+      return;
     }
+  }
+  if (mAudioSink->state() == QAudio::StoppedState) {
+    mAudioSink->start(&mPCMDevice);
+  } else if (mAudioSink->state() == QAudio::IdleState) {
+    mAudioSink->stop();
+    mAudioSink->start(&mPCMDevice);
+  } else if (mAudioSink->state() == QAudio::SuspendedState) {
+    mAudioSink->resume();
   }
   if (isSuspended()) {
     mAudioSink->suspend();
@@ -118,7 +122,7 @@ void AudioPlayerForQt::start() {
 }
 
 void AudioPlayerForQt::stop() {
-  LogI("Stop Qt audio device");
+  LogI("AudioPlayerForQt: Stop Qt audio device");
   if (not mAudioSink)
     return;
   mAudioSink->stop();
@@ -126,6 +130,7 @@ void AudioPlayerForQt::stop() {
 }
 
 void AudioPlayerForQt::suspendChanged(bool v) {
+  LogI("AudioPlayerForQt: suspendChanges");
   if (mAudioSink) {
     if (v) {
       mAudioSink->suspend();
@@ -148,6 +153,7 @@ double AudioPlayerForQt::getGain() const {
   return 1;
 }
 
+
 void AudioPlayerForQt::errorString(QString s) {
   LogE("Error in QtAudioManager: %s", s.toStdString().c_str());
 }
@@ -155,3 +161,4 @@ void AudioPlayerForQt::errorString(QString s) {
 void AudioPlayerForQt::stateChanged(QAudio::State state) {
   qDebug() << "Audio player state changed: " << state;
 }
+

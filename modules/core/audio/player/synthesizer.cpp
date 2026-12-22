@@ -239,6 +239,9 @@ void Synthesizer::playSound (const int keynumber,
                              const bool waitforcomputation,
                              const bool stereo)
 {
+
+//	LogI("Synthesizer::playSound: key=%d, freq=%f, vol=%f, keys=%d, sr=%d, ch=%d", keynumber, frequency, volume, mNumberOfKeys, mSampleRate, mChannels);
+
     if (frequency <= 0 or volume <= 0 or mNumberOfKeys == 0) return;
     Tone tone;
     tone.keynumber = keynumber;
@@ -324,10 +327,32 @@ void Synthesizer::updateIntensity()
 
 int64_t Synthesizer::read(char *data, int64_t max_bytes)
 {
-    const int64_t packet_size = (max_bytes / sizeof(DataType)) / 2;
-    if (generateAudioSignal(reinterpret_cast<DataType*>(data), packet_size)) {
-        return packet_size * sizeof(DataType);
+    DataType *samples = reinterpret_cast<DataType*>(data);
+
+    if (mChannels == 2)
+    {
+        const int64_t total_samples = max_bytes / sizeof(DataType);
+        if (generateAudioSignal(samples, total_samples))
+        {
+            return total_samples * sizeof(DataType);
+        }
     }
+    else if (mChannels == 1)
+    {
+        const int64_t frames = (max_bytes / sizeof(DataType)) / 2;
+        if (generateAudioSignal(samples, frames))
+        {
+            for (int64_t i = frames - 1; i >= 0; --i)
+            {
+                samples[2 * i]     = samples[i];
+                samples[2 * i + 1] = samples[i];
+            }
+            return frames * 2 * sizeof(DataType);
+        }
+    }
+
+//	LogI("Synthesizer::read returning silence: ch=%d, tones=%zu, intensity=%f", mChannels, mPlayingTones.size(), mIntensity);
+
     std::fill(data, data + max_bytes, 0);
     return max_bytes;
 }

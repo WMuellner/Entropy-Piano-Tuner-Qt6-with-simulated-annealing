@@ -240,7 +240,7 @@ HEADERS  += \
     dialogs/algorithmdialog/algorithmdialog.h \
     dialogs/algorithmdialog/algorithmdialogparameterupdatetimer.h \
     dialogs/editpianosheet/editpianosheetdialog.h \
-    dialogs/log/logviewer.h \
+ #   dialogs/log/logviewer.h \
     dialogs/plotsdialog/centralplotframe.h \
     dialogs/plotsdialog/keyindexscaledraw.h \
     dialogs/plotsdialog/keyindexscaleengine.h \
@@ -310,7 +310,7 @@ SOURCES +=  \
     dialogs/algorithmdialog/algorithmdialog.cpp \
     dialogs/algorithmdialog/algorithmdialogparameterupdatetimer.cpp \
     dialogs/editpianosheet/editpianosheetdialog.cpp \
-    dialogs/log/logviewer.cpp \
+ #   dialogs/log/logviewer.cpp \
     dialogs/plotsdialog/plotsdialog.cpp \
     dialogs/plotsdialog/centralplotframe.cpp \
     dialogs/plotsdialog/keyindexscaleengine.cpp \
@@ -404,7 +404,7 @@ winrt {
 
 FORMS += \
     dialogs/editpianosheet/editpianosheetdialog.ui \
-    dialogs/log/logviewer.ui \
+#    dialogs/log/logviewer.ui \
     mainwindow/mainwindow.ui \
 
 

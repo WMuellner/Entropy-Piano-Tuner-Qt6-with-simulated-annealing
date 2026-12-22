@@ -58,7 +58,8 @@ SoundGenerator::SoundGenerator (AudioInterface *audioInterface) :
     mKeyNumberOfA4(0),
     mSelectedKey(-1),
     mResonatingKey(-1),
-    mResonatingVolume(0)
+    mResonatingVolume(0),
+    mAudioInterface(audioInterface)
 {
     audioInterface->setDevice(&mSynthesizer);
 }
@@ -93,25 +94,51 @@ void SoundGenerator::init()
 
 void SoundGenerator::handleMessage(MessagePtr m)
 {
-    EptAssert(m, "Message has to exist!");
-
+    EptAssert(m, "SoundGenerator: Message has to exist!");
     switch (m->getType())
     {
     // REFERENCE SOUND IN TUNING MODE
     // When the key selection changes, the reference sound is stopped.
     // In the tuning mode a new reference sound is started.
     // This is important when the selection changes during tuning.
-    case Message::MSG_KEY_SELECTION_CHANGED:
+
+     case Message::MSG_KEY_SELECTION_CHANGED:
+    {
+        auto message(std::static_pointer_cast<MessageKeySelectionChanged>(m));
+        if (mSelectedKey >= 0) {
+            mSynthesizer.releaseSound(mSelectedKey);
+        }
+        mSelectedKey = message->getKeyNumber();
+        if (mSelectedKey >= 0 && mSelectedKey < mNumberOfKeys && mPiano)
         {
-            // keep track of selected key
-            auto message(std::static_pointer_cast<MessageKeySelectionChanged>(m));
-            mSelectedKey = message->getKeyNumber();
-            stopResonatingReferenceSound();
-            if (mOperationMode == MODE_TUNING)
-                playResonatingReferenceSound(mSelectedKey);
+            const auto mode = Settings::getSingleton().getSoundGeneratorMode();
+            if (mode == SGM_DEACTIVATED) break;
+
+            const Key &key = mPiano->getKey(mSelectedKey);
+            double computed = key.getComputedFrequency();
+            double recorded = key.getRecordedFrequency();
+            if (computed > 0.0)
+            {
+                const double decay = (mSelectedKey <= 12 ? 1.0 / 6.0 : 1.0 / 210.0 * pow(mSelectedKey, 1.43));
+                const double release = (mSelectedKey - mKeyNumberOfA4 >= 22 ? decay : 30.0);
+                Envelope envelope(40, decay, 0, release, true);
+                double targetFreq = computed * mPiano->getConcertPitch() / 440.0;
+
+                if (mode == SGM_SYNTHESIZE_KEY && recorded > 0.0) {
+                    // Generierter Klavierton in der berechneten Stimmung
+                    double frequencyshift = targetFreq / recorded;
+                    mSynthesizer.playSound(mSelectedKey, frequencyshift, 0.3, envelope, true);
+                } else {
+                    // Reiner Sinuston (auch als Fallback, falls Taste noch nicht aufgenommen)
+                    mSynthesizer.playSound(mSelectedKey, targetFreq, 0.3, Envelope(40, 2.0, 0.0, 10.0));
+                }
+                if (mAudioInterface) mAudioInterface->start();
+            }
         }
         break;
-    // START REFERENCE SOUND IN TUNING MODE AT THE BEGINNING OF RECORDING
+    }
+
+  // START REFERENCE SOUND IN TUNING MODE AT THE BEGINNING OF RECORDING
     case Message::MSG_RECORDING_STARTED:
         {
             if (mOperationMode==MODE_TUNING)
@@ -365,10 +392,9 @@ void SoundGenerator::playResonatingReferenceSound (int keynumber)
         case SGM_SYNTHESIZE_KEY:
         {
             const double volume = 0.2;
-            Envelope env(30,50,mResonatingVolume,10,false);
-            double frequencyshift = frequency /
-                    mPiano->getKey(keynumber).getRecordedFrequency();
-            mSynthesizer.playSound(keynumber,frequencyshift,volume,env,false,false);
+			Envelope env(30, 5, mResonatingVolume, 10, false);
+			double frequencyshift = frequency / mPiano->getKey(keynumber).getRecordedFrequency();
+			mSynthesizer.playSound(keynumber, frequencyshift, volume, env, true, false);
         }
         break;
         default:

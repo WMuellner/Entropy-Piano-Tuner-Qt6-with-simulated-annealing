@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<RCC>
+    <qresource prefix="/">
+        <file alias="main.qml">../../../../../../qtmidi/examples/midi/midiautoconnector_quick/main.qml</file>
+        <file alias="MainWindow.qml">../../../../../../qtmidi/examples/midi/midiautoconnector_quick/MainWindow.qml</file>
+        <file alias="MainWindowForm.ui.qml">../../../../../../qtmidi/examples/midi/midiautoconnector_quick/MainWindowForm.ui.qml</file>
+    </qresource>
+</RCC>

@@ -159,20 +159,20 @@ void KeyboardGraphicsView::resizeEvent(QResizeEvent *event) {
 }
 
 void KeyboardGraphicsView::scrollContentsBy(int dx, int dy) {
-  QGraphicsView::scrollContentsBy(dx, dy);
-  QRectF visibleRect(getVisibleContentsRect());
+    QGraphicsView::scrollContentsBy(dx, dy);
+    QRectF visibleRect(getVisibleContentsRect());
 
-  for (AutoScaledToKeyboardGraphicsView *view : mAutoScaledGraphicsViews) {
-    view->scene()->setSceneRect(visibleRect);
-    view->fitInView(visibleRect, Qt::IgnoreAspectRatio);
-  }
+    for (AutoScaledToKeyboardGraphicsView *view : mAutoScaledGraphicsViews) {
+        view->scene()->setSceneRect(visibleRect);
+        view->fitInView(visibleRect, Qt::IgnoreAspectRatio);
+    }
 }
 
 int KeyboardGraphicsView::heightForWidth(int w) const {
-  if (mScene.sceneRect().width() == 0) {
-    return w * TOTAL_HEIGHT / (88 * KEY_WIDTH);
-  }
-  return std::ceil(w * mScene.height() / mScene.width()) + 1;
+    if (mScene.sceneRect().width() == 0) {
+        return w * TOTAL_HEIGHT / (88 * KEY_WIDTH);
+    }
+    return std::ceil(w * mScene.height() / mScene.width()) + 1;
 }
 
 void KeyboardGraphicsView::mousePressEvent(QMouseEvent *event) {
@@ -453,105 +453,111 @@ QRectF KeyboardGraphicsView::keyShape(int8_t key0) {
 }
 
 void KeyboardGraphicsView::changeTotalNumberOfKeys(int keys, int keyA) {
-  if (keys == static_cast<int>(mMarkerPixmapItems.size()) &&
-      mKeyNumberOfA == keyA) {
-    // no changes, but redraw markers
-    redrawAllMarkers();
-    return;
-  }
-
-  mKeyNumberOfA = keyA;
-
-  mScene.clear(); // clear all elements
-
-  mKeysGraphicsItems.resize(keys);
-  mMarkerPixmapItems.resize(keys);
-
-  // big gradient as shadow
-  QLinearGradient shadowGradient(0, 0, 0, KEY_HEIGHT);
-  shadowGradient.setSpread(QGradient::PadSpread);
-  shadowGradient.setColorAt(0.9, Qt::black);
-  shadowGradient.setColorAt(1, Qt::transparent);
-  QGraphicsRectItem *shadowItem = mScene.addRect(
-      0, 0, KEY_WIDTH * keys, KEY_HEIGHT, Qt::NoPen, QBrush(shadowGradient));
-  shadowItem->setPos(0, KEY_SPACING_TO_MARKERS);
-
-  // font for keys
-  QFont keyFont;
-  keyFont.setPixelSize(12);
-
-  for (int8_t i = 0; i < (int8_t)(mMarkerPixmapItems.size()); i++) {
-    auto keyColorType = mKeyboard->getKeyColor(i);
-    QString keyText = QString::fromStdString(mKeyboard->getNoteName(i));
-
-    QPen borderpen(QBrush(Qt::black), PEN_THIN_LINE);
-    borderpen.setCosmetic(true);
-
-    // marker pixmaps
-    QGraphicsPixmapItem *pixmapItem = mScene.addPixmap(
-        getPixmapForKeyRecordingState(mKeyboard->at(i).isRecorded()));
-    pixmapItem->setPos(i * KEY_WIDTH + KEY_MARKERS_MARGIN, 0);
-    // 64 is the size of the picture
-    pixmapItem->setScale(KEY_WIDTH / 64.0);
-    // smooth transformation, nicer, non pixled borders
-    pixmapItem->setTransformationMode(Qt::SmoothTransformation);
-    mMarkerPixmapItems[i] = pixmapItem;
-
-    // just paint A's, looks nicer. Remove clear lines, to paint all names
-    QColor keyColor = getKeyColor(keyColorType, false, STATE_NORMAL, false);
-    QColor textColor;
-    if (keyColorType == KC_BLACK) {
-      // black
-      textColor = Qt::darkGray;
-      keyText.clear();
-    } else {
-      // white key
-      // only A's are black, all others are gray
-      if ((i + 1200 - mKeyNumberOfA) % 12 == 0) {
-        textColor = Qt::black;
-      } else {
-        textColor = Qt::lightGray;
-        keyText.clear();
-      }
+    if (keys == static_cast<int>(mMarkerPixmapItems.size()) &&
+        mKeyNumberOfA == keyA) {
+        // no changes, but redraw markers
+        redrawAllMarkers();
+        return;
     }
 
-    // key rects
-    QRectF shape(keyShape(i));
-    shape.setHeight(shape.height() - 2 * PEN_THIN_LINE);
-    QPointF pos(shape.topLeft());
-    shape.setTopLeft(QPointF(0, 0));
-    GraphicsKeyItem *item =
-        new GraphicsKeyItem(keyColorType, keyText, textColor);
-    mScene.addItem(item);
-    item->setPos(pos);
-    item->setBrush(QBrush(keyColor));
-    item->setFont(keyFont);
+    mKeyNumberOfA = keyA;
 
-    item->setPen(borderpen);
-    mKeysGraphicsItems[i] = item;
+    mScene.clear(); // clear all elements
 
-    if (keyColorType == KC_BLACK) {
-      item->setZValue(1);
+    mKeysGraphicsItems.resize(keys);
+    mMarkerPixmapItems.resize(keys);
+
+    // big gradient as shadow
+    QLinearGradient shadowGradient(0, 0, 0, KEY_HEIGHT);
+    shadowGradient.setSpread(QGradient::PadSpread);
+    shadowGradient.setColorAt(0.9, Qt::black);
+    shadowGradient.setColorAt(1, Qt::transparent);
+    QGraphicsRectItem *shadowItem = mScene.addRect(
+        0, 0, KEY_WIDTH * keys, KEY_HEIGHT, Qt::NoPen, QBrush(shadowGradient));
+    shadowItem->setPos(0, KEY_SPACING_TO_MARKERS);
+
+    // font for keys
+    QFont keyFont;
+    keyFont.setPixelSize(12);
+
+    for (int8_t i = 0; i < (int8_t)(mMarkerPixmapItems.size()); i++) {
+        auto keyColorType = mKeyboard->getKeyColor(i);
+        QString keyText = QString::fromStdString(mKeyboard->getNoteName(i));
+
+        QPen borderpen(QBrush(Qt::black), PEN_THIN_LINE);
+        borderpen.setCosmetic(true);
+
+        // marker pixmaps
+        QGraphicsPixmapItem *pixmapItem = mScene.addPixmap(
+            getPixmapForKeyRecordingState(mKeyboard->at(i).isRecorded()));
+        pixmapItem->setPos(i * KEY_WIDTH + KEY_MARKERS_MARGIN, 0);
+        // 64 is the size of the picture
+        pixmapItem->setScale(KEY_WIDTH / 64.0);
+        // smooth transformation, nicer, non pixled borders
+        pixmapItem->setTransformationMode(Qt::SmoothTransformation);
+        mMarkerPixmapItems[i] = pixmapItem;
+
+        // just paint A's, looks nicer. Remove clear lines, to paint all names
+        QColor keyColor = getKeyColor(keyColorType, false, STATE_NORMAL, false);
+        QColor textColor;
+        if (keyColorType == KC_BLACK) {
+            // black
+            textColor = Qt::darkGray;
+            keyText.clear();
+        } else {
+            // white key
+            // only A's are black, all others are gray
+            if ((i + 1200 - mKeyNumberOfA) % 12 == 0) {
+                textColor = Qt::black;
+            } else {
+                textColor = Qt::lightGray;
+                keyText.clear();
+            }
+        }
+
+        // key rects
+        QRectF shape(keyShape(i));
+        shape.setHeight(shape.height() - 2 * PEN_THIN_LINE);
+        QPointF pos(shape.topLeft());
+        shape.setTopLeft(QPointF(0, 0));
+        GraphicsKeyItem *item =
+            new GraphicsKeyItem(keyColorType, keyText, textColor);
+        mScene.addItem(item);
+        item->setPos(pos);
+        item->setBrush(QBrush(keyColor));
+        item->setFont(keyFont);
+
+        item->setPen(borderpen);
+        mKeysGraphicsItems[i] = item;
+
+        if (keyColorType == KC_BLACK) {
+            item->setZValue(1);
+        }
     }
-  }
 
-  setSceneRect(QRectF(0, 0, KeyboardGraphicsView::KEY_WIDTH * keys,
-                      KeyboardGraphicsView::TOTAL_HEIGHT));
+    setSceneRect(QRectF(0, 0, KeyboardGraphicsView::KEY_WIDTH * keys,
+                        KeyboardGraphicsView::TOTAL_HEIGHT));
 
-  for (auto *view : mAutoScaledGraphicsViews) {
-    view->setSceneRect(QRectF(0, 0, KeyboardGraphicsView::KEY_WIDTH * keys,
-                              KeyboardGraphicsView::TOTAL_HEIGHT));
-  }
+    for (auto *view : mAutoScaledGraphicsViews) {
+        view->setSceneRect(QRectF(0, 0, KeyboardGraphicsView::KEY_WIDTH * keys,
+                                  KeyboardGraphicsView::TOTAL_HEIGHT));
+    }
 
-  fitAllInView();
-  updateGeometry();
+    fitAllInView();
+    updateGeometry();
 }
 
 void KeyboardGraphicsView::fitAllInView() {
-  Qt::AspectRatioMode arm = Qt::KeepAspectRatioByExpanding;
-  fitInView(mScene.sceneRect(), arm);
+    QRectF targetRect = mScene.sceneRect();
+    targetRect.adjust(-28.0, 0.0, 28.0, 0.0);
 
-  scrollContentsBy(0, 0);
+    Qt::AspectRatioMode arm = Qt::KeepAspectRatio;
+    if (DisplaySizeDefines::getSingleton()->keepKeyboardRatioFixed()) {
+        arm = Qt::KeepAspectRatioByExpanding;
+    }
+    fitInView(targetRect, arm);
+
+    scrollContentsBy(0, 0);
 }
 
 int KeyboardGraphicsView::getKeyAtPosition(const QPoint &pos) {

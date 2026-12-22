@@ -69,6 +69,8 @@ private:
     OperationMode mCurrentOperationMode;    ///< Current mode of operation
     std::shared_ptr<FFTPolygon> mPolygon;   ///< Shared pointer to spectral polygon
     std::shared_ptr<Key> mKey;              ///< Shared pointer to selected key, holding the peaks
+    const Key *mSelectedKey;                ///< Pointer to currently selected key on keyboard
+    int mSelectedKeyIndex;                  ///< Index of currently selected key (-1 if none)
 };
 
 #endif // FOURIERSPECTRUMGRAPHDRAWER_H

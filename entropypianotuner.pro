@@ -12,8 +12,9 @@ SUBDIRS = \
     app \
     modules \
     thirdparty \
+    qtmidi
 
-app.depends = modules thirdparty
+app.depends = modules thirdparty qtmidi
 modules.depends = thirdparty
 
 # Global configuration

@@ -6,6 +6,7 @@ defineReplace(fftw3Core) {
 
     # include paths (complete library)
     INCLUDEPATH += $$FFTW_CONFIG_PATH
+    INCLUDEPATH += $$FFTW_ROOT
     INCLUDEPATH += $$FFTW_ROOT/api
     INCLUDEPATH += $$FFTW_ROOT/dft
     INCLUDEPATH += $$FFTW_ROOT/dft/scalar
@@ -45,6 +46,7 @@ defineReplace(fftw3SubPart) {
 
     # include paths (complete library)
     INCLUDEPATH += $$FFTW_CONFIG_PATH
+    INCLUDEPATH += $$FFTW_ROOT
     INCLUDEPATH += $$FFTW_ROOT/api
     INCLUDEPATH += $$FFTW_ROOT/dft
     INCLUDEPATH += $$FFTW_ROOT/dft/scalar

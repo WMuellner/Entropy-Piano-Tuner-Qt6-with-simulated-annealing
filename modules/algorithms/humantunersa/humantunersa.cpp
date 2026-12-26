@@ -505,6 +505,71 @@ int HumanTunerSA::getTolerance (int keynumber)
 }
 
 //-----------------------------------------------------------------------------
+//     Hard cubic envelope around equal temperament to prevent semitone jumps
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Maximum allowed deviation from equal temperament (in cents)
+///
+/// Defines a symmetric cubic bounding envelope centered on the actual A4
+/// reference pitch (+/-25 cents at A4, +/-40 cents at A2/A6, +/-65 cents
+/// at A0/A7). Even if a faulty inharmonicity measurement shifts the initial
+/// curve for a key, this hard cap prevents the optimizer from locking onto
+/// an adjacent semitone (+/-100 cents).
+/// \param keynumber : Number of the key
+/// \return Maximum allowed deviation from equal temperament in cents
+///////////////////////////////////////////////////////////////////////////////
+
+double HumanTunerSA::getMaxDeviationFromET(int keynumber)
+{
+    const double maxA0 = 65.0;
+    const double maxA2 = 40.0;
+    const double maxA4 = 25.0;
+    const double maxA6 = 40.0;
+    const double maxA7 = 65.0;
+
+    auto f = [maxA4](double a, double b, double k)
+    { return maxA4 + a * k * k + b * k * k * k; };
+
+    const double a1 = (-maxA0 + 8 * maxA2 - 7 * maxA4) / 2304.0;
+    const double b1 = (-maxA0 + 4 * maxA2 - 3 * maxA4) / 55296.0;
+    const double a2 = (-19 * maxA4 + 27 * maxA6 - 8 * maxA7) / 5184.0;
+    const double b2 = (5 * maxA4 - 9 * maxA6 + 4 * maxA7) / 62208.0;
+
+    int dkey = keynumber - mKeyNumberOfA4;
+    return (dkey < 0) ? f(a1, b1, dkey) : f(a2, b2, dkey);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Verify that a candidate pitch satisfies all bounding constraints
+///
+/// Combines the global cubic envelope around equal temperament (relative to A4)
+/// with the local cubic tolerance band around mInitialPitch. Used across all
+/// optimization stages and section shifts to keep every key within realistic
+/// piano stretch limits.
+/// \param keynumber : Number of the key
+/// \param pitch : Candidate pitch in cents relative to ET 440
+/// \return True if the pitch lies within both envelopes, false otherwise
+///////////////////////////////////////////////////////////////////////////////
+
+bool HumanTunerSA::isPitchWithinBounds(int keynumber, int pitch)
+{
+    // 1. Cubic envelope around equal temperament (relative to actual A4)
+    int etReference = mPitch[mKeyNumberOfA4];
+    double maxETDev = getMaxDeviationFromET(keynumber);
+    if (std::fabs(pitch - etReference) > maxETDev) return false;
+
+    // 2. Local cubic tolerance band around the initial curve mInitialPitch
+    double initialpitch = mInitialPitch[keynumber];
+    double tolerance = getTolerance(keynumber);
+    if (std::fabs(pitch - initialpitch) > tolerance) return false;
+
+    return true;
+}
+
+
+//-----------------------------------------------------------------------------
 //           Compute the entropy of the current accumulator content
 //-----------------------------------------------------------------------------
 
@@ -621,18 +686,11 @@ void HumanTunerSA::runOptimizationStage(int minActiveKey,
         do { k = keydist(generator); } while (!isKeyEditable(k));
 
         int oldpitch = mPitch[k];
-        double initialpitch = mInitialPitch[k];
-        double tolerance = getTolerance(k);
-
         int step = calStepDist(generator);
         if (step == 0) step = (generator() % 2 == 0) ? 1 : -1;
         int newpitch = oldpitch + step;
 
-        if (fabs(oldpitch - initialpitch) < tolerance &&
-            fabs(newpitch - initialpitch) > tolerance)
-        {
-            continue;
-        }
+        if (!isPitchWithinBounds(k, newpitch)) continue;
 
         modifySpectralComponent(k, newpitch);
         double Htrial = computeEntropy();
@@ -765,19 +823,13 @@ void HumanTunerSA::runOptimizationStage(int minActiveKey,
                 if (probdist(generator) >= methodRatio)
                 {
                     // (a) Single key move mit temperaturgekoppelter Schrittweite
+                    // (a) Single key move mit temperaturgekoppelter Schrittweite
                     int oldpitch = mPitch[keynumber];
-                    double initialpitch = mInitialPitch[keynumber];
-                    double tolerance = getTolerance(keynumber);
-
                     int delta = stepDist(generator);
                     if (delta == 0) delta = (generator() % 2 == 0) ? 1 : -1;
                     int newpitch = oldpitch + delta;
 
-                    if (fabs(oldpitch - initialpitch) < tolerance &&
-                        fabs(newpitch - initialpitch) > tolerance)
-                    {
-                        continue;
-                    }
+                    if (!isPitchWithinBounds(keynumber, newpitch)) continue;
 
                     modifySpectralComponent(keynumber, newpitch);
                     double Hnew = computeEntropy();
@@ -812,7 +864,8 @@ void HumanTunerSA::runOptimizationStage(int minActiveKey,
                                          ? std::min(keynumber, lockMinKey - 1)
                                          : keynumber;
                         for (int k = minActiveKey; k <= upperBound; ++k)
-                            if (isKeyEditable(k)) mPitch[k] += sign;
+                            if (isKeyEditable(k) && isPitchWithinBounds(k, mPitch[k] + sign))
+                                mPitch[k] += sign;
                     }
                     else
                     {
@@ -820,7 +873,8 @@ void HumanTunerSA::runOptimizationStage(int minActiveKey,
                                          ? std::max(keynumber, lockMaxKey + 1)
                                          : keynumber;
                         for (int k = lowerBound; k <= maxActiveKey; ++k)
-                            if (isKeyEditable(k)) mPitch[k] += sign;
+                            if (isKeyEditable(k) && isPitchWithinBounds(k, mPitch[k] + sign))
+                                mPitch[k] += sign;
                     }
 
                     reloadAccumulator();
@@ -895,16 +949,10 @@ void HumanTunerSA::runOptimizationStage(int minActiveKey,
             do { keynumber = keydist(generator); } while (!isKeyEditable(keynumber));
 
             int oldpitch = mPitch[keynumber];
-            double initialpitch = mInitialPitch[keynumber];
-            double tolerance = getTolerance(keynumber);
             int delta = (polishDist(generator) == 0) ? -1 : 1;
             int newpitch = oldpitch + delta;
 
-            if (fabs(oldpitch - initialpitch) < tolerance &&
-                fabs(newpitch - initialpitch) > tolerance)
-            {
-                continue;
-            }
+            if (!isPitchWithinBounds(keynumber, newpitch)) continue;
 
             modifySpectralComponent(keynumber, newpitch);
             double Hnew = computeEntropy();
@@ -934,8 +982,17 @@ void HumanTunerSA::minimizeEntropy()
     int user_seed = mParameters->getIntParameter("seed");
     std::mt19937 generator((user_seed == 0) ? rd() : user_seed);
 
+    int a4Offset = MathTools::roundToInteger(mInitialPitch[mKeyNumberOfA4]);
     for (int k = 0; k < mNumberOfKeys; k++)
-        mPitch[k] = MathTools::roundToInteger(mInitialPitch[k]);
+    {
+        int p = MathTools::roundToInteger(mInitialPitch[k]);
+        if (k != mKeyNumberOfA4)
+        {
+            int maxDev = MathTools::roundToInteger(getMaxDeviationFromET(k));
+            p = std::max(a4Offset - maxDev, std::min(a4Offset + maxDev, p));
+        }
+        mPitch[k] = p;
+    }
     updateTuningcurve();
 
     // Kernbereich um A4 definieren (D4 bis E5: je 1 Quinte unter/über A4 = 15 Tasten)

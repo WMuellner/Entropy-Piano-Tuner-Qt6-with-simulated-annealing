@@ -22,7 +22,7 @@ contains(FFTW_LIBRARY_TYPE, static) {
 FFTW_SUBPART_OUT = $$FFTW_DESTDIR/fftw_subparts
 
 # root dir for the fftw code
-FFTW_ROOT = $$PWD/fftw3
+FFTW_ROOT = $$PWD/fftw-3.3.11
 
 # root dir for the config files
 FFTW_CONFIG_PATH = $$PWD

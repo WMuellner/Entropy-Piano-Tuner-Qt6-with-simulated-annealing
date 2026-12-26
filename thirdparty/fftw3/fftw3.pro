@@ -3,7 +3,7 @@ include(fftw3_func.pri)
 include(fftw3_global.pri)
 
 TEMPLATE = subdirs
-SUBDIRS += fftw3
+SUBDIRS += fftw-3.3.11
 
 # set the target architecture
 isEmpty(QMAKE_TARGET.arch) {

@@ -86,7 +86,9 @@ private:
                               bool reheatOnly = false,
                               bool doPolishing = true);
 
-    int  getTolerance (int keynumber);
+    int    getTolerance (int keynumber);
+    double getMaxDeviationFromET(int keynumber);               // <--- NEU: harte ET-Obergrenze
+    bool   isPitchWithinBounds(int keynumber, int pitch);      // <--- NEU: kombinierte Prüfung
 
     double computeEntropy();
 

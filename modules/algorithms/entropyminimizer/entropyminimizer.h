@@ -88,7 +88,10 @@ private:
                           std::mt19937 &generator,
                           int stepsToFinish);
     void addReferenceSpectrum (double intensity);
-    int  getTolerance (int keynumber);
+
+    int    getTolerance (int keynumber);
+    double getMaxDeviationFromET(int keynumber);
+    bool   isPitchWithinBounds(int keynumber, int pitch);
 
     double computeEntropy();
 

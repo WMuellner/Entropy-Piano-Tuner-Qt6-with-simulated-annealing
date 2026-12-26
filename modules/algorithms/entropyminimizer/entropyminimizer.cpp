@@ -422,8 +422,9 @@ void EntropyMinimizer::setActiveSpectralComponents(int minKey, int maxKey)
 ///
 /// Runs the iterative zero-temperature Monte Carlo loop on a specified range
 /// of keys while optionally keeping an inner temperament block locked.
-/// Both single-key fluctuations and section shifts respect the active range
-/// and the locked anchor region.
+/// Both single-key fluctuations and section shifts respect the active range,
+/// the locked anchor region, and the bounding envelopes around equal
+/// temperament and the initial tuning curve.
 /// \param minActiveKey : Lowest key index included in optimization
 /// \param maxActiveKey : Highest key index included in optimization
 /// \param lockMinKey : Lowest key index of locked anchor (-1 if none)
@@ -536,17 +537,18 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
 
         if (probdist(generator) >= methodRatio)
         {
-            // (a) Single-key fluctuation within allowed cent tolerance
+            // (a) Single-key fluctuation within allowed cubic envelopes
             int oldpitch = mPitch[keynumber];
-            double initialpitch = mInitialPitch[keynumber];
-            double tolerance = getTolerance(keynumber);
             int newpitch;
+            int guard = 0;
             do {
                 newpitch = oldpitch + binomial(generator) - cents / 2;
-            } while (((fabs(oldpitch - initialpitch) < tolerance &&
-                       fabs(newpitch - initialpitch) > tolerance) ||
-                      newpitch == oldpitch) &&
+                ++guard;
+            } while ((!isPitchWithinBounds(keynumber, newpitch) || newpitch == oldpitch) &&
+                     guard < 50 &&
                      not terminateThread());
+
+            if (!isPitchWithinBounds(keynumber, newpitch) || newpitch == oldpitch) continue;
 
             modifySpectralComponent(keynumber, newpitch);
             double Hnew = computeEntropy();
@@ -555,7 +557,7 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
         }
         else
         {
-            // (b) Collective section shift (+/- 1 cent) bounded by locked center region
+            // (b) Collective section shift (+/- 1 cent) bounded by locked center & envelopes
             std::vector<int> savePitch(mPitch);
             int sign = (probdist(generator) < 0.5 ? 1 : -1);
             if (keynumber < mKeyNumberOfA4)
@@ -564,7 +566,8 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
                                  ? std::min(keynumber, lockMinKey - 1)
                                  : keynumber;
                 for (int k = minActiveKey; k <= upperBound; ++k)
-                    if (isKeyEditable(k)) mPitch[k] += sign;
+                    if (isKeyEditable(k) && isPitchWithinBounds(k, mPitch[k] + sign))
+                        mPitch[k] += sign;
             }
             else
             {
@@ -572,7 +575,8 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
                                  ? std::max(keynumber, lockMaxKey + 1)
                                  : keynumber;
                 for (int k = lowerBound; k <= maxActiveKey; ++k)
-                    if (isKeyEditable(k)) mPitch[k] += sign;
+                    if (isKeyEditable(k) && isPitchWithinBounds(k, mPitch[k] + sign))
+                        mPitch[k] += sign;
             }
             reloadAccumulator();
             double Hnew = computeEntropy();
@@ -589,7 +593,6 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
         }
     }
 }
-
 
 //-----------------------------------------------------------------------------
 //              Compute initial condition of the tuning curve
@@ -702,6 +705,70 @@ int EntropyMinimizer::getTolerance (int keynumber)
 }
 
 //-----------------------------------------------------------------------------
+//     Hard cubic envelope around equal temperament to prevent semitone jumps
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Maximum allowed deviation from equal temperament (in cents)
+///
+/// Defines a symmetric cubic bounding envelope centered on the actual A4
+/// reference pitch (+/-25 cents at A4, +/-40 cents at A2/A6, +/-65 cents
+/// at A0/A7). Even if a faulty inharmonicity measurement shifts the initial
+/// curve for a key, this hard cap prevents the optimizer from locking onto
+/// an adjacent semitone (+/-100 cents).
+/// \param keynumber : Number of the key
+/// \return Maximum allowed deviation from equal temperament in cents
+///////////////////////////////////////////////////////////////////////////////
+
+double EntropyMinimizer::getMaxDeviationFromET(int keynumber)
+{
+    const double maxA0 = 65.0;
+    const double maxA2 = 40.0;
+    const double maxA4 = 25.0;
+    const double maxA6 = 40.0;
+    const double maxA7 = 65.0;
+
+    auto f = [maxA4](double a, double b, double k)
+    { return maxA4 + a * k * k + b * k * k * k; };
+
+    const double a1 = (-maxA0 + 8 * maxA2 - 7 * maxA4) / 2304.0;
+    const double b1 = (-maxA0 + 4 * maxA2 - 3 * maxA4) / 55296.0;
+    const double a2 = (-19 * maxA4 + 27 * maxA6 - 8 * maxA7) / 5184.0;
+    const double b2 = (5 * maxA4 - 9 * maxA6 + 4 * maxA7) / 62208.0;
+
+    int dkey = keynumber - mKeyNumberOfA4;
+    return (dkey < 0) ? f(a1, b1, dkey) : f(a2, b2, dkey);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Verify that a candidate pitch satisfies all bounding constraints
+///
+/// Combines the global cubic envelope around equal temperament (relative to A4)
+/// with the local cubic tolerance band around mInitialPitch. Used across all
+/// optimization stages and section shifts to keep every key within realistic
+/// piano stretch limits.
+/// \param keynumber : Number of the key
+/// \param pitch : Candidate pitch in cents relative to ET 440
+/// \return True if the pitch lies within both envelopes, false otherwise
+///////////////////////////////////////////////////////////////////////////////
+
+bool EntropyMinimizer::isPitchWithinBounds(int keynumber, int pitch)
+{
+    // 1. Cubic envelope around equal temperament (relative to actual A4)
+    int etReference = mPitch[mKeyNumberOfA4];
+    double maxETDev = getMaxDeviationFromET(keynumber);
+    if (std::fabs(pitch - etReference) > maxETDev) return false;
+
+    // 2. Local cubic tolerance band around the initial curve mInitialPitch
+    double initialpitch = mInitialPitch[keynumber];
+    double tolerance = getTolerance(keynumber);
+    if (std::fabs(pitch - initialpitch) > tolerance) return false;
+
+    return true;
+}
+
+//-----------------------------------------------------------------------------
 //           Compute the entropy of the current accumulator content
 //-----------------------------------------------------------------------------
 
@@ -717,6 +784,10 @@ double EntropyMinimizer::computeEntropy()
     return MathTools::computeEntropy(copy);     // return Shannon entropy
 }
 
+
+//-----------------------------------------------------------------------------
+//               Entropy minimization (the very center of the EPT)
+//-----------------------------------------------------------------------------
 
 //-----------------------------------------------------------------------------
 //               Entropy minimization (the very center of the EPT)
@@ -740,9 +811,18 @@ void EntropyMinimizer::minimizeEntropy()
     int user_seed = mParameters->getIntParameter("seed");
     std::mt19937 generator((user_seed == 0) ? rd() : user_seed);
 
-    // Copy initial condition to actual pitch and update display
+    // Copy initial condition to actual pitch, clamp to safe ET bounds, and update display
+    int a4Offset = MathTools::roundToInteger(mInitialPitch[mKeyNumberOfA4]);
     for (int k = 0; k < mNumberOfKeys; k++)
-        mPitch[k] = MathTools::roundToInteger(mInitialPitch[k]);
+    {
+        int p = MathTools::roundToInteger(mInitialPitch[k]);
+        if (k != mKeyNumberOfA4)
+        {
+            int maxDev = MathTools::roundToInteger(getMaxDeviationFromET(k));
+            p = std::max(a4Offset - maxDev, std::min(a4Offset + maxDev, p));
+        }
+        mPitch[k] = p;
+    }
     updateTuningcurve();
 
     // Map accuracy setting to convergence step threshold
@@ -770,7 +850,7 @@ void EntropyMinimizer::minimizeEntropy()
         int tempMax = std::min(mNumberOfKeys - 1, mKeyNumberOfA4 + 7);
 
         // Stage 1: Isolated temperament optimization (D4-E5) with A4 fixed
-		int stage1Steps = (stepsToFinish > 0) ? stepsToFinish * 5 : 500;
+        int stage1Steps = (stepsToFinish > 0) ? stepsToFinish * 5 : 500;
         runZeroTempStage(tempMin, tempMax, -1, -1, false, generator, stage1Steps);
         if (terminateThread()) return;
 
@@ -783,7 +863,6 @@ void EntropyMinimizer::minimizeEntropy()
         runZeroTempStage(0, mNumberOfKeys - 1, -1, -1, true, generator, stepsToFinish);
     }
 }
-
 
 //-----------------------------------------------------------------------------
 //                  compute recorded pitch against ET 440

@@ -1,7 +1,0 @@
-<?xml version="1.0"?>
-<RCC>
-    <qresource prefix="/">
-        <file alias="main.qml">../../../../../../thirdparty/tp3log/examples/tp3LogApplication/main.qml</file>
-        <file alias="qtquickcontrols2.conf">../../../../../../thirdparty/tp3log/examples/tp3LogApplication/qtquickcontrols2.conf</file>
-    </qresource>
-</RCC>

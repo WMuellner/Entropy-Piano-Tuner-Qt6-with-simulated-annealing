@@ -70,3 +70,4 @@ qrc_*.cpp
 /docs/*
 /platforms/android/gradle.properties
 /platforms/android/local.properties
+build/

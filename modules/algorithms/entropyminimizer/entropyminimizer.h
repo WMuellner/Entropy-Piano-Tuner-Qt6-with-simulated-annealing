@@ -25,6 +25,7 @@
 #define ENTROPYMINIMIZER_H
 
 #include "core/calculation/algorithmplugin.h"
+#include <random>
 
 /// Namespace for all entropy minimizer components
 ALGORITHM_H_START(entropyminimizer)
@@ -78,6 +79,14 @@ private:
     void addToAccumulator (SpectrumType &spectrum, int shift, double intensity);
     void modifySpectralComponent (int key, int pitch);
     void setAllSpectralComponents();
+    void setActiveSpectralComponents(int minKey, int maxKey); // NEU
+    void runZeroTempStage(int minActiveKey,                   // NEU
+                          int maxActiveKey,
+                          int lockMinKey,
+                          int lockMaxKey,
+                          bool fullAccumulator,
+                          std::mt19937 &generator,
+                          int stepsToFinish);
     void addReferenceSpectrum (double intensity);
     int  getTolerance (int keynumber);
 

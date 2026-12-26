@@ -71,7 +71,6 @@ PageEnvironmentGeneral::PageEnvironmentGeneral (OptionsDialog *optionsDialog)
     mLanguageSelection->addItem("한국어", QVariant("ko"));
     mLanguageSelection->addItem("Français", QVariant("fr"));
 
-
     mLanguageSelection->setCurrentIndex(0);
 
     for (int i = 0; i < mLanguageSelection->count(); i++)
@@ -82,12 +81,25 @@ PageEnvironmentGeneral::PageEnvironmentGeneral (OptionsDialog *optionsDialog)
         }
     }
 
+	mTuningCurveRangeSelection = new QComboBox;
+	userInterfaceLayout->addRow(new QLabel(tr("Tuning curve range")), mTuningCurveRangeSelection);
+	mTuningCurveRangeSelection->addItem("±60 Cent", QVariant(60));
+	mTuningCurveRangeSelection->addItem("±75 Cent", QVariant(75));
+	mTuningCurveRangeSelection->addItem("±100 Cent", QVariant(100));
+
+	int currentRange = SettingsForQt::getSingleton().getTuningCurveRangeInCents();
+	int rangeIndex = mTuningCurveRangeSelection->findData(QVariant(currentRange));
+	mTuningCurveRangeSelection->setCurrentIndex(rangeIndex >= 0 ? rangeIndex : 1);
+
     mResetWarningsButton = new QPushButton(tr("Reactivate warnings"));
     userInterfaceLayout->addRow(mResetWarningsButton, (QWidget*)nullptr);
     mResetWarningsButton->setEnabled(SettingsForQt::getSingleton().countActiveDoNotShowAgainMessageBoxes() > 0);
 
     // notify if changes are made
     QObject::connect(mLanguageSelection, SIGNAL(currentIndexChanged(int)), optionsDialog, SLOT(onChangesMade()));
+
+    // TuningCurveRangeSelection
+	QObject::connect(mTuningCurveRangeSelection, SIGNAL(currentIndexChanged(int)), optionsDialog, SLOT(onChangesMade()));
 
     // buttons
     QObject::connect(mResetWarningsButton, SIGNAL(clicked()), this, SLOT(onReactivateWarnings()));
@@ -110,6 +122,12 @@ void PageEnvironmentGeneral::apply()
                                  tr("The language change will take effect after a restart of the entropy piano tuner."));
         SettingsForQt::getSingleton().setLanguageId(mLanguageSelection->currentData().toString().toStdString());
     }
+
+	int selectedRange = mTuningCurveRangeSelection->currentData().toInt();
+	if (selectedRange != SettingsForQt::getSingleton().getTuningCurveRangeInCents())
+	{
+	  SettingsForQt::getSingleton().setTuningCurveRangeInCents(selectedRange);
+	}
 }
 
 

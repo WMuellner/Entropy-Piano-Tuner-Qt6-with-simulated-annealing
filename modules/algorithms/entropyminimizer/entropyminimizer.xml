@@ -114,6 +114,30 @@
             <string lang="zh">设置这个值为任何整数，用于初始化伪随机数发生器，来计算确定调律。种子为0时初始化由系统产生随机数。</string>
         </description>
     </param>
+    <param id="stagedTuning" type="bool" default="false">
+        <label>
+            <string>Staged tuning (temperament first)</string>
+            <string lang="de">Mehrstufiges Stimmen (zuerst Temperierung)</string>
+            <string lang="es">Afinación por etapas (primero el temperamento)</string>
+            <string lang="fr">Accordage par étapes (tempérament d'abord)</string>
+            <string lang="ko">단계별 조율 (음률 우선)</string>
+            <string lang="pl">Strojenie etapowe (najpierw temperacja)</string>
+            <string lang="pt">Afinação por etapas (temperamento primeiro)</string>
+            <string lang="ru">Поэтапная настройка (сначала темперация)</string>
+            <string lang="zh">分阶段调音（优先律制）</string>
+        </label>
+        <description>
+            <string>First optimizes the central temperament (D4–E5) with fixed A4, then tunes bass and treble against the locked center, and finally fine-tunes all keys together.</string>
+            <string lang="de">Optimiert zuerst die zentrale Temperierung (D4–E5) bei fixiertem A4, stimmt danach Bass und Diskant gegen die gesperrte Mitte und führt abschließend einen Feinschliff über alle Tasten durch.</string>
+            <string lang="es">Optimiza primero el temperamento central (D4–E5) con A4 fijo, luego afina los graves y agudos respecto al centro bloqueado y finalmente realiza un ajuste fino de todas las teclas juntas.</string>
+            <string lang="fr">Optimise d'abord le tempérament central (D4–E5) avec le La4 fixe, accorde ensuite les basses et les aigus par rapport au centre verrouillé, puis effectue un réglage fin de toutes les touches ensemble.</string>
+            <string lang="ko">먼저 A4를 고정한 상태에서 중앙 음률(D4–E5)을 최적화한 다음, 고정된 중앙을 기준으로 저음부와 고음부를 조율하고, 마지막으로 모든 건반을 함께 미세 조정합니다.</string>
+            <string lang="pl">Najpierw optymalizuje centralną temperację (D4–E5) przy zablokowanym A4, następnie stroi bas i dyszkant względem zablokowanego środka, a na końcu wykonuje precyzyjne dostrojenie wszystkich klawiszy razem.</string>
+            <string lang="pt">Otimiza primeiro o temperamento central (D4–E5) com o Lá4 fixo, depois afina os graves e agudos em relação ao centro bloqueado e, por fim, faz o ajuste fino de todas as teclas juntas.</string>
+            <string lang="ru">Сначала оптимизирует центральную темперацию (D4–E5) при зафиксированной ноте Ля4, затем настраивает басы и дискант относительно зафиксированного центра и в завершение выполняет тонкую настройку всех клавиш вместе.</string>
+            <string lang="zh">首先在固定 A4 的情况下优化中央律制（D4–E5），然后以锁定的中央音区为基准调音低音区和高音区，最后对所有琴键进行整体微调。</string>
+        </description>
+    </param>
     <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="6" readOnly="true" updateInterval="500">
         <label>
             <string>Entropy</string>

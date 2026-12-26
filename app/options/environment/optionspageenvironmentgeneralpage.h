@@ -53,6 +53,7 @@ private slots:
 
 private:
     QComboBox   *mLanguageSelection;
+    QComboBox   *mTuningCurveRangeSelection;
     QPushButton *mResetWarningsButton;
 };
 

@@ -11,9 +11,8 @@ This version of the project has added a new optimization algorithm based on the 
 - **Audio API Updates**: Correction of some initialization issues with the audio player
 - **adding of newest FFT algorithms:** included FFT 3.3.11 from https://www.fftw.org/download.html, with original cmake environment embedded into qmake.
 - **TuningCurve display:** added cent scale at both sides of the tuning curve
-
-- **Modern Regex**: Migrated from `QRegExp` to `QRegularExpression`.
-- **Dependency Updates**: Compatible with **Qwt 6.2+**, **FFTW3**, and **libuv**.
+- **Added staged tuning:** added 'staged tuning' to the original tuning algoritm to allow temperature setting first and then tuning of all keys
+**- Added parameter for tuning curve scale:** in options->environment->general-> set scaling
 
 ## Building
 
@@ -21,20 +20,21 @@ This version of the project has added a new optimization algorithm based on the 
 - **Qt 6.10+** (specifically tested with 6.21.0)
 - **embedded MingW compierenvironmentQt 6.10+** (specifically tested with 6.21.0)
 
-
 ### Windows Build Instructions
-A automated build script is provided to simplify the process:
+**1. run the 3 setup\_xxx.bat files**
+		a) thirdparty/libuv/libuv
+		b) thirdparty/qwt-lib
+		c) thirdparty/tp3log
+		
+which pull the required thirdparty software from github repositories
 
 1.  **Build MIDI Dependency**:
-    ```powershell
-    .\build_qtmidi.bat
-    ```
-2.  **Build Main Project**:
-    ```powershell
-    .\build_project.bat
-    ```
+In Qt Creator open ...\\qtmidi\qtmidi.pro and build qtmidi
 
-The compiled binaries will be located in the `bin/` directory.
+**3. Build Main Project:**
+In Qt Creator open main project file /entropypianotuner.pro and build the project.
+ 
+The compiled binaries will be located in the configured directory.
 
 ### External Dependencies
 This project uses several third-party libraries located in the `thirdparty/` directory:

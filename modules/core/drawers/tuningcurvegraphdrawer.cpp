@@ -36,6 +36,7 @@
 #include "../math/mathtools.h"
 #include "../piano/piano.h"
 #include "../core/system/log.h"
+#include "../settings.h"
 
 
 // Various pen types used by this drawer:
@@ -56,7 +57,11 @@ const FillType TuningCurveGraphDrawer::allowdAreaFill = GraphicsViewAdapter::FIL
 /// temperament level in cents.
 ///////////////////////////////////////////////////////////////////////////////
 
-const int TuningCurveGraphDrawer::rangeInCents = 60;
+int TuningCurveGraphDrawer::getRangeInCents() const
+{
+    return Settings::getSingleton().getTuningCurveRangeInCents();
+}
+
 
 
 //-----------------------------------------------------------------------------
@@ -131,6 +136,12 @@ void TuningCurveGraphDrawer::handleMessage(MessagePtr m)
             redraw(true);
             break;
         }
+		case Message::MSG_OPTIONS_CHANGED:
+		{
+		 redraw(true);
+		 break;
+		}
+
         default:
             break;
     }
@@ -154,6 +165,8 @@ void TuningCurveGraphDrawer::handleMessage(MessagePtr m)
 
 double TuningCurveGraphDrawer::convertCentsToY (double cents)
 {
+	const int rangeInCents = getRangeInCents();
+	
     if (cents>rangeInCents) return 0;
     else if (cents<-rangeInCents) return 1;
     else if (mOperationMode == MODE_TUNING)
@@ -178,6 +191,8 @@ double TuningCurveGraphDrawer::convertCentsToY (double cents)
 
 void TuningCurveGraphDrawer::manuallyEditTuningCurveByClick (double relX, double relY)
 {
+	const int rangeInCents = getRangeInCents();
+
     if (relX < 0 or relX > 1 or relY < 0 or relY > 1) return; // out of range
 
     int keynumber = (int)(mNumberOfKeys * relX);
@@ -210,6 +225,8 @@ void TuningCurveGraphDrawer::manuallyEditTuningCurveByClick (double relX, double
 
 void TuningCurveGraphDrawer::drawGrid ()
 {
+	const int rangeInCents = getRangeInCents();
+
     // Draw horizontal background lines (10 cents) and 5-cent scale ticks on left & right edges
     for (int cents = -rangeInCents + 1; cents < rangeInCents; cents++)
     {

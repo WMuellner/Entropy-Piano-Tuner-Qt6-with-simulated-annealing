@@ -52,7 +52,8 @@ void SettingsForQt::load() {
                 mSettings.value("core/soundGeneratorMode", static_cast<int>(SoundGenerator::SGM_SYNTHESIZE_KEY)).toInt());
     mSoundGeneratorVolumeDynamic = mSettings.value("core/soundGeneratorVolumeDynamic", true).toBool();
     mStroboscopeActive = mSettings.value("core/stroboscopeMode", true).toBool();
-    mDisableAutomaticKeySelection = mSettings.value("core/disableAutomaticKeySelection", false).toBool();
+	mDisableAutomaticKeySelection = mSettings.value("core/disableAutomaticKeySelection", false).toBool();
+	mTuningCurveRangeInCents = mSettings.value("core/tuningCurveRangeInCents", 75).toInt();
 }
 
 qlonglong SettingsForQt::getApplicationRuns() const {
@@ -128,4 +129,9 @@ void SettingsForQt::setStroboscopeMode(bool enable) {
 void SettingsForQt::setDisableAutomaticKeySelection(bool disable) {
     Settings::setDisableAutomaticKeySelection(disable);
     mSettings.setValue("core/disableAutomaticKeySelection", disable);
+}
+
+void SettingsForQt::setTuningCurveRangeInCents(int cents) {
+    Settings::setTuningCurveRangeInCents(cents);
+    mSettings.setValue("core/tuningCurveRangeInCents", cents);
 }

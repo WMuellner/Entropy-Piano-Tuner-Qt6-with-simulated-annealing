@@ -71,6 +71,11 @@ public:
     /// Set flag indicating the stroboscopic mode of the tuning indicator
     virtual void setStroboscopeMode(bool enable) {mStroboscopeActive = enable;}
 
+    /// Get visible cent range of the tuning curve graph (+/- cents)
+    int getTuningCurveRangeInCents() const {return mTuningCurveRangeInCents;}
+    /// Set visible cent range of the tuning curve graph (+/- cents)
+    virtual void setTuningCurveRangeInCents(int cents) {mTuningCurveRangeInCents = cents;}
+
 protected:
     ///////////////////////////////////////////////////////////////////////////////
     /// \brief Language Id
@@ -84,6 +89,7 @@ protected:
     bool mSoundGeneratorVolumeDynamic;                          ///< Flag for automatic volume adjustment
     bool mDisableAutomaticKeySelection;                         ///< Flag suppressing automatic key selection
     bool mStroboscopeActive;                                    ///< Flag indicating stroboscopic tuning indicator mode
+    int mTuningCurveRangeInCents = 75;                          ///< Visible range of the tuning curve graph in cents
 
 private:
     static std::unique_ptr<Settings> mSingleton;                ///< Singleton pointer

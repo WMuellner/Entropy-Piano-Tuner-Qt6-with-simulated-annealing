@@ -383,6 +383,214 @@ void EntropyMinimizer::setAllSpectralComponents ()
     }
 }
 
+
+//-----------------------------------------------------------------------------
+//             Set spectral components for a specific key range
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Load only the spectra of a specific key range into the accumulator
+///
+/// Used during the initial temperament stage (e.g., D4-E5) so that entropy
+/// minimization operates exclusively on the central octave without interference
+/// from un-tuned bass or treble partials.
+/// \param minKey : Index of the lowest active key
+/// \param maxKey : Index of the highest active key
+///////////////////////////////////////////////////////////////////////////////
+
+void EntropyMinimizer::setActiveSpectralComponents(int minKey, int maxKey)
+{
+    mAccumulator.assign(NumberOfBins, 0);
+    for (int k = minKey; k <= maxKey; ++k)
+    {
+        Key &key = mKeys[k];
+        SpectrumType &spectrum = key.getSpectrum();
+        int recorded_pitch = getRecordedPitchET440AsInt(k);
+        int pitchdiff = mPitch[k] - recorded_pitch;
+
+        addToAccumulator(spectrum, pitchdiff, 1);
+    }
+}
+
+
+//-----------------------------------------------------------------------------
+//           Single zero-temperature Monte Carlo optimization stage
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Execute one zero-temperature Monte Carlo minimization stage
+///
+/// Runs the iterative zero-temperature Monte Carlo loop on a specified range
+/// of keys while optionally keeping an inner temperament block locked.
+/// Both single-key fluctuations and section shifts respect the active range
+/// and the locked anchor region.
+/// \param minActiveKey : Lowest key index included in optimization
+/// \param maxActiveKey : Highest key index included in optimization
+/// \param lockMinKey : Lowest key index of locked anchor (-1 if none)
+/// \param lockMaxKey : Highest key index of locked anchor (-1 if none)
+/// \param fullAccumulator : True to sum all piano keys, false for active range only
+/// \param generator : Reference to the Mersenne Twister RNG
+/// \param stepsToFinish : Step threshold for termination (-1 for infinite)
+///////////////////////////////////////////////////////////////////////////////
+
+void EntropyMinimizer::runZeroTempStage(int minActiveKey,
+                                        int maxActiveKey,
+                                        int lockMinKey,
+                                        int lockMaxKey,
+                                        bool fullAccumulator,
+                                        std::mt19937 &generator,
+                                        int stepsToFinish)
+{
+    const int cents = 20;
+    std::binomial_distribution<int> binomial(cents);
+    std::uniform_int_distribution<int> keydist(minActiveKey, maxActiveKey);
+    std::uniform_real_distribution<double> probdist(0.0, 1.0);
+
+    // Reload accumulator consistently depending on whether stage is isolated or global
+    auto reloadAccumulator = [&]()
+    {
+        if (fullAccumulator) setAllSpectralComponents();
+        else setActiveSpectralComponents(minActiveKey, maxActiveKey);
+    };
+
+    // Check if key is within active bounds, unlocked, recorded, and not reference A4
+    auto isKeyEditable = [&](int k) -> bool
+    {
+        if (k == mKeyNumberOfA4) return false;
+        if (k < minActiveKey || k > maxActiveKey) return false;
+        if (lockMinKey >= 0 && k >= lockMinKey && k <= lockMaxKey) return false;
+        if (!mKeys[k].isRecorded()) return false;
+        return true;
+    };
+
+    // Abort stage early if no editable keys exist in the selected range
+    int editableKeys = 0;
+    for (int k = minActiveKey; k <= maxActiveKey; ++k)
+        if (isKeyEditable(k)) ++editableKeys;
+    if (editableKeys == 0) return;
+
+    reloadAccumulator();
+    double H = computeEntropy();
+    LogI("STAGE START [%d..%d], locked [%d..%d], H=%lf.",
+         minActiveKey, maxActiveKey, lockMinKey, lockMaxKey, H);
+
+    uint64_t attemptsCounter = 0;
+    uint64_t updatesSinceLastChange = 0;
+
+    // Accept move, update displayed tuning curve, and decay stagnation counter
+    auto acceptUpdate = [&H, &updatesSinceLastChange, this](int keynumber, double Hnew)
+    {
+        H = Hnew;
+        LogI("ENTROPY H=%lf.", H);
+        if (keynumber >= 0) updateTuningcurve(keynumber);
+        else updateTuningcurve();
+        mParameters->setDoubleParameter("entropy", H);
+        updatesSinceLastChange /= 2;
+    };
+
+    // Disable section shifts during isolated temperament stage (only single-key moves)
+    double methodRatio = fullAccumulator ? 1.0 : 0.0;
+    double lastProgress = 0.0;
+    double pbAcc = 0.0;
+    double pbVel = 0.0;
+
+    if (stepsToFinish < 0) showCalculationProgress(0);
+
+    // Main zero-temperature Monte Carlo loop
+    while (not terminateThread())
+    {
+        ++attemptsCounter;
+        ++updatesSinceLastChange;
+
+        // Update progress bar and check convergence criterion
+        if (stepsToFinish > 0)
+        {
+            double progress = static_cast<double>(updatesSinceLastChange) / stepsToFinish;
+            progress = std::max(progress, lastProgress);
+            pbAcc = std::max(-1.0, std::min(1.0, (progress - lastProgress)));
+            pbVel += pbAcc * 1.0;
+            pbVel = std::max(0.0, pbVel);
+            progress = pbVel * 0.001;
+            lastProgress = progress;
+            showCalculationProgress(progress);
+            if (progress > 1.0) break;
+        }
+
+        // Apply manual user adjustments to the tuning curve if key is editable
+        if (mRecalculateEntropy)
+        {
+            if (isKeyEditable(mRecalculateKey))
+            {
+                int manualpitch = getPitchET440(mRecalculateKey, mRecalculateFrequency);
+                modifySpectralComponent(mRecalculateKey, manualpitch);
+                H = computeEntropy();
+            }
+            mRecalculateEntropy = false;
+            mRecalculateKey = -1;
+            mRecalculateFrequency = 0;
+        }
+
+        // Select a random editable key for the next trial move
+        int keynumber;
+        do { keynumber = keydist(generator); } while (!isKeyEditable(keynumber));
+
+        if (probdist(generator) >= methodRatio)
+        {
+            // (a) Single-key fluctuation within allowed cent tolerance
+            int oldpitch = mPitch[keynumber];
+            double initialpitch = mInitialPitch[keynumber];
+            double tolerance = getTolerance(keynumber);
+            int newpitch;
+            do {
+                newpitch = oldpitch + binomial(generator) - cents / 2;
+            } while (((fabs(oldpitch - initialpitch) < tolerance &&
+                       fabs(newpitch - initialpitch) > tolerance) ||
+                      newpitch == oldpitch) &&
+                     not terminateThread());
+
+            modifySpectralComponent(keynumber, newpitch);
+            double Hnew = computeEntropy();
+            if (Hnew < H) acceptUpdate(keynumber, Hnew);
+            else modifySpectralComponent(keynumber, oldpitch);
+        }
+        else
+        {
+            // (b) Collective section shift (+/- 1 cent) bounded by locked center region
+            std::vector<int> savePitch(mPitch);
+            int sign = (probdist(generator) < 0.5 ? 1 : -1);
+            if (keynumber < mKeyNumberOfA4)
+            {
+                int upperBound = (lockMinKey >= 0 && keynumber < lockMinKey)
+                                 ? std::min(keynumber, lockMinKey - 1)
+                                 : keynumber;
+                for (int k = minActiveKey; k <= upperBound; ++k)
+                    if (isKeyEditable(k)) mPitch[k] += sign;
+            }
+            else
+            {
+                int lowerBound = (lockMaxKey >= 0 && keynumber > lockMaxKey)
+                                 ? std::max(keynumber, lockMaxKey + 1)
+                                 : keynumber;
+                for (int k = lowerBound; k <= maxActiveKey; ++k)
+                    if (isKeyEditable(k)) mPitch[k] += sign;
+            }
+            reloadAccumulator();
+            double Hnew = computeEntropy();
+            if (Hnew < H)
+            {
+                acceptUpdate(-1, Hnew);
+                methodRatio *= 0.995;
+            }
+            else
+            {
+                mPitch = savePitch;
+                reloadAccumulator();
+            }
+        }
+    }
+}
+
+
 //-----------------------------------------------------------------------------
 //              Compute initial condition of the tuning curve
 //-----------------------------------------------------------------------------
@@ -509,6 +717,7 @@ double EntropyMinimizer::computeEntropy()
     return MathTools::computeEntropy(copy);     // return Shannon entropy
 }
 
+
 //-----------------------------------------------------------------------------
 //               Entropy minimization (the very center of the EPT)
 //-----------------------------------------------------------------------------
@@ -516,195 +725,64 @@ double EntropyMinimizer::computeEntropy()
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief Entropy minimizer
 ///
-/// This function is probably the most important one in the EPT. Here the
-/// Monte Carlo process is carried out in order to minize the entropy of
-/// the superposed spectra.
-///
-/// We have here a so-called zero-temperature Monte Carlo algorithm. This means
-/// that a move is accepted if the entropy goes down and rejected otherwise.
-/// The fluctuations are in principle arbitrary. Here we consider two types of
-/// fluctuations. (a) select a key and vary its pitch randomly, and (b)
-/// select a key and vary all pitches either to the left or to the right
-/// randomly by the same amount. These two 'methods' are stochastically mixed
-/// with a 'methodRatio' which varies slowly as time proceeds. It turns out
-/// that this greatly reduces the computation time.
+/// Orchestrates the zero-temperature Monte Carlo optimization. Depending on
+/// the "stagedTuning" parameter, it either optimizes all keys simultaneously
+/// in a single global pass (classic EPT behavior) or executes a three-stage
+/// human-tuner workflow: first establishing the central temperament (D4-E5),
+/// then tuning bass and treble against the locked center, and finally
+/// releasing all keys for a global fine-tuning pass.
 ///////////////////////////////////////////////////////////////////////////////
 
-void EntropyMinimizer::minimizeEntropy ()
+void EntropyMinimizer::minimizeEntropy()
 {
-    int cents=20; // even number which defines the width of the fluctuations
-
-    // Create random device for probabilistic seeding:
+    // Create random device for probabilistic seeding
     std::random_device rd;
     int user_seed = mParameters->getIntParameter("seed");
-    // Initialze Mersenne twister with random seed:
-    // - if user_seed=0 use rd
-    // - else use the seed of the user
     std::mt19937 generator((user_seed == 0) ? rd() : user_seed);
 
-    // Define distributions to be used:
-    std::binomial_distribution<int> binomial(cents);
-    std::uniform_int_distribution<int> keydist(0,mNumberOfKeys-1);
-    std::uniform_real_distribution<double> probdist(0,1);
-
-    // copy initial condition to the actual pitch
-    for (int k=0; k<mNumberOfKeys; k++)
+    // Copy initial condition to actual pitch and update display
+    for (int k = 0; k < mNumberOfKeys; k++)
         mPitch[k] = MathTools::roundToInteger(mInitialPitch[k]);
     updateTuningcurve();
 
-    setAllSpectralComponents();
-
-    // compute initial entropy
-    double H = computeEntropy();
-    LogI("STARTING WITH ENTROPY H=%lf.",H);
-
-    // counter for calculating progress
-    uint64_t attemptsCounter = 0;
-    uint64_t updatesSinceLastChange = 0;
-
-    // helper function for accepting an update and handling the progress bar
-    auto acceptUpdate = [&H,&attemptsCounter,&updatesSinceLastChange,this] (int keynumber, double Hnew)
-    {
-        // update entropy and tuning curve
-        H = Hnew;
-        LogI("ENTROPY H=%lf.",H);
-        if (keynumber>=0) updateTuningcurve(keynumber);
-        else updateTuningcurve();
-
-        // update entropy parameter
-        mParameters->setDoubleParameter("entropy", H);
-
-        // 'reset' updates
-        updatesSinceLastChange /= 2;
-
-        //output for testing
-        //writeAccumulator("0-accumulator.dat");
-        //writeSpectrum(4,"tuned",mPitch[4]-getRecordedPitchET440AsInt(4));
-        //writeSpectrum(16,"tuned",mPitch[16]-getRecordedPitchET440AsInt(16));
-        //writeSpectrum(28,"tuned",mPitch[28]-getRecordedPitchET440AsInt(28));
-    };
-
-    double methodRatio = 1;
-    double lastProgress = 0;
-    double pbAcc = 0;
-    double pbVel = 0;
-
-    // accuracy (duration) of algorithm
+    // Map accuracy setting to convergence step threshold
     int stepsToFinish = 100;
     std::string accuracy = mParameters->getStringParameter("accuracy");
-    if (accuracy == "low") {stepsToFinish = 50;}
-    else if (accuracy == "standard") {stepsToFinish = 100;}
-    else if (accuracy == "high") {stepsToFinish = 150;}
-    else if (accuracy == "infinite") {stepsToFinish = -1;}
-    else {LogE("Accuracy %s is not supported, using standard.", accuracy.c_str());}
-
+    if (accuracy == "low") { stepsToFinish = 50; }
+    else if (accuracy == "standard") { stepsToFinish = 100; }
+    else if (accuracy == "high") { stepsToFinish = 150; }
+    else if (accuracy == "infinite") { stepsToFinish = -1; }
+    else { LogE("Accuracy %s is not supported, using standard.", accuracy.c_str()); }
 
     LogV("Accuracy is %s, using %d as max steps.", accuracy.c_str(), stepsToFinish);
 
-    // if infinite reset calculation progress
-    if (stepsToFinish < 0) showCalculationProgress(0);
+    bool stagedTuning = mParameters->getBoolParameter("stagedTuning");
 
-    // Main thread loop in which the computation is carried out
-    while (not terminateThread())
+    if (!stagedTuning)
     {
-        ++attemptsCounter;
-        ++updatesSinceLastChange;
-
-        // update progress
-        if (stepsToFinish > 0)
-        {
-            double progress = static_cast<double>(updatesSinceLastChange) / stepsToFinish;
-            progress = std::max(progress, lastProgress);
-            pbAcc = std::max(-1.0, std::min(1.0, (progress - lastProgress)));
-            pbVel += pbAcc * 1.0;
-            pbVel = std::max(0.0, pbVel);
-            progress = pbVel * 0.001;
-            lastProgress = progress;
-            showCalculationProgress (progress);
-            if (attemptsCounter % 100 == 0) {
-                LogV("Progress: %f", progress);
-            }
-
-            // if progress larger than 1 stop the calculation
-            if (progress > 1) break;
-        }
-
-        // If external manual change of tuning curve reset entropy
-        if (mRecalculateEntropy)
-        {
-            int manualpitch = getPitchET440(mRecalculateKey,mRecalculateFrequency);
-            LogI("NEW PITCH(%d) = %d.",mRecalculateKey,manualpitch);
-            modifySpectralComponent(mRecalculateKey,manualpitch);
-            H = computeEntropy();
-            LogI("RESET ENTROPY H = %lf.",H);
-            mRecalculateEntropy=false;
-            mRecalculateKey=-1;
-            mRecalculateFrequency=0;
-        }
-
-        // ********************************************************************
-        // ************** Core of the whole entropy piano tuner: **************
-        // ********************************************************************
-
-        // Select a random key which is different from A4
-        int keynumber;
-        do keynumber = keydist(generator); while (keynumber==mKeyNumberOfA4);
-
-
-        if (probdist(generator)>methodRatio)
-        // (a) Monte-Carlo step by changing the pitch of an individual key
-        {
-            int oldpitch = mPitch[keynumber];
-            double initialpitch =  mInitialPitch[keynumber];
-            double tolerance = getTolerance(keynumber);
-            int newpitch;
-            do newpitch = oldpitch + binomial(generator)-cents/2;
-            while (((fabs(oldpitch-initialpitch) < tolerance and
-                     fabs(newpitch-initialpitch) > tolerance)
-                     or newpitch == oldpitch)
-                    and not terminateThread());
-            modifySpectralComponent(keynumber,newpitch);
-            double Hnew = computeEntropy();
-            // If new entropy is lower accept the update, otherwise restore old situation
-            if (Hnew < H) acceptUpdate (keynumber,Hnew);
-            else modifySpectralComponent(keynumber,oldpitch);
-        }
-
-
-        else
-        // (b) perform a Monte Carlo trial in which a whole section is moved by +/- 1.
-        {
-            std::vector<int> savePitch(mPitch);
-            int sign = (probdist(generator)<0.5 ? 1:-1);
-            if (keynumber < mKeyNumberOfA4)
-            {
-                for (int k=0; k<=keynumber; ++k) mPitch[k]+=sign;
-            }
-            else
-            {
-                for (int k=keynumber; k<mNumberOfKeys; ++k) mPitch[k]+=sign;
-            }
-            setAllSpectralComponents();
-            double Hnew = computeEntropy();
-            // If new entropy is lower accept the update, otherwise restore old situation
-            if (Hnew < H)
-            {
-                acceptUpdate (-1,Hnew);
-                methodRatio *= 0.995;
-            }
-            else
-            {
-                mPitch = savePitch;
-                setAllSpectralComponents();
-            }
-        }
+        // Classic EPT mode: optimize all keys simultaneously without locks
+        runZeroTempStage(0, mNumberOfKeys - 1, -1, -1, true, generator, stepsToFinish);
     }
-#if CONFIG_ENABLE_XMGRACE
-    for (int k=0; k < mNumberOfKeys; ++k) writeSpectrum(k,"middle",mPitch[k]-getRecordedPitchET440(k));
-#endif // CONFIG_ENABLE_XMGRACE
+    else
+    {
+        // Staged mode: define central temperament range (D4 to E5 around A4)
+        int tempMin = std::max(0, mKeyNumberOfA4 - 7);
+        int tempMax = std::min(mNumberOfKeys - 1, mKeyNumberOfA4 + 7);
 
+        // Stage 1: Isolated temperament optimization (D4-E5) with A4 fixed
+		int stage1Steps = (stepsToFinish > 0) ? stepsToFinish * 5 : 500;
+        runZeroTempStage(tempMin, tempMax, -1, -1, false, generator, stage1Steps);
+        if (terminateThread()) return;
+
+        // Stage 2: Global optimization of bass and treble against locked D4-E5 anchor
+        int stage2Steps = (stepsToFinish > 0) ? stepsToFinish : 100;
+        runZeroTempStage(0, mNumberOfKeys - 1, tempMin, tempMax, true, generator, stage2Steps);
+        if (terminateThread()) return;
+
+        // Stage 3: Unlock D4-E5 for final unconstrained global balancing
+        runZeroTempStage(0, mNumberOfKeys - 1, -1, -1, true, generator, stepsToFinish);
+    }
 }
-
 
 
 //-----------------------------------------------------------------------------

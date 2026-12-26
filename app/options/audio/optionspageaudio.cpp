@@ -41,7 +41,9 @@ PageAudio::PageAudio(OptionsDialog *optionsDialog)
 }
 
 void PageAudio::apply() {
-  dynamic_cast<ContentsWidgetInterface *>(currentWidget())->apply();
+    if (auto *page = dynamic_cast<ContentsWidgetInterface *>(currentWidget())) {
+        page->apply();
+    }
 }
 
 } // namespace options

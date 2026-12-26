@@ -46,8 +46,9 @@ using RoleType = GraphicsItem::RoleType;
 
 class EPT_EXTERN TuningCurveGraphDrawer : public DrawerBase, public MessageListener
 {
+
 protected:
-    static const int rangeInCents;
+    int getRangeInCents() const;
 
 private:
 

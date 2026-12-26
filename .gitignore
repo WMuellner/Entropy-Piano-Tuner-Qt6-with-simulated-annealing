@@ -71,3 +71,5 @@ qrc_*.cpp
 /platforms/android/gradle.properties
 /platforms/android/local.properties
 build/
+release_win64/
+*.zip

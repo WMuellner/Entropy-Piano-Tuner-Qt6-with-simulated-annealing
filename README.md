@@ -28,18 +28,18 @@ This project uses several third-party libraries located in the thirdparty/... di
 - **qtmidi**: MIDI support (maintained as a submodule/local copy).
 
 ### Windows Build Instructions
-**1. run the 4 setup\_xxx.bat files** to get the 3 ./thirdparty/... + the ./qtmidi packages
+******1. run the 4 setup\_xxx.bat files******
+to get the 3 ./thirdparty/... + the ./qtmidi packages
+
 		a) thirdparty/libuv/libuv
 		b) thirdparty/qwt-lib
 		c) thirdparty/tp3log
 		d) midi
 							
-which pull the required thirdparty software from corresponding github repositories
-
-1.  **Build MIDI Dependency**:
+**************2. **Build MIDI Dependency**:**************
 In Qt Creator open .\/qtmidi/qtmidi.pro and build qtmidi
 
-**3. Build Main Project:**
+******3. Build Main Project:******
 In Qt Creator open main project file ./entropypianotuner.pro and build the project.
  
 The compiled binaries will be located in the configured directory.

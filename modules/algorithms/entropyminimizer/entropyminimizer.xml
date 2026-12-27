@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<algorithm year="2012-2015" author="Haye Hinrichsen">
+<algorithm year="2012-2015,2026" author="Haye Hinrichsen/Walter Müllner">
     <name>
         <string>Entropy minimizer</string>
         <string lang="de">Entropieminimierer</string>

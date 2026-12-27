@@ -4,18 +4,20 @@
 ![Platform](https://shields.io)
 ![License](https://shields.io)
 
-This is a fork of the [Entropy-Piano-Tuner-Qt6](https://github.com) port, updated to support **FFTW 3.3.11** with `qmake` and enhanced with new tuning features.
+This is a fork of the [Entropy-Piano-Tuner-Qt6](https://github.com) port, updated to support **FFTW 3.3.11** with `qmake` and enhanced with new tuning algorithms, UI improvements, and bug fixes.
 
-## Key Changes in this Fork (Simulated Annealing Algorithm)
-This version introduces a new optimization algorithm based on the **simulated annealing** process.
+> **Documentation:** Detailed technical documentation covering the Simulated Annealing algorithm (`HumanTunerSA`), Staged Tuning (`EntropyMinimizer`), and UI/audio enhancements is available directly on GitHub in [docs/ALGORITHMS.md](docs/ALGORITHMS.md) or as a formatted PDF with screenshots in [docs/Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf](docs/Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf).
 
-- **New Simulated Annealing Algorithm:** Automatic tuning of the initial temperature and adaptive adjustment during the reheating process.
-- **Audio API Updates:** Fixed initialization issues with the audio player.
+## Key Changes in this Fork
+
+- **New Simulated Annealing Algorithm (`HumanTunerSA`):** Multi-stage optimization featuring automatic initial temperature calibration, temperature-coupled step sizes, adaptive reheating, dual cubic bounding envelopes, and selectable tolerance models (*Strict*, *Human Tuner*, *Wide*).
+- **Staged Tuning (`EntropyMinimizer`):** Added a *Staged tuning (temperament first)* option to the classic algorithm to establish the central temperament (D4–E5) first before tuning bass and treble and performing a final global pass.
+- **Non-Modal Algorithm Dialog & Live Monitoring:** Added an **Apply** button to the algorithm settings dialog (*Info of algorithm*) so parameters can be updated without closing the window, allowing real-time monitoring of entropy, temperature, and the active optimization stage during calculation.
+- **Full Multi-Language Support:** Localized all new algorithms, parameters, descriptions, and stage indicators across all 9 supported languages (`de`, `en`, `es`, `fr`, `ko`, `pl`, `pt`, `ru`, `zh`).
+- **Audio API & Settings Fixes:** Restored device and sampling rate configuration under *Options -> Audio* and fixed initialization issues with the audio player.
 - **Microphone Input Level Meter:** Fixed an issue where the level meter froze at its last value upon deactivation instead of resetting to zero.
 - **Updated FFT Algorithms:** Integrated [FFTW 3.3.11](https://fftw.org) and renamed the subfolder in `thirdparty/fftw3` accordingly.
-- **Tuning Curve Display:** Added a cent scale on both sides of the tuning curve.
-- **Tuning Curve Scaling:** Added an option in the global settings to scale the tuning curve between +100/-100, +75/-75, or +60/-60 cents.
-- **Staged Tuning:** Added "staged tuning" to the original algorithm, allowing the user to set the temperament (D4–E5) first before tuning all remaining keys.
+- **Tuning Curve Display & Scaling:** Added cent scales on both sides of the tuning curve and an option in *Options -> Environment* to scale the vertical range between **±60**, **±75**, or **±100 cents**.
 
 ## Prerequisites
 - **Qt 6.10+** (specifically tested with **Qt 6.12.0 / 6.12.1**)

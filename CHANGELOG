@@ -33,6 +33,8 @@ entropypianotuner (2.1.0) stable; urgency=medium
     the repository; Help > Manual opens the PDF in the repository
   * Bug fixed: build date in the About dialog was the date of the source file
   * Source code comments are written in English throughout
+  * Logging uses the message functions of Qt directly; the library tp3log is
+    no longer needed
   * Setup scripts for the libraries corrected, new script for Linux and macOS;
     submodules removed
   * Bug fixed: messages of the algorithm were treated as manual changes

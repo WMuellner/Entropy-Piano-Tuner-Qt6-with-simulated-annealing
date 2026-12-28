@@ -33,7 +33,6 @@ $$depends_fftw3()
 $$depends_getmemorysize()
 $$depends_libuv()
 $$depends_timesupport()
-$$depends_tp3log()
 
 # debugging flags: all warnings and check arrays, etc
 linux-g++*:!android {

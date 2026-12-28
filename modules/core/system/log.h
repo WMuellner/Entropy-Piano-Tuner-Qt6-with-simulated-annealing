@@ -20,45 +20,62 @@
 #ifndef LOG_H
 #define LOG_H
 
-#include "tp3log/tp3log.h"
+#include <QMessageLogger>
+#include <QDebug>
+#include <QString>
 #include "../config.h"
 
-
-#define ERROR_BUFFER_SIZE 1024
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Logging with printf-style format strings, e.g. LogI("Key %d", key)
+///
+/// The messages are passed to Qt, which works in the same way on all
+/// platforms. The app writes them to the log file, see
+/// app/implementations/logfile.h. Each line consists of a letter for the
+/// level (D, I, W or F), the source file, the line number and the text.
+/// LOG_LEVEL in config.h defines which levels are logged.
+///////////////////////////////////////////////////////////////////////////////
 
 // Log level range check
 #if LOG_LEVEL < 1 || LOG_LEVEL > 5
 #   error Log level has to be in [1, 5], see config.h
 #endif
 
+// Pass a message to Qt. qtLevel: debug, info, warning or critical
+#define EPT_LOG(qtLevel, letter, ...) \
+    {QMessageLogger(__FILE__, __LINE__, Q_FUNC_INFO).qtLevel().noquote().nospace() \
+        << letter " " << __FILE__ << " (" << __LINE__ << "): " << QString::asprintf(__VA_ARGS__);}
+
+// Level switched off: the compiler still checks the message, but nothing is executed
+#define EPT_LOG_OFF(...) {if (false) {(void)QString::asprintf(__VA_ARGS__);}}
+
 #if LOG_LEVEL <= 1
-#   define LogV(...) LOGVA(DEBUG, __VA_ARGS__)
+#   define LogV(...) EPT_LOG(debug, "D", __VA_ARGS__)
 #else
-#   define LogV(...)
+#   define LogV(...) EPT_LOG_OFF(__VA_ARGS__)
 #endif
 
 #if LOG_LEVEL <= 2
-#   define LogD(...) LOGVA(DEBUG, __VA_ARGS__)
+#   define LogD(...) EPT_LOG(debug, "D", __VA_ARGS__)
 #else
-#   define LogD(...)
+#   define LogD(...) EPT_LOG_OFF(__VA_ARGS__)
 #endif
 
 #if LOG_LEVEL <= 3
-#   define LogI(...) LOGVA(INFO, __VA_ARGS__)
+#   define LogI(...) EPT_LOG(info, "I", __VA_ARGS__)
 #else
-#   define LogI(...)
+#   define LogI(...) EPT_LOG_OFF(__VA_ARGS__)
 #endif
 
 #if LOG_LEVEL <= 4
-#   define LogW(...) LOGVA(WARNING, __VA_ARGS__)
+#   define LogW(...) EPT_LOG(warning, "W", __VA_ARGS__)
 #else
-#   define LogW(...)
+#   define LogW(...) EPT_LOG_OFF(__VA_ARGS__)
 #endif
 
 #if LOG_LEVEL <= 5
-#   define LogE(...) LOGVA(FATAL, __VA_ARGS__)
+#   define LogE(...) EPT_LOG(critical, "F", __VA_ARGS__)
 #else
-#   define LogE(...)
+#   define LogE(...) EPT_LOG_OFF(__VA_ARGS__)
 #endif
 
 #endif // LOG_H

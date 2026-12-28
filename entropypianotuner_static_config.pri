@@ -35,12 +35,6 @@ else:win32 {
     CONFIG += dirent
 }
 
-# tp3log
-win32:contains(EPT_CONFIG, shared_core) {
-    CONFIG += tp3LogDLL
-    DEFINES += TP3LOG_DLL
-}
-
 #--------------------------------------------------
 # global settings
 

@@ -40,7 +40,7 @@ docs/doxy*
 docs/html*
 docs/latex*
 *.autosave
-log/
+/log/
 publish/
 .publish*
 .directory
@@ -92,4 +92,3 @@ release_win64/
 /qtmidi/
 /thirdparty/libuv/libuv/
 /thirdparty/qwt-lib/
-/thirdparty/tp3log/

@@ -65,12 +65,9 @@ defineReplace(declareSharedLibrary) {
 }
 
 defineReplace(depends_core) {
-    contains(EPT_CONFIG, static_core) {
-        $$depends_tp3log()
-    } else {
+    !contains(EPT_CONFIG, static_core) {
         android:ANDROID_EXTRA_LIBS += $$EPT_CORE_OUT_DIR/libcore.so
         win32:DLLS += $$EPT_CORE_OUT_DIR/core.dll
-        tp3LogDLL { $$depends_tp3log() }
     }
 
 
@@ -251,21 +248,5 @@ defineReplace(depends_qtmidi) {
     win32:LIBS += -lwinmm
     export(INCLUDEPATH)
     export(LIBS)
-    return(true)
-}
-
-defineReplace(depends_tp3log) {
-    INCLUDEPATH += $$EPT_THIRDPARTY_DIR/tp3log
-    LIBS += -L$$EPT_ROOT_OUT_DIR/thirdparty/tp3log/tp3log/lib -ltp3log
-    tp3LogDLL {
-        android:ANDROID_EXTRA_LIBS += $$EPT_ROOT_OUT_DIR/thirdparty/tp3log/tp3log/lib/libtp3log.so
-        # win32: tp3log is built as a static library, no DLL to copy
-    }
-
-    export(LIBS)
-    export(INCLUDEPATH)
-    export(ANDROID_EXTRA_LIBS)
-    export(DLLS)
-
     return(true)
 }

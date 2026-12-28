@@ -42,6 +42,10 @@ Alle Änderungen stehen im [CHANGELOG](CHANGELOG) (englisch).
 | Algorithmen | [ALGORITHMS.de.md](docs/ALGORITHMS.de.md) | [ALGORITHMS.md](docs/ALGORITHMS.md) |
 | Bauanleitung | [BUILDING.de.md](BUILDING.de.md) | [BUILDING.md](BUILDING.md) |
 
+## Download
+
+Für Windows (64 Bit) gibt es das Programm als ZIP-Datei unter [Releases](https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/releases). ZIP vollständig entpacken und `entropypianotuner.exe` starten; Qt muss nicht installiert sein. Auf anderen Systemen muss man das Programm selbst bauen.
+
 ## Kurzanleitung
 
 1. Tastenzahl, Kammerton und Klaviertyp eintragen (F9).
@@ -55,7 +59,7 @@ Klavierstimmen erfordert Übung, und falsches Vorgehen kann Saiten und Instrumen
 
 Benötigt werden **Qt 6.10 oder neuer** (verwendet: 6.12.0 und 6.12.1) und ein C++-Compiler; unter Windows wurde MinGW-w64 15.1 aus der Qt-Installation verwendet.
 
-Die Bibliotheken Qwt, libuv, tp3log und qtmidi gehören nicht zu diesem Repository. Die Setup-Skripte im Hauptordner holen sie, FFTW liegt bei. Siehe [BUILDING.de.md](BUILDING.de.md).
+Die Bibliotheken Qwt, libuv und qtmidi gehören nicht zu diesem Repository. Die Setup-Skripte im Hauptordner holen sie, FFTW liegt bei. Siehe [BUILDING.de.md](BUILDING.de.md).
 
 ## Plattformen
 

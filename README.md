@@ -42,6 +42,10 @@ All changes are listed in the [CHANGELOG](CHANGELOG).
 | Algorithms | [ALGORITHMS.md](docs/ALGORITHMS.md) | [ALGORITHMS.de.md](docs/ALGORITHMS.de.md) |
 | Building | [BUILDING.md](BUILDING.md) | [BUILDING.de.md](BUILDING.de.md) |
 
+## Download
+
+For Windows (64 bit), the program is offered as a ZIP file under [Releases](https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/releases). Extract it completely and start `entropypianotuner.exe`; Qt does not need to be installed. On other systems, build the program yourself.
+
 ## Quick start
 
 1. Enter the number of keys, concert pitch and piano type (F9).
@@ -55,7 +59,7 @@ Tuning a piano requires practice, and mistakes can damage strings and instrument
 
 Required: **Qt 6.10 or later** (used: 6.12.0 and 6.12.1) and a C++ compiler; under Windows, MinGW-w64 15.1 as supplied with Qt was used.
 
-The libraries Qwt, libuv, tp3log and qtmidi are not part of this repository. The setup scripts in the main folder fetch them; FFTW is included. See [BUILDING.md](BUILDING.md).
+The libraries Qwt, libuv and qtmidi are not part of this repository. The setup scripts in the main folder fetch them; FFTW is included. See [BUILDING.md](BUILDING.md).
 
 ## Platforms
 

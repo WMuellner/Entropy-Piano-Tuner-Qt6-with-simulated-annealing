@@ -93,8 +93,7 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
   dependenciesText.append(" <a href=\"Qt\">Qt</a>, <a "
                           "href=\"https://gitlab.com/tp3/qtmidi\">QtMidi</a>, "
                           "<a href=\"http://qwt.sf.net\">Qwt</a>, <a "
-                          "href=\"https://www.fftw.org\">fftw3</a>, <a "
-                          "href=\"https://gitlab.com/tp3/tp3log\">tp3log</a>");
+                          "href=\"https://www.fftw.org\">fftw3</a>");
 #ifdef EPT_SHARED_ALGORITHMS
   dependenciesText.append(", <a href=\"https://libuv.org\">libuv</a>");
 #endif

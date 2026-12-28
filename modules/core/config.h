@@ -37,7 +37,7 @@
 //     3: information
 //     4: warning
 //     5: error
-#define LOG_LEVEL 1
+#define LOG_LEVEL 3
 
 // Dialog size:
 //     1: normal size (desktop)

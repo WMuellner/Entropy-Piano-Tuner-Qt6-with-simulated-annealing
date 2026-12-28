@@ -11,13 +11,12 @@
 ## Windows, Qt Creator
 
 1. **Set the environment variable `QTDIR`** to the Qt kit, e.g. `C:\Qt\6.12.1\mingw_64`. The build copies a Qt library from `%QTDIR%\bin`.
-2. **Fetch the libraries** by running these four scripts in the project folder. Each script first deletes the existing folder of its library.
+2. **Fetch the libraries** by running these three scripts in the project folder. Each script first deletes the existing folder of its library.
 
    | Script | Library | Source | Target folder |
    |---|---|---|---|
    | `setup_libuv_libuv.bat` | libuv 1.10.0 | github.com/libuv/libuv | `thirdparty/libuv/libuv` |
    | `setup_opencor_qwt.bat` | Qwt 6.2.0 | github.com/opencor/qwt | `thirdparty/qwt-lib` |
-   | `setup_tp3_tp3log.bat` | tp3log | gitlab.com/tp3/tp3log | `thirdparty/tp3log` |
    | `setup_tp3_qtmidi.bat` | qtmidi | gitlab.com/tp3/qtmidi | `qtmidi` |
 
    FFTW 3.3.11 is already included. Qwt needs the project file `qwt-lib.pro`, which the script copies from `thirdparty/qwt-lib-pro`.

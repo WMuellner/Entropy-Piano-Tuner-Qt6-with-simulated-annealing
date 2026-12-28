@@ -26,9 +26,8 @@
 /// \brief Log file containing the messages of all parts of the program
 ///
 /// The program, the core and the algorithms may be separate libraries (this is
-/// the case on Windows), each with its own copy of tp3log. The path set by
-/// tp3Log::setLogPath is only known to one of them. All copies, however,
-/// forward their messages to Qt. Therefore the file is written from here.
+/// the case on Windows). All of them pass their messages to Qt, see
+/// core/system/log.h. Therefore the file is written from here.
 ///////////////////////////////////////////////////////////////////////////////
 
 namespace LogFile

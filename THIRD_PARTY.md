@@ -9,6 +9,8 @@
 | dirent 1.21 | Listing the algorithms folder, Windows only / Algorithmen-Ordner auflisten, nur Windows | https://github.com/tronkko/dirent | **yes / ja** (`thirdparty/dirent`) | MIT |
 | USB-MIDI-Driver | MIDI, Android only / nur Android | https://github.com/kshoji/USB-MIDI-Driver | no, part of qtmidi / nein, Teil von qtmidi | Apache License 2.0 |
 | qtmidi | MIDI | https://gitlab.com/tp3/qtmidi | no / nein | GPLv3 |
-| tp3log | Logging / Protokoll | https://gitlab.com/tp3/tp3log | no / nein | no licence file found (28 Dec 2026) / keine Lizenzdatei gefunden (28.12.2026) |
+| getMemorySize (D. R. Nadeau, modified / geändert) | Size of main memory / Größe des Arbeitsspeichers | http://NadeauSoftware.com/ | **yes / ja** (`modules/core/3rdparty/getmemorysize`) | CC BY 3.0 |
 
 Components marked "no" are fetched from their source by the setup scripts; Qt is installed separately. / Mit „nein“ markierte Bestandteile holen die Setup-Skripte aus ihrer Quelle; Qt wird getrennt installiert.
+
+The Windows ZIP of a release contains further files, such as the libraries of Qt, FFmpeg and the compiler. Their licences are in the folder `licenses` of the ZIP. / Das Windows-ZIP eines Release enthält weitere Dateien, etwa die Bibliotheken von Qt, FFmpeg und des Compilers. Deren Lizenzen liegen im Ordner `licenses` des ZIP.

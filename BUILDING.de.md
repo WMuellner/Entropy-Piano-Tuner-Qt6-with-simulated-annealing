@@ -11,13 +11,12 @@
 ## Windows, Qt Creator
 
 1. **Umgebungsvariable `QTDIR`** auf das Qt-Kit setzen, z. B. `C:\Qt\6.12.1\mingw_64`. Der Bau kopiert eine Qt-Bibliothek aus `%QTDIR%\bin`.
-2. **Bibliotheken holen:** diese vier Skripte im Projektordner ausführen. Jedes Skript löscht zuerst den vorhandenen Ordner seiner Bibliothek.
+2. **Bibliotheken holen:** diese drei Skripte im Projektordner ausführen. Jedes Skript löscht zuerst den vorhandenen Ordner seiner Bibliothek.
 
    | Skript | Bibliothek | Quelle | Zielordner |
    |---|---|---|---|
    | `setup_libuv_libuv.bat` | libuv 1.10.0 | github.com/libuv/libuv | `thirdparty/libuv/libuv` |
    | `setup_opencor_qwt.bat` | Qwt 6.2.0 | github.com/opencor/qwt | `thirdparty/qwt-lib` |
-   | `setup_tp3_tp3log.bat` | tp3log | gitlab.com/tp3/tp3log | `thirdparty/tp3log` |
    | `setup_tp3_qtmidi.bat` | qtmidi | gitlab.com/tp3/qtmidi | `qtmidi` |
 
    FFTW 3.3.11 liegt schon bei. Qwt braucht die Projektdatei `qwt-lib.pro`, die das Skript aus `thirdparty/qwt-lib-pro` kopiert.

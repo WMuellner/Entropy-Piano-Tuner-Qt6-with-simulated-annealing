@@ -88,6 +88,7 @@ public:
         PEN_THIN_BLUE,
         PEN_THIN_TRANSPARENT,
         PEN_MEDIUM_DARK_GREEN,
+        PEN_THIN_DARK_GREEN,
     };
 
     ///////////////////////////////////////////////////////////////////////////
@@ -103,6 +104,7 @@ public:
         FILL_GREEN,
         FILL_LIGHT_GREEN,
         FILL_BLUE,
+        FILL_DARK_GREEN,
     };
 
 public:

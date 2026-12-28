@@ -144,7 +144,8 @@ void KeyboardGraphicsView::resizeEvent(QResizeEvent *event) {
     if (mResizeBlocked > 0) {
       --mResizeBlocked;
     } else {
-      bool wGrH = width() / height() > mScene.width() / mScene.height();
+      const qreal totalWidth = mScene.width() * 1.115;
+      bool wGrH = (totalWidth > 0) ? (width() / static_cast<qreal>(height()) > totalWidth / mScene.height()) : true;
       QSizePolicy sp(sizePolicy());
       sp.setHeightForWidth(wGrH);
       setSizePolicy(sp);
@@ -169,10 +170,8 @@ void KeyboardGraphicsView::scrollContentsBy(int dx, int dy) {
 }
 
 int KeyboardGraphicsView::heightForWidth(int w) const {
-    if (mScene.sceneRect().width() == 0) {
-        return w * TOTAL_HEIGHT / (88 * KEY_WIDTH);
-    }
-    return std::ceil(w * mScene.height() / mScene.width()) + 1;
+    // Same height as with 88 keys, independent of the selected number of keys
+    return std::ceil(w * TOTAL_HEIGHT / (88 * KEY_WIDTH * 1.115)) + 1;
 }
 
 void KeyboardGraphicsView::mousePressEvent(QMouseEvent *event) {
@@ -420,36 +419,53 @@ QColor KeyboardGraphicsView::getKeyColor(piano::KeyColor color, bool selected,
 
 QRectF KeyboardGraphicsView::keyShape(int8_t key0) {
   double frac = 12.0 / 7.0; // distribute 7 keys of a total size of 12
+  QRectF rect;
 
   switch ((key0 + 9 + (120 - mKeyboard->getKeyNumberOfA4())) % 12) {
   // white keys
   case 0:
-    return QRectF((key0)*KEY_WIDTH, KEY_SPACING_TO_MARKERS, KEY_WIDTH * frac,
+    rect = QRectF((key0)*KEY_WIDTH, KEY_SPACING_TO_MARKERS, KEY_WIDTH * frac,
                   KEY_HEIGHT);
+    break;
   case 2:
-    return QRectF((key0 - 2 + 1 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
+    rect = QRectF((key0 - 2 + 1 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
                   KEY_WIDTH * frac, KEY_HEIGHT);
+    break;
   case 4:
-    return QRectF((key0 - 4 + 2 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
+    rect = QRectF((key0 - 4 + 2 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
                   KEY_WIDTH * frac, KEY_HEIGHT);
+    break;
   case 5:
-    return QRectF((key0 - 5 + 3 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
+    rect = QRectF((key0 - 5 + 3 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
                   KEY_WIDTH * frac, KEY_HEIGHT);
+    break;
   case 7:
-    return QRectF((key0 - 7 + 4 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
+    rect = QRectF((key0 - 7 + 4 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
                   KEY_WIDTH * frac, KEY_HEIGHT);
+    break;
   case 9:
-    return QRectF((key0 - 9 + 5 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
+    rect = QRectF((key0 - 9 + 5 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
                   KEY_WIDTH * frac, KEY_HEIGHT);
+    break;
   case 11:
-    return QRectF((key0 - 11 + 6 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
+    rect = QRectF((key0 - 11 + 6 * frac) * KEY_WIDTH, KEY_SPACING_TO_MARKERS,
                   KEY_WIDTH * frac, KEY_HEIGHT);
+    break;
 
   // black keys
   default:
     return QRectF(key0 * KEY_WIDTH, KEY_SPACING_TO_MARKERS, KEY_WIDTH,
                   KEY_HEIGHT * KEY_BLACK_TO_WHITE_RATIO);
   }
+
+  if (rect.left() < 0.0) {
+    rect.setLeft(0.0);
+  }
+  const qreal maxRight = mKeyboard->getNumberOfKeys() * KEY_WIDTH;
+  if (rect.right() > maxRight) {
+    rect.setRight(maxRight);
+  }
+  return rect;
 }
 
 void KeyboardGraphicsView::changeTotalNumberOfKeys(int keys, int keyA) {
@@ -467,6 +483,20 @@ void KeyboardGraphicsView::changeTotalNumberOfKeys(int keys, int keyA) {
     mKeysGraphicsItems.resize(keys);
     mMarkerPixmapItems.resize(keys);
 
+    // Count white keys so all white keys span [0, KEY_WIDTH * keys] seamlessly
+    int whiteKeys = 0;
+    for (int i = 0; i < keys; ++i) {
+        if (mKeyboard->getKeyColor(i) == KC_WHITE) {
+            ++whiteKeys;
+        }
+    }
+    const qreal whiteKeyWidth = (whiteKeys > 0)
+        ? (KEY_WIDTH * keys) / static_cast<qreal>(whiteKeys)
+        : KEY_WHITE_KEY_SIZE;
+
+    GraphicsKeyItem::initShapes(KEY_WIDTH, KEY_HEIGHT * KEY_BLACK_TO_WHITE_RATIO,
+                                whiteKeyWidth, KEY_HEIGHT - 2 * PEN_THIN_LINE);
+
     // big gradient as shadow
     QLinearGradient shadowGradient(0, 0, 0, KEY_HEIGHT);
     shadowGradient.setSpread(QGradient::PadSpread);
@@ -480,6 +510,7 @@ void KeyboardGraphicsView::changeTotalNumberOfKeys(int keys, int keyA) {
     QFont keyFont;
     keyFont.setPixelSize(12);
 
+    int whiteIndex = 0;
     for (int8_t i = 0; i < (int8_t)(mMarkerPixmapItems.size()); i++) {
         auto keyColorType = mKeyboard->getKeyColor(i);
         QString keyText = QString::fromStdString(mKeyboard->getNoteName(i));
@@ -487,10 +518,10 @@ void KeyboardGraphicsView::changeTotalNumberOfKeys(int keys, int keyA) {
         QPen borderpen(QBrush(Qt::black), PEN_THIN_LINE);
         borderpen.setCosmetic(true);
 
-        // marker pixmaps
+        // marker pixmaps centered directly over each key slot [i*KEY_WIDTH, (i+1)*KEY_WIDTH]
         QGraphicsPixmapItem *pixmapItem = mScene.addPixmap(
             getPixmapForKeyRecordingState(mKeyboard->at(i).isRecorded()));
-        pixmapItem->setPos(i * KEY_WIDTH + KEY_MARKERS_MARGIN, 0);
+        pixmapItem->setPos(i * KEY_WIDTH, 0);
         // 64 is the size of the picture
         pixmapItem->setScale(KEY_WIDTH / 64.0);
         // smooth transformation, nicer, non pixled borders
@@ -516,10 +547,14 @@ void KeyboardGraphicsView::changeTotalNumberOfKeys(int keys, int keyA) {
         }
 
         // key rects
-        QRectF shape(keyShape(i));
-        shape.setHeight(shape.height() - 2 * PEN_THIN_LINE);
-        QPointF pos(shape.topLeft());
-        shape.setTopLeft(QPointF(0, 0));
+        QPointF pos;
+        if (keyColorType == KC_WHITE) {
+            pos = QPointF(whiteIndex * whiteKeyWidth, KEY_SPACING_TO_MARKERS);
+            ++whiteIndex;
+        } else {
+            pos = QPointF(whiteIndex * whiteKeyWidth - 0.5 * KEY_WIDTH, KEY_SPACING_TO_MARKERS);
+        }
+
         GraphicsKeyItem *item =
             new GraphicsKeyItem(keyColorType, keyText, textColor);
         mScene.addItem(item);
@@ -535,8 +570,9 @@ void KeyboardGraphicsView::changeTotalNumberOfKeys(int keys, int keyA) {
         }
     }
 
-    setSceneRect(QRectF(0, 0, KeyboardGraphicsView::KEY_WIDTH * keys,
-                        KeyboardGraphicsView::TOTAL_HEIGHT));
+    // Set the scene rect explicitly: otherwise it only grows and never shrinks.
+    mScene.setSceneRect(QRectF(0, 0, KeyboardGraphicsView::KEY_WIDTH * keys,
+                               KeyboardGraphicsView::TOTAL_HEIGHT));
 
     for (auto *view : mAutoScaledGraphicsViews) {
         view->setSceneRect(QRectF(0, 0, KeyboardGraphicsView::KEY_WIDTH * keys,
@@ -548,14 +584,23 @@ void KeyboardGraphicsView::changeTotalNumberOfKeys(int keys, int keyA) {
 }
 
 void KeyboardGraphicsView::fitAllInView() {
-    QRectF targetRect = mScene.sceneRect();
-    targetRect.adjust(-28.0, 0.0, 28.0, 0.0);
+    QRectF baseRect = mScene.sceneRect();
+    // Up to 88 keys: key width as with 88 keys, keyboard centered.
+    // From 89 keys on: the keys get narrower so that all of them fit in.
+    const qreal extra = qMax(0.0, 88 * KEY_WIDTH - baseRect.width()) / 2;
+    baseRect.adjust(-extra, 0.0, extra, 0.0);
 
-    Qt::AspectRatioMode arm = Qt::KeepAspectRatio;
-    if (DisplaySizeDefines::getSingleton()->keepKeyboardRatioFixed()) {
-        arm = Qt::KeepAspectRatioByExpanding;
-    }
-    fitInView(targetRect, arm);
+    // Margin = longest tick mark (0.8 % of the width) + space for the number
+    // 6 pixels: gap of 3 pixels between tick mark and number (see drawText) + reserve
+    const qreal tick = baseRect.width() * 0.008;
+    const qreal labelPx = GraphicsViewAdapterForQt::scaleLabelWidth() + 6.0;
+    const qreal usablePx = qMax(1.0, viewport()->width() - 2 * labelPx);
+    const qreal margin = tick + labelPx * (baseRect.width() + 2 * tick) / usablePx;
+    QRectF targetRect = baseRect.adjusted(-margin, 0.0, margin, 0.0);
+    setSceneRect(targetRect);
+
+    // Fit width and height separately, so that the margin is always correct
+    fitInView(targetRect, Qt::IgnoreAspectRatio);
 
     scrollContentsBy(0, 0);
 }
@@ -603,9 +648,11 @@ void KeyboardGraphicsView::deselectKey(bool notifyListeners) {
 }
 
 QRectF KeyboardGraphicsView::getVisibleContentsRect() const {
-  QPointF topLeft = mapToScene(0, 0);
+  // 2 pixels: fixed inner margin of QGraphicsView::fitInView
+  const int inset = 2;
+  QPointF topLeft = mapToScene(inset, 0);
   topLeft.setY(0);
-  QPointF bottomRight = mapToScene(width(), height());
+  QPointF bottomRight = mapToScene(viewport()->width() - inset, viewport()->height());
   bottomRight.setY(TOTAL_HEIGHT);
 
   return QRectF(topLeft, bottomRight);

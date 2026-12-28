@@ -28,7 +28,10 @@ static const std::string SERVER_DOMAIN = "localhost";
 static const std::string SERVER_ADDRESS = "http://" + SERVER_DOMAIN;
 static const std::string SERVER_NAME = "www." + SERVER_DOMAIN;
 static const std::string SERVER_DOWNLOADS_ADDRESS = "";
-static const std::string SERVER_DOCUMENTATION_ADDRESS = "";
+static const std::string REPOSITORY_ADDRESS =
+    "https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing";
+static const std::string SERVER_DOCUMENTATION_ADDRESS =
+    REPOSITORY_ADDRESS + "/blob/main/docs";
 static const std::string MAIL_ADDRESS = "";
 
 static const std::string VERSION_FILENAME = "version.xml";

@@ -16,5 +16,7 @@
         <file>qt_ru.qm</file>
         <file>qt_fr.qm</file>
         <file>piano_tuner_fr.qm</file>
+        <file>piano_tuner_it.qm</file>
+        <file>qt_it.qm</file>
     </qresource>
 </RCC>

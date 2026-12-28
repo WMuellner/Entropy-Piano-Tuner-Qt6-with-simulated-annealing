@@ -72,4 +72,24 @@ qrc_*.cpp
 /platforms/android/local.properties
 build/
 release_win64/
-*.zip
+
+# documentation that belongs to the repository
+!/docs/*.pdf
+!/docs/*.md
+!/docs/images/
+
+# local working files
+/ll.txt
+*.MIST
+.qtcreator/
+/Release_v*/
+
+# piano recordings
+*.ept
+
+# fetched by the setup scripts (do not ignore thirdparty/ as a whole:
+# fftw3, dirent, winrtbridge and the project files belong to this repository)
+/qtmidi/
+/thirdparty/libuv/libuv/
+/thirdparty/qwt-lib/
+/thirdparty/tp3log/

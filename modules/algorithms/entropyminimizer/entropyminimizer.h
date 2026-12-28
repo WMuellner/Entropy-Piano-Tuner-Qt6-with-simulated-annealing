@@ -25,6 +25,9 @@
 #define ENTROPYMINIMIZER_H
 
 #include "core/calculation/algorithmplugin.h"
+#include <functional>
+#include <map>
+#include <mutex>
 #include <random>
 
 /// Namespace for all entropy minimizer components
@@ -79,14 +82,18 @@ private:
     void addToAccumulator (SpectrumType &spectrum, int shift, double intensity);
     void modifySpectralComponent (int key, int pitch);
     void setAllSpectralComponents();
-    void setActiveSpectralComponents(int minKey, int maxKey); // NEU
-    void runZeroTempStage(int minActiveKey,                   // NEU
+    void setActiveSpectralComponents(int minKey, int maxKey); // NEW
+
+    void runZeroTempStage(int minActiveKey,                   // NEW
                           int maxActiveKey,
                           int lockMinKey,
                           int lockMaxKey,
                           bool fullAccumulator,
                           std::mt19937 &generator,
-                          int stepsToFinish);
+                          int stepsToFinish,
+                          double initialMethodRatio);
+    void runSystematicSearch();                               ///< Deterministic search, key by key
+
     void addReferenceSpectrum (double intensity);
 
     int    getTolerance (int keynumber);
@@ -101,9 +108,10 @@ private:
     std::vector<double>mInitialPitch;   ///< Vector of initial pitches
     int mLowerCutoff;                   ///< Lower cutoff for fluctuations
     int mUpperCutoff;                   ///< Upper cutoff for fluctuations
-    bool mRecalculateEntropy;           ///< Flag for entropy recalculation (after manual intervention by the user)
-    int mRecalculateKey;                ///< Number of manually changed key
-    double mRecalculateFrequency;       ///< Frequency of manually changed key
+    std::mutex mManualChangesMutex;     ///< Protects mManualChanges (GUI thread writes, worker thread reads)
+    std::map<int,double> mManualChanges;///< Pending manual changes by the user: key number -> frequency
+
+    bool applyManualChanges(const std::function<bool(int)> &isKeyEditable); ///< Apply pending manual changes
 
     double getRecordedPitchET440(int keynumber);               ///< Get recorded pitch
     int    getRecordedPitchET440AsInt(int keynumber);          ///< Get recorded pitch

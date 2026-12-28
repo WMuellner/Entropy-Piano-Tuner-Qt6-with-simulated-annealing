@@ -19,10 +19,11 @@
 
 #include "messagechangetuningcurve.h"
 
-MessageChangeTuningCurve::MessageChangeTuningCurve (int keynumber, double frequency)
+MessageChangeTuningCurve::MessageChangeTuningCurve (int keynumber, double frequency, bool manual)
     : Message(MSG_CHANGE_TUNING_CURVE),
       mKeynumber(keynumber),
-      mFrequency(frequency)
+      mFrequency(frequency),
+      mManual(manual)
 {
 }
 

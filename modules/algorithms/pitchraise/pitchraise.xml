@@ -5,6 +5,7 @@
         <string lang="de">Frequenzanhebung (Pitch Raise)</string>
         <string lang="es">Subida de tono (Pitch Raise)</string>
         <string lang="fr">Mise au diapason (Pitch Raise)</string>
+        <string lang="it">Innalzamento dell'intonazione (Pitch Raise)</string>
         <string lang="ko">피치 레이즈 (음고 올림)</string>
         <string lang="pl">Podniesienie stroju (Pitch Raise)</string>
         <string lang="pt">Elevação de afinação (Pitch Raise)</string>
@@ -16,6 +17,7 @@
         <string lang="de">Dieser Algorithmus erzeugt eine ungefähre Stimmkurve, die man für eine Frequenzanhebung (Pitch Raise) benötigt. Einzelheiten dazu finden Sie in der Bedienungsanleitung.</string>
         <string lang="es">Este algoritmo genera una afinación aproximada necesaria para realizar una subida de tono. Para más detalles, consulte el manual de usuario.</string>
         <string lang="fr">Cet algorithme génère un accordage approximatif nécessaire pour une mise au diapason (remontée de ton). Pour plus de détails, veuillez consulter le manuel d'utilisation.</string>
+        <string lang="it">Questo algoritmo genera un'accordatura approssimativa, necessaria per un innalzamento dell'intonazione. Per i dettagli consultare il manuale utente.</string>
         <string lang="ko">이 알고리즘은 피치 레이즈(음고 올림)에 필요한 근사 조율 곡선을 생성합니다. 자세한 내용은 사용 설명서를 참조하십시오.</string>
         <string lang="pl">Ten algorytm generuje przybliżone strojenie potrzebne do podniesienia stroju. Szczegółowe informacje można znaleźć w instrukcji obsługi.</string>
         <string lang="pt">Este algoritmo gera uma afinação aproximada necessária para uma elevação de afinação. Para mais detalhes, consulte o manual do usuário.</string>

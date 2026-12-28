@@ -165,7 +165,17 @@ void CalculationProgressGroup::handleMessage(MessagePtr m)
             break;
         case MessageCaluclationProgress::CALCULATION_PROGRESSED:
             if (!mCalculationInProgress) {return;}
-            mCalculationProgressBar->setValue(mcp->getValue() * 100);
+            setProgressPercent(mcp->getValue() * 100);
+            break;
+        case MessageCaluclationProgress::CALCULATION_DURATION_UNKNOWN:
+            if (!mCalculationInProgress) {return;}
+            // no percentage available: show activity only
+            mCalculationProgressBar->setRange(0, 0);
+            // on very small screens there is not enough space for the longer text
+            if (!DisplaySizeDefines::getSingleton()->isGEq(DS_XSMALL))
+            {
+                mStatusLabel->setText(tr("Minimizing the entropy") + " - " + tr("duration not predictable"));
+            }
             break;
         case MessageCaluclationProgress::CALCULATION_ENTROPY_REDUCTION_STARTED:
             if (!mCalculationInProgress) {return;}
@@ -264,7 +274,7 @@ void CalculationProgressGroup::onStartCalculation()
 void CalculationProgressGroup::onCancelCalculation()
 {
     mStatusLabel->setText(tr("Calculation canceled"));
-    mCalculationProgressBar->setValue(0);
+    setProgressPercent(0);
     mStartCancelButton->setText(tr("Start calculation"));
 
     cancelCalculation();
@@ -293,10 +303,29 @@ void CalculationProgressGroup::onResetCalculation()
         mStatusLabel->setText(tr("Press the button to start the calculation"));
     }
 
-    mCalculationProgressBar->setValue(0);
+    setProgressPercent(0);
     mStartCancelButton->setText(tr("Start calculation"));
 
     mCalculationInProgress = false;
+}
+
+
+//-----------------------------------------------------------------------------
+//                        Show a percentage in the bar
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Show a percentage, also after the bar had no known duration.
+/// \param percent : Value in 0...100, other values are clipped
+///////////////////////////////////////////////////////////////////////////////
+
+void CalculationProgressGroup::setProgressPercent(int percent)
+{
+    if (mCalculationProgressBar->maximum() != 100)
+    {
+        mCalculationProgressBar->setRange(0, 100);
+    }
+    mCalculationProgressBar->setValue(qBound(0, percent, 100));
 }
 
 

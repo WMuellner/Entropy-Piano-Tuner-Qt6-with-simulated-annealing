@@ -37,15 +37,17 @@
 class MessageChangeTuningCurve : public Message
 {
 public:
-    MessageChangeTuningCurve (int keynumber, double frequency);
+    MessageChangeTuningCurve (int keynumber, double frequency, bool manual = false);
     ~MessageChangeTuningCurve() {};
 
     int getKeyNumber() { return mKeynumber; }
     double getFrequency() { return mFrequency; }
+    bool isManual() const { return mManual; }   ///< True if changed by the user, false if sent by the algorithm
 
 private:
     const int mKeynumber;
     const double mFrequency;
+    const bool mManual;
 };
 
 #endif // MESSAGECHANGETUNINGCURVE_H

@@ -1,10 +1,11 @@
 <?xml version="1.0"?>
-<algorithm year="2012-2015,2026" author="Haye Hinrichsen/Walter Müllner">
+<algorithm year="2012-2015,2026" author="Walter Müllner based on Haye Hinrichsen" version="2.0.0">
     <name>
         <string>Entropy minimizer</string>
         <string lang="de">Entropieminimierer</string>
         <string lang="es">Minimizador de entropía</string>
         <string lang="fr">Minimiseur d'entropie</string>
+        <string lang="it">Minimizzatore di entropia</string>
         <string lang="ko">엔트로피 최소화</string>
         <string lang="pl">Minimalizator entropii</string>
         <string lang="pt">Minimizador de entropia</string>
@@ -16,11 +17,12 @@
         <string lang="de">Dieser Algorithmus minimiert die Entropie des überlagerten Spektrums aller Tasten (siehe Bedienungsanleitung).</string>
         <string lang="es">Este algoritmo minimiza la entropía de los espectros superpuestos de todas las teclas (véase el manual de usuario).</string>
         <string lang="fr">Cet algorithme minimise l'entropie des spectres superposés de toutes les touches (voir le manuel d'utilisation).</string>
+        <string lang="it">Questo algoritmo minimizza l'entropia degli spettri sovrapposti di tutti i tasti (vedere il manuale utente).</string>
         <string lang="ko">이 알고리즘은 모든 건반의 중첩된 스펙트럼 엔트로피를 최소화합니다(사용 설명서 참조).</string>
         <string lang="pl">Ten algorytm minimalizuje entropię nałożonych widm wszystkich klawiszy (patrz instrukcja obsługi).</string>
         <string lang="pt">Este algoritmo minimiza a entropia dos espectros sobrepostos de todas as teclas (consulte o manual do usuário).</string>
         <string lang="ru">Этот алгоритм минимизирует энтропию наложенных спектров всех клавиш (см. руководство пользователя).</string>
-        <string lang="zh">算法是所有键叠加频谱熵的最小化（参见用户手册）.</string>
+        <string lang="zh">本算法将所有琴键叠加频谱的熵最小化（参见用户手册）。</string>
     </description>
     <param id="accuracy" type="list" default="standard">
         <label>
@@ -28,6 +30,7 @@
             <string lang="de">Berechnungsgenauigkeit</string>
             <string lang="es">Precisión de cálculo</string>
             <string lang="fr">Précision du calcul</string>
+            <string lang="it">Precisione di calcolo</string>
             <string lang="ko">계산 정확도</string>
             <string lang="pl">Dokładność obliczeń</string>
             <string lang="pt">Precisão de cálculo</string>
@@ -39,17 +42,19 @@
             <string lang="de">Wählen Sie die Genauigkeit des Algorithmus. Eine größere Genauigkeit wird eine längere Berechnungszeit in Anspruch nehmen.</string>
             <string lang="es">Seleccione la precisión del algoritmo. Una mayor precisión requerirá más tiempo de cálculo.</string>
             <string lang="fr">Sélectionnez la précision de l'algorithme. Une précision plus élevée nécessitera plus de temps de calcul.</string>
+            <string lang="it">Selezionare la precisione dell'algoritmo. Una precisione maggiore richiede più tempo di calcolo.</string>
             <string lang="ko">알고리즘의 정확도를 선택하십시오. 정확도가 높을수록 계산 시간이 더 오래 걸립니다.</string>
             <string lang="pl">Wybierz dokładność algorytmu. Większa dokładność będzie wymagała dłuższego czasu obliczeń.</string>
             <string lang="pt">Selecione a precisão do algoritmo. Uma precisão maior exigirá mais tempo de computação.</string>
             <string lang="ru">Выберите точность алгоритма. Более высокая точность потребует больше времени на вычисления.</string>
-            <string lang="zh">选择算法精度，较高的精度将花费计算时间。</string>
+            <string lang="zh">选择算法精度。精度越高，计算时间越长。</string>
         </description>
         <entry value="low">
             <string>Low</string>
             <string lang="de">Niedrig</string>
             <string lang="es">Baja</string>
             <string lang="fr">Faible</string>
+            <string lang="it">Bassa</string>
             <string lang="ko">낮음</string>
             <string lang="pl">Niska</string>
             <string lang="pt">Baixa</string>
@@ -61,6 +66,7 @@
             <string lang="de">Standard</string>
             <string lang="es">Estándar</string>
             <string lang="fr">Standard</string>
+            <string lang="it">Standard</string>
             <string lang="ko">표준</string>
             <string lang="pl">Standardowa</string>
             <string lang="pt">Padrão</string>
@@ -72,6 +78,7 @@
             <string lang="de">Hoch</string>
             <string lang="es">Alta</string>
             <string lang="fr">Élevée</string>
+            <string lang="it">Alta</string>
             <string lang="ko">높음</string>
             <string lang="pl">Wysoka</string>
             <string lang="pt">Alta</string>
@@ -83,6 +90,7 @@
             <string lang="de">Unendlich</string>
             <string lang="es">Infinita</string>
             <string lang="fr">Infinie</string>
+            <string lang="it">Infinita</string>
             <string lang="ko">무한</string>
             <string lang="pl">Nieskończona</string>
             <string lang="pt">Infinita</string>
@@ -93,9 +101,10 @@
     <param id="seed" type="int" default="0" min="0" max="999999" slider="false">
         <label>
             <string>Seed</string>
-            <string lang="de">Seed</string>
+            <string lang="de">Startwert (Seed)</string>
             <string lang="es">Semilla</string>
             <string lang="fr">Graine</string>
+            <string lang="it">Seme</string>
             <string lang="ko">시드</string>
             <string lang="pl">Ziarno (Seed)</string>
             <string lang="pt">Semente</string>
@@ -107,11 +116,13 @@
             <string lang="de">Setzen Sie diesen Wert auf eine beliebige ganze Zahl, um den Pseudozufallszahlengenerator zu initialisieren, womit eine deterministische Stimmung berechnet wird. Setzen Sie den Seed auf 0, um den Generator mit einer Zufallszahl zu initialisieren, die vom System generiert wird.</string>
             <string lang="es">Establezca este valor en cualquier número entero para inicializar el generador de números pseudoaleatorios y calcular una afinación determinista. Establezca la semilla en 0 para inicializar el generador con un número aleatorio generado por el sistema.</string>
             <string lang="fr">Définissez cette valeur sur un nombre entier quelconque pour initialiser le générateur de nombres pseudo-aléatoires afin de calculer un accordage déterministe. Définissez la graine sur 0 pour initialiser le générateur avec un nombre aléatoire généré par le système.</string>
+            <string lang="it">Impostare un numero intero qualsiasi per inizializzare il generatore di numeri pseudocasuali e calcolare un'accordatura deterministica. Impostare il seme su 0 per inizializzare il generatore con un numero casuale generato dal sistema.</string>
             <string lang="ko">결정론적 조율을 계산하기 위해 의사 난수 생성기를 초기화하려면 이 값을 임의의 정수로 설정하십시오. 시스템에서 생성된 난수로 생성기를 초기화하려면 시드를 0으로 설정하십시오.</string>
             <string lang="pl">Ustaw tę wartość na dowolną liczbę całkowitą, aby zainicjować generator liczb pseudolosowych w celu obliczenia deterministycznego strojenia. Ustaw wartość na 0, aby zainicjować generator liczbą losową wygenerowaną przez system.</string>
             <string lang="pt">Defina este valor como qualquer número inteiro para inicializar o gerador de números pseudoaleatórios e calcular uma afinação determinística. Defina a semente como 0 para inicializar o gerador com um número aleatório gerado pelo sistema.</string>
             <string lang="ru">Установите любое целое число для инициализации генератора псевдослучайных чисел, чтобы вычислить детерминированную настройку. Установите значение 0, чтобы инициализировать генератор случайным числом, сгенерированным системой.</string>
-            <string lang="zh">设置这个值为任何整数，用于初始化伪随机数发生器，来计算确定调律。种子为0时初始化由系统产生随机数。</string>
+            <string lang="zh">将此值设为任意整数以初始化伪随机数生成器，从而计算确定性的调律结果。设为 0 时，使用系统生成的随机数进行初始化。</string>
+            
         </description>
     </param>
     <param id="stagedTuning" type="bool" default="false">
@@ -120,22 +131,50 @@
             <string lang="de">Mehrstufiges Stimmen (zuerst Temperierung)</string>
             <string lang="es">Afinación por etapas (primero el temperamento)</string>
             <string lang="fr">Accordage par étapes (tempérament d'abord)</string>
+            <string lang="it">Accordatura a fasi (prima il temperamento)</string>
             <string lang="ko">단계별 조율 (음률 우선)</string>
             <string lang="pl">Strojenie etapowe (najpierw temperacja)</string>
             <string lang="pt">Afinação por etapas (temperamento primeiro)</string>
             <string lang="ru">Поэтапная настройка (сначала темперация)</string>
-            <string lang="zh">分阶段调音（优先律制）</string>
+            <string lang="zh">熵最小化器</string>
         </label>
         <description>
-            <string>First optimizes the central temperament (D4–E5) with fixed A4, then tunes bass and treble against the locked center, and finally fine-tunes all keys together.</string>
-            <string lang="de">Optimiert zuerst die zentrale Temperierung (D4–E5) bei fixiertem A4, stimmt danach Bass und Diskant gegen die gesperrte Mitte und führt abschließend einen Feinschliff über alle Tasten durch.</string>
-            <string lang="es">Optimiza primero el temperamento central (D4–E5) con A4 fijo, luego afina los graves y agudos respecto al centro bloqueado y finalmente realiza un ajuste fino de todas las teclas juntas.</string>
-            <string lang="fr">Optimise d'abord le tempérament central (D4–E5) avec le La4 fixe, accorde ensuite les basses et les aigus par rapport au centre verrouillé, puis effectue un réglage fin de toutes les touches ensemble.</string>
-            <string lang="ko">먼저 A4를 고정한 상태에서 중앙 음률(D4–E5)을 최적화한 다음, 고정된 중앙을 기준으로 저음부와 고음부를 조율하고, 마지막으로 모든 건반을 함께 미세 조정합니다.</string>
-            <string lang="pl">Najpierw optymalizuje centralną temperację (D4–E5) przy zablokowanym A4, następnie stroi bas i dyszkant względem zablokowanego środka, a na końcu wykonuje precyzyjne dostrojenie wszystkich klawiszy razem.</string>
-            <string lang="pt">Otimiza primeiro o temperamento central (D4–E5) com o Lá4 fixo, depois afina os graves e agudos em relação ao centro bloqueado e, por fim, faz o ajuste fino de todas as teclas juntas.</string>
-            <string lang="ru">Сначала оптимизирует центральную темперацию (D4–E5) при зафиксированной ноте Ля4, затем настраивает басы и дискант относительно зафиксированного центра и в завершение выполняет тонкую настройку всех клавиш вместе.</string>
-            <string lang="zh">首先在固定 A4 的情况下优化中央律制（D4–E5），然后以锁定的中央音区为基准调音低音区和高音区，最后对所有琴键进行整体微调。</string>
+            <string>First optimizes the central temperament (B3–G5) with fixed A4, then tunes bass and treble against the locked center, and finally fine-tunes all keys together.</string>
+            <string lang="de">Optimiert zuerst die zentrale Temperierung (H3–G5) bei fixiertem A4, stimmt danach Bass und Diskant gegen die gesperrte Mitte und führt abschließend einen Feinschliff über alle Tasten durch.</string>
+            <string lang="es">Optimiza primero el temperamento central (B3–G5) con A4 fijo, luego afina los graves y agudos respecto al centro bloqueado y finalmente realiza un ajuste fino de todas las teclas juntas.</string>
+            <string lang="fr">Optimise d'abord le tempérament central (B3–G5) avec le La 440 fixe, accorde ensuite les basses et les aigus par rapport au centre verrouillé, puis effectue un réglage fin de toutes les touches ensemble.</string>
+            <string lang="it">Ottimizza prima il temperamento centrale (B3–G5) con A4 fisso, poi accorda bassi e acuti rispetto al centro bloccato e infine esegue una regolazione fine di tutti i tasti insieme.</string>
+            <string lang="ko">먼저 A4를 고정한 상태에서 중앙 음률(B3–G5)을 최적화한 다음, 고정된 중앙을 기준으로 저음부와 고음부를 조율하고, 마지막으로 모든 건반을 함께 미세 조정합니다.</string>
+            <string lang="pl">Najpierw optymalizuje centralną temperację (B3–G5) przy zablokowanym A4, następnie stroi bas i dyszkant względem zablokowanego środka, a na końcu wykonuje precyzyjne dostrojenie wszystkich klawiszy razem.</string>
+            <string lang="pt">Otimiza primeiro o temperamento central (B3–G5) com o Lá4 fixo, depois afina os graves e agudos em relação ao centro bloqueado e, por fim, faz o ajuste fino de todas as teclas juntas.</string>
+            <string lang="ru">Сначала оптимизирует центральную темперацию (B3–G5) при зафиксированной ноте Ля4, затем настраивает басы и дискант относительно зафиксированного центра и в завершение выполняет тонкую настройку всех клавиш вместе.</string>
+			<string lang="zh">首先在固定 A4 的情况下优化中央律制（B3–G5），然后以锁定的中央音区为基准调节低音区和高音区，最后对所有琴键进行整体微调。</string>
+        </description>
+    </param>
+    <param id="systematicSearch" type="bool" default="false">
+        <label>
+            <string>Systematic search (without random numbers)</string>
+            <string lang="de">Systematische Suche (ohne Zufall)</string>
+            <string lang="es">Búsqueda sistemática (sin azar)</string>
+            <string lang="fr">Recherche systématique (sans hasard)</string>
+            <string lang="it">Ricerca sistematica (senza numeri casuali)</string>
+            <string lang="ko">체계적 탐색 (난수 미사용)</string>
+            <string lang="pl">Wyszukiwanie systematyczne (bez losowości)</string>
+            <string lang="pt">Busca sistemática (sem aleatoriedade)</string>
+            <string lang="ru">Систематический поиск (без случайных чисел)</string>
+            <string lang="zh">系统搜索（不使用随机数）</string>
+        </label>
+        <description>
+            <string>Tests all allowed pitches of each key, starting at A4 and proceeding outwards, and repeats this until nothing changes any more. The same recording always gives the same result. Accuracy, seed and staged tuning have no effect in this case.</string>
+            <string lang="de">Probiert von A4 nach außen für jede Taste alle erlaubten Tonhöhen durch und wiederholt dies, bis sich nichts mehr ändert. Dieselbe Aufnahme ergibt immer dasselbe Ergebnis. Genauigkeit, Startwert (Seed) und mehrstufiges Stimmen haben dann keine Wirkung.</string>
+            <string lang="es">Prueba todas las alturas permitidas de cada tecla, desde A4 hacia fuera, y lo repite hasta que nada cambia. La misma grabación siempre da el mismo resultado. En este caso, la precisión, la semilla y la afinación por etapas no tienen efecto.</string>
+            <string lang="fr">Teste toutes les hauteurs autorisées de chaque touche, en partant de A4 vers l'extérieur, et recommence jusqu'à ce que plus rien ne change. Le même enregistrement donne toujours le même résultat. Dans ce cas, la précision, la graine et l'accordage par étapes n'ont aucun effet.</string>
+            <string lang="it">Prova tutte le altezze consentite di ogni tasto, partendo da A4 verso l'esterno, e ripete finché non cambia più nulla. La stessa registrazione dà sempre lo stesso risultato. In questo caso precisione, seme e accordatura a fasi non hanno effetto.</string>
+            <string lang="ko">A4에서 바깥쪽으로 나아가며 각 건반의 허용된 모든 음높이를 시험하고, 더 이상 변화가 없을 때까지 반복합니다. 같은 녹음은 항상 같은 결과를 냅니다. 이 경우 정확도, 시드, 단계별 조율은 적용되지 않습니다.</string>
+            <string lang="pl">Sprawdza wszystkie dozwolone wysokości dźwięku każdego klawisza, od A4 na zewnątrz, i powtarza to, aż nic się już nie zmienia. To samo nagranie zawsze daje ten sam wynik. Dokładność, ziarno i strojenie etapowe nie mają wtedy wpływu.</string>
+            <string lang="pt">Testa todas as alturas permitidas de cada tecla, a partir de A4 para fora, e repete até que nada mais mude. A mesma gravação sempre dá o mesmo resultado. Nesse caso, a precisão, a semente e a afinação por etapas não têm efeito.</string>
+            <string lang="ru">Проверяет все допустимые высоты каждой клавиши, начиная от A4 к краям, и повторяет это, пока изменения не прекратятся. Одна и та же запись всегда даёт одинаковый результат. Точность, начальное число и поэтапная настройка в этом случае не действуют.</string>
+            <string lang="zh">从 A4 开始向两侧，逐键测试所有允许的音高，并重复进行，直到不再有任何变化。同一录音总是得到相同的结果。此时精度、种子和分阶段调律不起作用。</string>
         </description>
     </param>
     <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="6" readOnly="true" updateInterval="500">
@@ -144,6 +183,7 @@
             <string lang="de">Entropie</string>
             <string lang="es">Entropía</string>
             <string lang="fr">Entropie</string>
+            <string lang="it">Entropia</string>
             <string lang="ko">엔트로피</string>
             <string lang="pl">Entropia</string>
             <string lang="pt">Entropia</string>
@@ -155,6 +195,7 @@
             <string lang="de">Dieser Wert zeigt den aktuell berechneten Wert der Entropie an. Ein Wert von 0 besagt, dass noch keine Berechnung durchgeführt wurde.</string>
             <string lang="es">Este valor muestra el valor calculado actual de la entropía. Un valor de 0 indica que aún no se ha realizado ningún cálculo.</string>
             <string lang="fr">Cette valeur affiche la valeur calculée actuelle de l'entropie. Une valeur de 0 indique qu'aucun calcul n'a encore été effectué.</string>
+            <string lang="it">Questo valore mostra l'entropia attualmente calcolata. Un valore di 0 indica che non è ancora stato eseguito alcun calcolo.</string>
             <string lang="ko">이 값은 현재 계산된 엔트로피 값을 표시합니다. 값이 0이면 아직 계산이 수행되지 않았음을 나타냅니다.</string>
             <string lang="pl">Ta wartość wyświetla aktualnie obliczoną wartość entropii. Wartość 0 oznacza, że nie przeprowadzono jeszcze żadnych obliczeń.</string>
             <string lang="pt">Este valor exibe o valor calculado atual da entropia. Um valor de 0 indica que ainda não foi realizado nenhum cálculo.</string>
@@ -162,4 +203,113 @@
             <string lang="zh">该值显示熵的当前计算值。值为0表示没有计算。</string>
         </description>
     </param>
+
+	<param id="runtime" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="6" readOnly="true" updateInterval="500">
+	    <label>
+	        <string>Run time (s)</string>
+	        <string lang="de">Laufzeit (s)</string>
+	        <string lang="es">Tiempo de ejecución (s)</string>
+	        <string lang="fr">Durée de calcul (s)</string>
+	        <string lang="it">Tempo di esecuzione (s)</string>
+	        <string lang="ko">실행 시간 (초)</string>
+	        <string lang="pl">Czas obliczeń (s)</string>
+	        <string lang="pt">Tempo de execução (s)</string>
+	        <string lang="ru">Время расчёта (с)</string>
+	        <string lang="zh">运行时间（秒）</string>
+	    </label>
+	    <description>
+	        <string>Elapsed calculation time in seconds.</string>
+	        <string lang="de">Bisherige Rechenzeit in Sekunden.</string>
+	        <string lang="es">Tiempo de cálculo transcurrido en segundos.</string>
+	        <string lang="fr">Temps de calcul écoulé en secondes.</string>
+	        <string lang="it">Tempo di calcolo trascorso in secondi.</string>
+	        <string lang="ko">경과한 계산 시간(초)입니다.</string>
+	        <string lang="pl">Czas obliczeń, który upłynął, w sekundach.</string>
+	        <string lang="pt">Tempo de cálculo decorrido em segundos.</string>
+	        <string lang="ru">Прошедшее время расчёта в секундах.</string>
+	        <string lang="zh">已用计算时间（秒）。</string>
+	    </description>
+	</param>
+
+    <param id="fifthDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+        <label>
+            <string>Fifths: deviation (cents)</string>
+            <string lang="de">Quinten-Abweichung (Cent)</string>
+            <string lang="es">Quintas: desviación (cents)</string>
+            <string lang="fr">Quintes : écart (cents)</string>
+            <string lang="it">Quinte: deviazione (cent)</string>
+            <string lang="ko">5도 편차 (센트)</string>
+            <string lang="pl">Odchylenie kwint (centy)</string>
+            <string lang="pt">Quintas: desvio (cents)</string>
+            <string lang="ru">Отклонение квинт (центы)</string>
+            <string lang="zh">五度偏差（音分）</string>
+        </label>
+        <description>
+            <string>Average deviation (root mean square) of the fifths from the equally tempered fifth, lower key A2 to A5. Smaller means more even fifths. Computed from the tuning curve and the inharmonicity measured in the recording, so it is uncertain for poor recordings and does not rate the sound. 0 means no result yet.</string>
+            <string lang="de">Mittlere Abweichung (quadratisches Mittel) der Quinten von der gleichstufigen Quinte, untere Taste A2 bis A5. Kleiner heißt gleichmäßigere Quinten. Berechnet aus der Stimmkurve und der in der Aufnahme gemessenen Inharmonizität, daher bei schlechter Aufnahme unsicher und kein Urteil über den Klang. 0 bedeutet: noch kein Ergebnis.</string>
+            <string lang="es">Desviación media (cuadrática) de las quintas respecto a la quinta del temperamento igual, tecla inferior de A2 a A5. Un valor menor indica quintas más uniformes. Se calcula a partir de la curva de afinación y de la inarmonicidad medida en la grabación; por eso es incierto con grabaciones deficientes y no valora el sonido. 0 significa que aún no hay resultado.</string>
+            <string lang="fr">Écart moyen (quadratique) des quintes par rapport à la quinte du tempérament égal, touche inférieure de A2 à A5. Plus petit signifie des quintes plus régulières. Calculé à partir de la courbe d'accordage et de l'inharmonicité mesurée dans l'enregistrement, donc incertain si l'enregistrement est mauvais ; ne juge pas la sonorité. 0 signifie : pas encore de résultat.</string>
+            <string lang="it">Deviazione media (quadratica) delle quinte rispetto alla quinta del temperamento equabile, tasto inferiore da A2 ad A5. Un valore minore indica quinte più uniformi. Calcolato dalla curva di accordatura e dall'inarmonicità misurata nella registrazione, quindi è incerto con registrazioni scadenti e non valuta il suono. 0 significa che non c'è ancora un risultato.</string>
+            <string lang="ko">아래 건반 A2~A5 범위에서 5도가 평균율 5도에서 벗어난 평균 편차(제곱평균제곱근)입니다. 작을수록 5도가 더 고릅니다. 조율 곡선과 녹음에서 측정한 비조화성으로 계산하므로 녹음 품질이 나쁘면 불확실하며, 소리의 좋고 나쁨을 평가하지 않습니다. 0은 아직 결과가 없음을 뜻합니다.</string>
+            <string lang="pl">Średnie odchylenie (średnia kwadratowa) kwint od kwinty równomiernie temperowanej, dolny klawisz od A2 do A5. Mniejsza wartość oznacza równiejsze kwinty. Obliczane z krzywej strojenia i nieharmoniczności zmierzonej w nagraniu, dlatego przy słabym nagraniu jest niepewne i nie ocenia brzmienia. 0 oznacza brak wyniku.</string>
+            <string lang="pt">Desvio médio (quadrático) das quintas em relação à quinta do temperamento igual, tecla inferior de A2 a A5. Menor significa quintas mais uniformes. Calculado a partir da curva de afinação e da inarmonicidade medida na gravação; por isso é incerto em gravações ruins e não avalia o som. 0 significa que ainda não há resultado.</string>
+            <string lang="ru">Среднее (квадратичное) отклонение квинт от равномерно темперированной квинты, нижняя клавиша от A2 до A5. Чем меньше, тем ровнее квинты. Вычисляется по кривой настройки и негармоничности, измеренной в записи, поэтому при плохой записи значение ненадёжно и не оценивает звучание. 0 означает, что результата ещё нет.</string>
+            <string lang="zh">以 A2 至 A5 为低音键，五度音程相对于十二平均律五度的平均偏差（均方根）。数值越小，五度越均匀。根据调律曲线和录音中测得的非谐性计算，因此录音质量差时不可靠，也不评价音色。0 表示尚无结果。</string>
+        </description>
+    </param>
+
+    <param id="octaveDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+        <label>
+            <string>Octaves: deviation (cents)</string>
+            <string lang="de">Oktaven-Abweichung (Cent)</string>
+            <string lang="es">Octavas: desviación (cents)</string>
+            <string lang="fr">Octaves : écart (cents)</string>
+            <string lang="it">Ottave: deviazione (cent)</string>
+            <string lang="ko">옥타브 편차 (센트)</string>
+            <string lang="pl">Odchylenie oktaw (centy)</string>
+            <string lang="pt">Oitavas: desvio (cents)</string>
+            <string lang="ru">Отклонение октав (центы)</string>
+            <string lang="zh">八度偏差（音分）</string>
+        </label>
+        <description>
+            <string>Average deviation (root mean square) of the octaves from the beatless octave (2nd partial of the lower key equals 1st partial of the upper key), lower key A2 to A5. Smaller means closer to beatless. Computed from the tuning curve and the inharmonicity measured in the recording, so it is uncertain for poor recordings and does not rate the sound. 0 means no result yet.</string>
+            <string lang="de">Mittlere Abweichung (quadratisches Mittel) der Oktaven von der schwebungsfreien Oktave (2. Teilton der unteren gleich 1. Teilton der oberen Taste), untere Taste A2 bis A5. Kleiner heißt näher an schwebungsfrei. Berechnet aus der Stimmkurve und der in der Aufnahme gemessenen Inharmonizität, daher bei schlechter Aufnahme unsicher und kein Urteil über den Klang. 0 bedeutet: noch kein Ergebnis.</string>
+            <string lang="es">Desviación media (cuadrática) de las octavas respecto a la octava sin batidos (2.º parcial de la tecla inferior igual al 1.er parcial de la superior), tecla inferior de A2 a A5. Un valor menor está más cerca de no tener batidos. Se calcula a partir de la curva de afinación y de la inarmonicidad medida en la grabación; por eso es incierto con grabaciones deficientes y no valora el sonido. 0 significa que aún no hay resultado.</string>
+            <string lang="fr">Écart moyen (quadratique) des octaves par rapport à l'octave sans battements (2e partiel de la touche inférieure égal au 1er partiel de la touche supérieure), touche inférieure de A2 à A5. Plus petit signifie plus proche de l'absence de battements. Calculé à partir de la courbe d'accordage et de l'inharmonicité mesurée dans l'enregistrement, donc incertain si l'enregistrement est mauvais ; ne juge pas la sonorité. 0 signifie : pas encore de résultat.</string>
+            <string lang="it">Deviazione media (quadratica) delle ottave rispetto all'ottava senza battimenti (2° parziale del tasto inferiore uguale al 1° parziale di quello superiore), tasto inferiore da A2 ad A5. Un valore minore indica ottave più vicine all'assenza di battimenti. Calcolato dalla curva di accordatura e dall'inarmonicità misurata nella registrazione, quindi è incerto con registrazioni scadenti e non valuta il suono. 0 significa che non c'è ancora un risultato.</string>
+            <string lang="ko">아래 건반 A2~A5 범위에서 옥타브가 맥놀이 없는 옥타브(아래 건반의 제2부분음 = 위 건반의 제1부분음)에서 벗어난 평균 편차(제곱평균제곱근)입니다. 작을수록 맥놀이 없는 상태에 가깝습니다. 조율 곡선과 녹음에서 측정한 비조화성으로 계산하므로 녹음 품질이 나쁘면 불확실하며, 소리의 좋고 나쁨을 평가하지 않습니다. 0은 아직 결과가 없음을 뜻합니다.</string>
+            <string lang="pl">Średnie odchylenie (średnia kwadratowa) oktaw od oktawy bez dudnień (2. składowa dolnego klawisza równa 1. składowej górnego), dolny klawisz od A2 do A5. Mniejsza wartość jest bliższa braku dudnień. Obliczane z krzywej strojenia i nieharmoniczności zmierzonej w nagraniu, dlatego przy słabym nagraniu jest niepewne i nie ocenia brzmienia. 0 oznacza brak wyniku.</string>
+            <string lang="pt">Desvio médio (quadrático) das oitavas em relação à oitava sem batimentos (2.º parcial da tecla inferior igual ao 1.º parcial da superior), tecla inferior de A2 a A5. Menor significa mais próximo de não ter batimentos. Calculado a partir da curva de afinação e da inarmonicidade medida na gravação; por isso é incerto em gravações ruins e não avalia o som. 0 significa que ainda não há resultado.</string>
+            <string lang="ru">Среднее (квадратичное) отклонение октав от октавы без биений (2-й частичный тон нижней клавиши равен 1-му верхней), нижняя клавиша от A2 до A5. Чем меньше, тем ближе к отсутствию биений. Вычисляется по кривой настройки и негармоничности, измеренной в записи, поэтому при плохой записи значение ненадёжно и не оценивает звучание. 0 означает, что результата ещё нет.</string>
+            <string lang="zh">以 A2 至 A5 为低音键，八度音程相对于无拍音八度（低音键第 2 分音等于高音键第 1 分音）的平均偏差（均方根）。数值越小，越接近无拍音。根据调律曲线和录音中测得的非谐性计算，因此录音质量差时不可靠，也不评价音色。0 表示尚无结果。</string>
+        </description>
+    </param>
+
+    <param id="curveRoughness" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+        <label>
+            <string>Curve roughness (cents)</string>
+            <string lang="de">Kurven-Unruhe (Cent)</string>
+            <string lang="es">Irregularidad de la curva (cents)</string>
+            <string lang="fr">Irrégularité de la courbe (cents)</string>
+            <string lang="it">Irregolarità della curva (cent)</string>
+            <string lang="ko">곡선 거칠기 (센트)</string>
+            <string lang="pl">Nierówność krzywej (centy)</string>
+            <string lang="pt">Irregularidade da curva (cents)</string>
+            <string lang="ru">Неровность кривой (центы)</string>
+            <string lang="zh">曲线起伏（音分）</string>
+        </label>
+        <description>
+            <string>Shows how much the tuning curve jumps from key to key between A2 and A5. Smaller means smoother. Some roughness can come from the piano itself. Computed from the tuning curve and the inharmonicity measured in the recording, so it is uncertain for poor recordings and does not rate the sound. 0 means no result yet.</string>
+            <string lang="de">Zeigt, wie stark die Stimmkurve zwischen A2 und A5 von Taste zu Taste springt. Kleiner heißt glatter. Eine gewisse Unruhe kann vom Klavier selbst kommen. Berechnet aus der Stimmkurve und der in der Aufnahme gemessenen Inharmonizität, daher bei schlechter Aufnahme unsicher und kein Urteil über den Klang. 0 bedeutet: noch kein Ergebnis.</string>
+            <string lang="es">Muestra cuánto salta la curva de afinación de una tecla a otra entre A2 y A5. Un valor menor indica una curva más suave. Cierta irregularidad puede deberse al propio piano. Se calcula a partir de la curva de afinación y de la inarmonicidad medida en la grabación; por eso es incierto con grabaciones deficientes y no valora el sonido. 0 significa que aún no hay resultado.</string>
+            <string lang="fr">Indique à quel point la courbe d'accordage saute d'une touche à l'autre entre A2 et A5. Plus petit signifie plus lisse. Une certaine irrégularité peut venir du piano lui-même. Calculé à partir de la courbe d'accordage et de l'inharmonicité mesurée dans l'enregistrement, donc incertain si l'enregistrement est mauvais ; ne juge pas la sonorité. 0 signifie : pas encore de résultat.</string>
+            <string lang="it">Mostra di quanto la curva di accordatura salta da un tasto all'altro tra A2 e A5. Un valore minore indica una curva più regolare. Una certa irregolarità può dipendere dal pianoforte stesso. Calcolato dalla curva di accordatura e dall'inarmonicità misurata nella registrazione, quindi è incerto con registrazioni scadenti e non valuta il suono. 0 significa che non c'è ancora un risultato.</string>
+            <string lang="ko">A2와 A5 사이에서 조율 곡선이 건반마다 얼마나 크게 튀는지 보여 줍니다. 작을수록 매끄럽습니다. 어느 정도의 거칠기는 피아노 자체에서 올 수 있습니다. 조율 곡선과 녹음에서 측정한 비조화성으로 계산하므로 녹음 품질이 나쁘면 불확실하며, 소리의 좋고 나쁨을 평가하지 않습니다. 0은 아직 결과가 없음을 뜻합니다.</string>
+            <string lang="pl">Pokazuje, jak bardzo krzywa strojenia skacze między sąsiednimi klawiszami od A2 do A5. Mniejsza wartość oznacza gładszą krzywą. Pewna nierówność może wynikać z samego fortepianu lub pianina. Obliczane z krzywej strojenia i nieharmoniczności zmierzonej w nagraniu, dlatego przy słabym nagraniu jest niepewne i nie ocenia brzmienia. 0 oznacza brak wyniku.</string>
+            <string lang="pt">Mostra o quanto a curva de afinação salta de tecla para tecla entre A2 e A5. Menor significa mais suave. Certa irregularidade pode vir do próprio piano. Calculado a partir da curva de afinação e da inarmonicidade medida na gravação; por isso é incerto em gravações ruins e não avalia o som. 0 significa que ainda não há resultado.</string>
+            <string lang="ru">Показывает, насколько кривая настройки скачет от клавиши к клавише между A2 и A5. Чем меньше, тем глаже. Некоторая неровность может быть свойством самого инструмента. Вычисляется по кривой настройки и негармоничности, измеренной в записи, поэтому при плохой записи значение ненадёжно и не оценивает звучание. 0 означает, что результата ещё нет.</string>
+            <string lang="zh">显示 A2 至 A5 之间调律曲线在相邻琴键间的跳动程度。数值越小越平滑。一定的起伏可能来自钢琴本身。根据调律曲线和录音中测得的非谐性计算，因此录音质量差时不可靠，也不评价音色。0 表示尚无结果。</string>
+        </description>
+    </param>
+
 </algorithm>

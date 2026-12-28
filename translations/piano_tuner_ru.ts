@@ -11,7 +11,7 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="58"/>
         <source>Entropy Piano Tuner</source>
-        <translation>Энтропийный Тюнер для Фортепиано</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="75"/>
@@ -66,6 +66,14 @@
         <source>Ok</source>
         <translation>Ok</translation>
     </message>
+    <message>
+        <source>Modified version, %1: %2 (based on %3)</source>
+        <translation>Изменённая версия, %1: %2 (на основе: %3)</translation>
+    </message>
+    <message>
+        <source>Original version: %1, Qt 6 port: %2</source>
+        <translation>Исходная версия: %1, перенос на Qt 6: %2</translation>
+    </message>
 </context>
 <context>
     <name>AlgorithmDialog</name>
@@ -92,7 +100,7 @@
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="222"/>
         <source>Version:</source>
-        <translation type="unfinished"></translation>
+        <translation>Версия:</translation>
     </message>
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="223"/>
@@ -122,7 +130,7 @@
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="400"/>
         <source>Reset the parameter to its default value</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуть параметру значение по умолчанию</translation>
     </message>
 </context>
 <context>
@@ -228,6 +236,10 @@
         <source>Press the button to start the calculation</source>
         <translation>Нажмите кнопку для начала вычислений</translation>
     </message>
+    <message>
+        <source>duration not predictable</source>
+        <translation>длительность непредсказуема</translation>
+    </message>
 </context>
 <context>
     <name>DoNotShowAgainMessageBox</name>
@@ -267,12 +279,12 @@
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="53"/>
         <source>Save changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить изменения</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="58"/>
         <source>Information</source>
-        <translation type="unfinished">Информация</translation>
+        <translation>Информация</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="63"/>
@@ -287,12 +299,12 @@
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="84"/>
         <source>Do you want to save your current changes? You can save at any time using the tool button or the action from the menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить текущие изменения? Вы можете сохранить их в любое время с помощью кнопки на панели инструментов или через меню.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="87"/>
         <source>If the recording of a key fails you can force its recording by clicking the desired key twice. A forced key will be highlighted as a dark red color.</source>
-        <translation type="unfinished"></translation>
+        <translation>Если запись клавиши не удалась, её можно выполнить принудительно, дважды щёлкнув по нужной клавише. Такая клавиша выделяется тёмно-красным цветом.</translation>
     </message>
     <message>
         <source>Do you really want to reset all pitch markers? This can not be undone!</source>
@@ -416,7 +428,7 @@
     <message>
         <location filename="../app/dialogs/editpianosheet/editpianosheetdialog.ui" line="300"/>
         <source>Keys on bass bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Клавиши на басовом штеге</translation>
     </message>
 </context>
 <context>
@@ -471,17 +483,17 @@
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="63"/>
         <source>Current log</source>
-        <translation type="unfinished"></translation>
+        <translation>Текущий журнал</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="68"/>
         <source>Previous log</source>
-        <translation type="unfinished"></translation>
+        <translation>Предыдущий журнал</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="76"/>
         <source>Copy the contents of the log to the clipboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Скопировать содержимое журнала в буфер обмена.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="79"/>
@@ -491,7 +503,11 @@
     <message>
         <location filename="../app/dialogs/log/logviewer.cpp" line="93"/>
         <source>Log file does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл журнала не существует.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Копировать</translation>
     </message>
 </context>
 <context>
@@ -501,7 +517,7 @@
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
         <source>Entropy piano tuner</source>
-        <translation>Энтропийный Тюнер для Фортепиано</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="47"/>
@@ -536,7 +552,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="133"/>
         <source>&amp;Save</source>
-        <translation>&amp;_Сохранить</translation>
+        <translation>&amp;Сохранить</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="138"/>
@@ -744,7 +760,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="492"/>
         <source>Signal analysis failed</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось выполнить анализ сигнала</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="524"/>
@@ -759,7 +775,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="530"/>
         <source>Calculation started</source>
-        <translation>Вычисления  закончены</translation>
+        <translation>Вычисления начаты</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="611"/>
@@ -900,22 +916,22 @@
     <message>
         <location filename="../app/dialogs/plotsdialog/plotsdialog.cpp" line="116"/>
         <source>Inh.</source>
-        <translation></translation>
+        <translation>Негарм.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/plotsdialog/plotsdialog.cpp" line="117"/>
         <source>Rec.</source>
-        <translation></translation>
+        <translation>Зап.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/plotsdialog/plotsdialog.cpp" line="118"/>
         <source>Comp.</source>
-        <translation></translation>
+        <translation>Выч.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/plotsdialog/plotsdialog.cpp" line="119"/>
         <source>Tun.</source>
-        <translation></translation>
+        <translation>Настр.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/plotsdialog/plotsdialog.cpp" line="124"/>
@@ -954,7 +970,7 @@
     <message>
         <location filename="../app/mainwindow/progressdisplay.cpp" line="23"/>
         <source>Synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Синтезатор</translation>
     </message>
 </context>
 <context>
@@ -1070,6 +1086,14 @@
         <source>The application exited unexpectedly on the last run. Do you want to view the last log?</source>
         <translation>Последний раз приложение неожиданно завершило работу. Вы хотите посмотреть последнюю запись журнала?</translation>
     </message>
+    <message>
+        <source>Application can not be started</source>
+        <translation>Не удаётся запустить приложение</translation>
+    </message>
+    <message>
+        <source>The Entropy Piano Tuner could not be started because another instance is already running.</source>
+        <translation>Не удалось запустить программу Entropy Piano Tuner, так как она уже запущена.</translation>
+    </message>
 </context>
 <context>
     <name>TuningGroupBox</name>
@@ -1083,7 +1107,7 @@
     <message>
         <location filename="../app/mainwindow/tuningindicatorgroupbox.cpp" line="27"/>
         <source>Tuning</source>
-        <translation type="unfinished">Настройка</translation>
+        <translation>Настройка</translation>
     </message>
 </context>
 <context>
@@ -1091,7 +1115,7 @@
     <message>
         <location filename="../app/drawers/tuningindicatorview.cpp" line="46"/>
         <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это индикатор настройки. Коснитесь этого поля, чтобы переключиться между спектральным и стробоскопическим режимами. В спектральном режиме для оптимальной настройки пик нужно привести к центру окна. При одновременной настройке нескольких струн унисона может появиться несколько пиков, и все они должны совпасть с центром. В стробоскопическом режиме показано несколько полос движущейся радуги. Полосы соответствуют обертонам. Оптимальная настройка одной струны достигается, когда радуга останавливается.</translation>
     </message>
 </context>
 <context>
@@ -1109,7 +1133,7 @@
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="131"/>
         <source>Click this button to mute the speaker or headphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нажмите на эту кнопку, чтобы отключить звук динамика или наушников.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="142"/>
@@ -1169,6 +1193,14 @@
         <source>Audio</source>
         <translation>Аудио</translation>
     </message>
+    <message>
+        <source>There are unsaved changes.</source>
+        <translation>Есть несохранённые изменения.</translation>
+    </message>
+    <message>
+        <source>Do you want to save your changes?</source>
+        <translation>Вы хотите сохранить изменения?</translation>
+    </message>
 </context>
 <context>
     <name>options::PageAudio</name>
@@ -1213,12 +1245,12 @@
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="44"/>
         <source>Loading input devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузка устройств ввода</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="47"/>
         <source>Loading output devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузка устройств вывода</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="62"/>
@@ -1238,12 +1270,12 @@
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="87"/>
         <source>Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Каналы</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="99"/>
         <source>Buffer size</source>
-        <translation type="unfinished"></translation>
+        <translation>Размер буфера</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="242"/>
@@ -1266,17 +1298,17 @@
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="40"/>
         <source>Auto connect</source>
-        <translation type="unfinished"></translation>
+        <translation>Подключать автоматически</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="46"/>
         <source>Test input</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверка ввода</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="95"/>
         <source>Disabled</source>
-        <translation type="unfinished">Отключен</translation>
+        <translation>Отключен</translation>
     </message>
 </context>
 <context>
@@ -1326,7 +1358,11 @@
     <message>
         <location filename="../app/options/environment/optionspageenvironmentgeneralpage.cpp" line="110"/>
         <source>The language change will take effect after a restart of the entropy piano tuner.</source>
-        <translation>Изменение языка вступит в силу после перезапуска Энтропийного Тюнера для Фортепиано.</translation>
+        <translation>Изменение языка вступит в силу после перезапуска программы Entropy Piano Tuner.</translation>
+    </message>
+    <message>
+        <source>Tuning curve range</source>
+        <translation>Диапазон кривой настройки</translation>
     </message>
 </context>
 <context>
@@ -1359,7 +1395,7 @@
     <message>
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="51"/>
         <source>Stroboscopic tuning indicator</source>
-        <translation type="unfinished"></translation>
+        <translation>Стробоскопический индикатор настройки</translation>
     </message>
     <message>
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="57"/>

@@ -1,3 +1,49 @@
+entropypianotuner (2.1.0) stable; urgency=medium
+
+  * Simulated annealing (Human Tuner): one cooling run over all keys followed
+    by a systematic search, replaces the staged procedure with reheating
+  * Simulated annealing: entropy is recomputed only in the changed part of the
+    spectrum, which shortens the calculation considerably
+  * Simulated annealing: new setting "Start temperature" (0.1 to 0.5)
+  * Entropy minimizer: new option "Systematic search" (no random numbers);
+    settings without effect are greyed out
+  * Algorithm dialog: run time, deviation of fifths and octaves and curve
+    roughness are shown as results; result fields look different from settings
+  * Algorithm dialog: explanations of the parameters (tool tips) are wrapped onto
+    several lines
+  * Preparation phases are shown; stage display is reset after stopping
+  * Progress bar works for simulated annealing
+  * Microphone is muted at program start and switched on for Record and Tune
+  * Cent scale is drawn next to the curves for all key counts up to 99
+  * Log viewer; the log now contains the messages of core and algorithms
+  * Clicking a key in Idle, Calculate or Tune shows its recorded spectrum
+    (blue) and the same spectrum shifted to the computed pitch (dark green)
+  * Graphs window uses the same colors as the main window
+  * Options dialog opens in a compact size on the desktop
+  * Language list sorted by native names and shown without a scroll bar; names
+    of Russian and Chinese corrected
+  * New language: Italian (user interface, algorithms and tutorial)
+  * Translations: missing texts added in the eight existing ones, wrong ones
+    corrected, texts of Qt itself (Cancel, Apply) updated; the program
+    name stays untranslated in all languages
+  * Tutorial (all ten languages): links to the repository, its issues page and
+    the PDF manual replace empty or outdated ones
+  * Bug fixed: the Chinese tutorial showed only question marks
+  * About dialog: modified version named, component list corrected, links to
+    the repository; Help > Manual opens the PDF in the repository
+  * Bug fixed: build date in the About dialog was the date of the source file
+  * Source code comments are written in English throughout
+  * Setup scripts for the libraries corrected, new script for Linux and macOS;
+    submodules removed
+  * Bug fixed: messages of the algorithm were treated as manual changes
+  * Bug fixed: another timer was started whenever the window became active
+  * Bug fixed: stroboscope was set up before the sampling rate was known
+  * Bug fixed: stroboscope ignored the concert pitch for keys without stored
+    partials
+  * Bug fixed: missing semicolon in auditorypreprocessing.cpp
+
+ -- Walter Müllner (based on Haye Hinrichsen)  Mon, 28 Dec 2026
+
 entropypianotuner (1.3.0) stable - WINDOWS version only (2026)
 	* added special 'Simulated Annealing' algorithm
 	* display bugs fixed

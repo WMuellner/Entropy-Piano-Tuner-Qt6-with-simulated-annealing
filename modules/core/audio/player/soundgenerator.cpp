@@ -125,11 +125,11 @@ void SoundGenerator::handleMessage(MessagePtr m)
                 double targetFreq = computed * mPiano->getConcertPitch() / 440.0;
 
                 if (mode == SGM_SYNTHESIZE_KEY && recorded > 0.0) {
-                    // Generierter Klavierton in der berechneten Stimmung
+                    // Generated piano sound in the computed tuning
                     double frequencyshift = targetFreq / recorded;
                     mSynthesizer.playSound(mSelectedKey, frequencyshift, 0.3, envelope, true);
                 } else {
-                    // Reiner Sinuston (auch als Fallback, falls Taste noch nicht aufgenommen)
+                    // Pure sine tone (also as fallback if the key has not been recorded yet)
                     mSynthesizer.playSound(mSelectedKey, targetFreq, 0.3, Envelope(40, 2.0, 0.0, 10.0));
                 }
                 if (mAudioInterface) mAudioInterface->start();

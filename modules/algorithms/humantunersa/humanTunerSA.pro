@@ -1,6 +1,6 @@
 include(../algorithms_func.pri)
 
-$$declareAlgorithm(humantunersa, 1.0.0)
+$$declareAlgorithm(humantunersa, 2.0.0)
 
 # additional files
 SOURCES += auditorypreprocessing.cpp

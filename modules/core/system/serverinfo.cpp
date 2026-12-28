@@ -30,7 +30,11 @@ std::string getVersionFileAddress() {
 }
 
 std::string getManualFileAddress(const std::string &langCode) {
-    return SERVER_DOCUMENTATION_ADDRESS + "/manual_" + langCode + ".pdf";
+    // the documentation is available in German and English
+    if (langCode == "de") {
+        return SERVER_DOCUMENTATION_ADDRESS + "/Entropy_Piano_Tuner_Qt6_Dokumentation-DE.pdf";
+    }
+    return SERVER_DOCUMENTATION_ADDRESS + "/Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf";
 }
 
 }  // namespace serverinfo

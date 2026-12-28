@@ -47,6 +47,7 @@ public:
         CALCULATION_ENDED,
         CALCULATION_PROGRESSED,
         CALCULATION_ENTROPY_REDUCTION_STARTED,
+        CALCULATION_DURATION_UNKNOWN,   ///< No percentage possible, only show activity
     };
 
     enum MessageCalculationError

@@ -59,8 +59,9 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
   titleLayout->addStretch();
 
   QLabel *webpage = new QLabel(QString::fromStdString(
-      "<a href=\"" + serverinfo::SERVER_ADDRESS + "\">" +
-      serverinfo::SERVER_NAME + "</a> - <a href=\"mailto:.org\">Feedback</a>"));
+      "<a href=\"" + serverinfo::REPOSITORY_ADDRESS +
+      "\">GitHub</a> - <a href=\"" + serverinfo::REPOSITORY_ADDRESS +
+      "/issues\">Feedback</a>"));
   QObject::connect(webpage, SIGNAL(linkActivated(QString)), this,
                    SLOT(onOpenAboutLink(QString)));
   mainLayout->addWidget(webpage);
@@ -74,7 +75,9 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
                    SLOT(onOpenAboutUrl(QUrl)));
   mainLayout->addWidget(text);
 
-  QDateTime compileTime(QDateTime::fromString(__TIMESTAMP__));
+  // __TIMESTAMP__ would be the date of the source file, not of the build
+  const QDateTime compileTime = QLocale::c().toDateTime(
+      QString(__DATE__).simplified() + " " + __TIME__, "MMM d yyyy HH:mm:ss");
 
   const QString buildText =
       tr("Built on %1")
@@ -82,25 +85,26 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
   const QString buildByText =
       tr("by %1 and %2")
           .arg("Prof. Dr. Haye Hinrichsen", "Christoph Wick M.Sc.");
+  const QString modifiedVersionText =
+      tr("Modified version, %1: %2 (based on %3)")
+          .arg("2026", "Walter Müllner", "Haye Hinrichsen");
 
   QString dependenciesText = tr("Based on");
   dependenciesText.append(" <a href=\"Qt\">Qt</a>, <a "
                           "href=\"https://gitlab.com/tp3/qtmidi\">QtMidi</a>, "
                           "<a href=\"http://qwt.sf.net\">Qwt</a>, <a "
-                          "href=\"http://fftw.org\">fftw3</a>");
+                          "href=\"https://www.fftw.org\">fftw3</a>, <a "
+                          "href=\"https://gitlab.com/tp3/tp3log\">tp3log</a>");
 #ifdef EPT_SHARED_ALGORITHMS
-  dependenciesText.append(", <a href=\"http://libuv.org\">libuv</a>");
+  dependenciesText.append(", <a href=\"https://libuv.org\">libuv</a>");
 #endif
-#if defined(Q_OS_IOS)
+#if defined(Q_OS_WIN)
   dependenciesText.append(
-      ", <a href=\"https://github.com/petegoodliffe/PGMidi\">PgMidi</a>");
+      ", <a href=\"https://github.com/tronkko/dirent\">dirent</a>");
 #elif defined(Q_OS_ANDROID)
   dependenciesText.append(
       ", <a "
       "href=\"https://github.com/kshoji/USB-MIDI-Driver\">USB-Midi-Driver</a>");
-#else
-  dependenciesText.append(
-      ", <a href=\"http://www.music.mcgill.ca/~gary/rtmidi\">RtMidi</a>");
 #endif
 
   const QString copyrightText =
@@ -114,8 +118,17 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
               "<a "
               "href=\"http://www.gnu.org/licenses/"
               "gpl-3.0-standalone.html\">GPLv3</a>",
+              QString::fromStdString("<a href=\"" +
+                                     serverinfo::REPOSITORY_ADDRESS +
+                                     "\">GitHub</a>"));
+  const QString originalVersionText =
+      tr("Original version: %1, Qt 6 port: %2")
+          .arg(
               "<a "
-              "href=\"https://gitlab.com/tp3/Entropy-Piano-Tuner\">GitLab</a>");
+              "href=\"https://gitlab.com/tp3/Entropy-Piano-Tuner\">GitLab</a>",
+              "<a "
+              "href=\"https://github.com/smcoppola/"
+              "Entropy-Piano-Tuner-Qt6\">GitHub</a>");
 
   const QString warrantyText =
       tr("The program is provided AS IS with NO WARRANTY OF ANY KIND, "
@@ -135,9 +148,11 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
 
   completeText.append(makeParagraphTags(buildText));
   completeText.append(makeParagraphTags(buildByText));
+  completeText.append(makeParagraphTags(modifiedVersionText));
   completeText.append(makeParagraphTags(dependenciesText));
   completeText.append(makeParagraphTags(copyrightText));
   completeText.append(makeParagraphTags(licenseText));
+  completeText.append(makeParagraphTags(originalVersionText));
   completeText.append(makeParagraphTags(warrantyText));
   completeText.append(makeParagraphTags(acknowledgementsText));
 

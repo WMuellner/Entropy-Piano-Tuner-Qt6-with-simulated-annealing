@@ -1,0 +1,72 @@
+# Entropy Piano Tuner (Qt6 Fork)
+
+*[English version](README.md)*
+
+Der Entropy Piano Tuner nimmt jede Taste eines Klaviers auf und berechnet eine Stimmung, die zu genau diesem Instrument passt. Dazu macht er die Entropie des gemeinsamen Spektrums aller Tasten möglichst klein. Danach führt er Taste für Taste durch das Stimmen.
+
+Dieses Repository ist ein Fork von [Entropy-Piano-Tuner-Qt6](https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6), der Qt-6-Portierung des ursprünglichen Programms von Haye Hinrichsen und Christoph Wick. Neu sind Rechenverfahren, eine überarbeitete Bedienoberfläche und Fehlerbehebungen.
+
+![Hauptfenster in der Betriebsart Stimmen](docs/images/main-window.png)
+
+## Was dieser Fork ergänzt
+
+**Berechnung**
+- **Klavierstimmer-Modus** (Human Tuner, simulierte Abkühlung): eine Abkühlung über alle Tasten und danach eine systematische Suche, mit einstellbarer Abkühlungsgeschwindigkeit, Starttemperatur und Toleranz
+- **Entropieminimierer** (Entropy minimizer): zwei zusätzliche Betriebsweisen, *Mehrstufiges Stimmen* (Staged tuning, zuerst die Temperierung) und *Systematische Suche* (Systematic search, ohne Zufall, immer dasselbe Ergebnis)
+- Grenzen um die Startkurve, damit keine Taste einen Halbton daneben einrastet
+- Laufzeit und drei Kennzahlen der Stimmkurve: Quinten, Oktaven, Unruhe
+
+**Bedienoberfläche**
+- Der Algorithmus-Dialog bleibt während der Berechnung offen (*Anwenden*, englisch Apply) und zeigt Entropie, Temperatur und aktuelle Phase
+- Fortschrittsbalken und Phasenanzeige für die simulierte Abkühlung
+- Erklärungen zu den Parametern werden auf mehrere Zeilen umbrochen
+- Cent-Skala auf beiden Seiten der Stimmkurve, Bereich ±60, ±75 oder ±100 Cent
+- Mikrofon beim Start stumm, eingeschaltet zum Aufnehmen und Stimmen
+- Ein Klick auf eine Taste zeigt ihr aufgenommenes Spektrum (blau) und dasselbe Spektrum, auf die berechnete Tonhöhe verschoben (dunkelgrün)
+- Fenster *Graphen* (Graphs) mit denselben Farben wie im Hauptfenster
+- Protokollanzeige, die auch die Meldungen der Algorithmen enthält
+- Zehn Sprachen: de, en, es, fr, it (neu), ko, pl, pt, ru, zh
+
+**Technik**
+- Qt 6, FFTW 3.3.11, `qmake`
+- Eingabegerät und Abtastrate sind wieder auswählbar, der Start der Audioausgabe ist korrigiert
+- Die Pegelanzeige geht auf null zurück, wenn das Mikrofon ausgeschaltet wird
+
+Alle Änderungen stehen im [CHANGELOG](CHANGELOG) (englisch).
+
+## Dokumentation
+
+| | Deutsch | English |
+|---|---|---|
+| Anleitung und technische Dokumentation (PDF) | [PDF](docs/Entropy_Piano_Tuner_Qt6_Dokumentation-DE.pdf) | [PDF](docs/Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf) |
+| Algorithmen | [ALGORITHMS.de.md](docs/ALGORITHMS.de.md) | [ALGORITHMS.md](docs/ALGORITHMS.md) |
+| Bauanleitung | [BUILDING.de.md](BUILDING.de.md) | [BUILDING.md](BUILDING.md) |
+
+## Kurzanleitung
+
+1. Tastenzahl, Kammerton und Klaviertyp eintragen (F9).
+2. *Aufnahme* (Record): jede Taste einzeln anschlagen, je Ton nur eine Saite klingen lassen.
+3. *Berechnen* (Calculate): Algorithmus wählen und starten.
+4. *Stimmen* (Tune): Taste für Taste an die berechnete Tonhöhe heranführen.
+
+Klavierstimmen erfordert Übung, und falsches Vorgehen kann Saiten und Instrument beschädigen. Die Benutzung geschieht auf eigene Gefahr.
+
+## Bauen
+
+Benötigt werden **Qt 6.10 oder neuer** (verwendet: 6.12.0 und 6.12.1) und ein C++-Compiler; unter Windows wurde MinGW-w64 15.1 aus der Qt-Installation verwendet.
+
+Die Bibliotheken Qwt, libuv, tp3log und qtmidi gehören nicht zu diesem Repository. Die Setup-Skripte im Hauptordner holen sie, FFTW liegt bei. Siehe [BUILDING.de.md](BUILDING.de.md).
+
+## Plattformen
+
+Die Erweiterungen dieses Forks wurden unter **Windows** gebaut und benutzt (Qt 6.12, MinGW-w64). Das ursprüngliche Projekt unterstützt weitere Plattformen, für diesen Fork gibt es dort aber noch keinen bestätigten Bau.
+
+## Bekannte Einschränkungen
+
+Siehe [ALGORITHMS.de.md](docs/ALGORITHMS.de.md#7-bekannte-einschränkungen).
+
+## Herkunft und Lizenz
+
+Copyright 2016 Haye Hinrichsen, Christoph Wick. Erweiterungen dieses Forks: 2026, Walter Müllner (basierend auf Haye Hinrichsen).
+
+Das Programm steht unter der **GNU General Public License, Version 3 oder später**, siehe [LICENSE](LICENSE) und [COPYRIGHT](COPYRIGHT). Es gibt keine Gewährleistung. Bestandteile Dritter stehen in [THIRD_PARTY.md](THIRD_PARTY.md).

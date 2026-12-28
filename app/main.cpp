@@ -62,6 +62,7 @@
 #include "core/system/serverinfo.h"
 
 #include "implementations/filemanagerforqt.h"
+#include "implementations/logfile.h"
 #include "implementations/platformtools.h"
 #include "implementations/settingsforqt.h"
 #include "qtconfig.h"
@@ -70,7 +71,7 @@
 
 int main(int argc, char *argv[])
 {
-  // Unterdrückt unkritische FFmpeg-Codec-/MFT-Meldungen (wie av1_mf / hevc_mf)
+  // Suppresses uncritical FFmpeg codec/MFT messages (such as av1_mf / hevc_mf)
   qputenv("FFMPEG_LOG_LEVEL", "quiet");
   QLoggingCategory::setFilterRules(QStringLiteral("qt.multimedia.ffmpeg*=false"));
 
@@ -131,9 +132,11 @@ int main(int argc, char *argv[])
   RunGuard guard("entropypianotuner_runguard");
   if (!guard.tryToRun()) {
     // a QApplication is required for showing message boxes
-    QMessageBox::warning(nullptr, a.tr("Application can not be started"),
-                         a.tr("The Entropy Piano Tuner could not be started "
-                              "because another instance is already running."));
+    // TunerApplication::tr (instead of a.tr) allows lupdate to find the texts
+    QMessageBox::warning(
+        nullptr, TunerApplication::tr("Application can not be started"),
+        TunerApplication::tr("The Entropy Piano Tuner could not be started "
+                             "because another instance is already running."));
     return 0;
   }
 #endif
@@ -145,7 +148,7 @@ int main(int argc, char *argv[])
   new FileManagerForQt();
 
   // Initialize log
-  tp3Log::setLogPath(QString::fromStdString(
+  LogFile::start(QString::fromStdString(
       FileManagerForQt::getSingleton().getLogFilePath("log.txt")));
 
   int exitCode = -1;

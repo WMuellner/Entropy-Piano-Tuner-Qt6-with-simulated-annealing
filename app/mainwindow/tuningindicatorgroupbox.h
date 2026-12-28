@@ -28,6 +28,10 @@
 
 class TuningIndicatorGroupBox : public DisplaySizeDependingGroupBox
 {
+    // Required for translations: without this macro tr() uses the context of
+    // the base class and does not find the texts of this class.
+    Q_OBJECT
+
 public:
     TuningIndicatorGroupBox(QWidget *parent);
 

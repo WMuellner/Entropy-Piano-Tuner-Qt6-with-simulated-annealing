@@ -11,7 +11,7 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="58"/>
         <source>Entropy Piano Tuner</source>
-        <translation>熵钢琴调律器</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="75"/>
@@ -21,7 +21,7 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="76"/>
         <source>by %1 and %2</source>
-        <translation>由 %1 y %2</translation>
+        <translation>由 %1 和 %2</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="78"/>
@@ -31,7 +31,7 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="91"/>
         <source>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg. All rights reserved.</source>
-        <translation>版权所有 %1 Würzburg大学物理理论系III。保留所有权利.</translation>
+        <translation>版权所有 %1 Würzburg大学物理理论系III。保留所有权利。</translation>
     </message>
     <message>
         <source>Copyright 2016 Dept. of Theor. Phys. III, University of Würzburg. All rights reserved.</source>
@@ -44,7 +44,7 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="92"/>
         <source>This software is licensed under the terms of the %1. The source code can be accessed at %2.</source>
-        <translation>本软件在 %1的条款内许可.源代码可以访问 %2.</translation>
+        <translation>本软件在 %1的条款内许可。源代码可以访问 %2。</translation>
     </message>
     <message>
         <source>This software is licensed unter the terms of the %1. The source code can be accessed at %2.</source>
@@ -58,12 +58,20 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="98"/>
         <source>We thank all those who have contributed to the project:</source>
-        <translation>我们感谢所有为这个项目贡献的人:</translation>
+        <translation>我们感谢所有为这个项目贡献的人：</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="122"/>
         <source>Ok</source>
         <translation>确认</translation>
+    </message>
+    <message>
+        <source>Modified version, %1: %2 (based on %3)</source>
+        <translation>修改版，%1：%2（基于 %3）</translation>
+    </message>
+    <message>
+        <source>Original version: %1, Qt 6 port: %2</source>
+        <translation>原始版本：%1，Qt 6 移植：%2</translation>
     </message>
 </context>
 <context>
@@ -71,12 +79,12 @@
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="83"/>
         <source>Algorithm:</source>
-        <translation>算法:</translation>
+        <translation>算法：</translation>
     </message>
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="204"/>
         <source>Info of algorithm: %1</source>
-        <translation>算法信息: %1</translation>
+        <translation>算法信息：%1</translation>
     </message>
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="214"/>
@@ -86,27 +94,27 @@
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="221"/>
         <source>Name:</source>
-        <translation>名称:</translation>
+        <translation>名称：</translation>
     </message>
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="222"/>
         <source>Version:</source>
-        <translation type="unfinished"></translation>
+        <translation>版本：</translation>
     </message>
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="223"/>
         <source>Author:</source>
-        <translation>作者:</translation>
+        <translation>作者：</translation>
     </message>
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="224"/>
         <source>Year:</source>
-        <translation>年份:</translation>
+        <translation>年份：</translation>
     </message>
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="229"/>
         <source>Description:</source>
-        <translation>描述:</translation>
+        <translation>描述：</translation>
     </message>
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="234"/>
@@ -129,7 +137,7 @@
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="71"/>
         <source>Status:</source>
-        <translation>状态:</translation>
+        <translation>状态：</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="118"/>
@@ -140,12 +148,12 @@
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="181"/>
         <source>An unknown error occured during the calculation.</source>
-        <translation>计算中产生一个不明错误.</translation>
+        <translation>计算中产生一个不明错误。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="184"/>
         <source>No data available.</source>
-        <translation>无数据可用.</translation>
+        <translation>无数据可用。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="187"/>
@@ -155,7 +163,7 @@
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="190"/>
         <source>Key data inconsistent.</source>
-        <translation>键数据不一致.</translation>
+        <translation>键数据不一致。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="193"/>
@@ -200,7 +208,7 @@
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="164"/>
         <source>The calculation finished successfully! Now you can switch to the tuning mode and tune your piano.</source>
-        <translation>计算成功完成！可以切换到调律模式并调整钢琴.</translation>
+        <translation>计算成功完成！可以切换到调律模式并调整钢琴。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="172"/>
@@ -210,7 +218,7 @@
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="233"/>
         <source>Calculation with: %1</source>
-        <translation>计算进度: %1</translation>
+        <translation>计算进度：%1</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="266"/>
@@ -228,13 +236,17 @@
         <source>Press the button to start the calculation</source>
         <translation>按此键开始计算</translation>
     </message>
+    <message>
+        <source>duration not predictable</source>
+        <translation>时长无法预测</translation>
+    </message>
 </context>
 <context>
     <name>DoNotShowAgainMessageBox</name>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="32"/>
         <source>Do not show again.</source>
-        <translation>不再显示.</translation>
+        <translation>不再显示。</translation>
     </message>
     <message>
         <source>Reset recording</source>
@@ -272,7 +284,7 @@
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="58"/>
         <source>Information</source>
-        <translation type="unfinished">信息</translation>
+        <translation>信息</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="63"/>
@@ -292,7 +304,7 @@
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="87"/>
         <source>If the recording of a key fails you can force its recording by clicking the desired key twice. A forced key will be highlighted as a dark red color.</source>
-        <translation type="unfinished"></translation>
+        <translation>如果某个键录音失败，可以点击该键两次来强制录音。强制录音的键将以深红色突出显示。</translation>
     </message>
     <message>
         <source>Do you really want to reset all pitch markers? This can not be undone!</source>
@@ -306,17 +318,17 @@
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="75"/>
         <source>Not all keys have been recorded. Switch the mode and record them.</source>
-        <translation>并不是所有的键都被录音，切换模式并录音.</translation>
+        <translation>并不是所有的键都被录音，切换模式并录音。</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="78"/>
         <source>The tuning curve has not been calculated. Switch the mode and calculate it.</source>
-        <translation>调律曲线没有被计算.切换到模式并计算.</translation>
+        <translation>调律曲线没有被计算。切换到模式并计算。</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="81"/>
         <source>There are missing frequencies in the calculated tuning curve. Recalculate to fix this.</source>
-        <translation>计算调律曲线时丢失频率.再次计算修复它。</translation>
+        <translation>计算调律曲线时丢失频率。再次计算修复它。</translation>
     </message>
 </context>
 <context>
@@ -459,7 +471,7 @@
     <message>
         <location filename="../app/keyboard/keyboardgraphicsview.cpp" line="79"/>
         <source>This window displays the keyboard. Each key has a small indicator that will display the current recording state of this key.</source>
-        <translation>这个窗口显示键盘。每个键都有一个小的指示器，该指示器将显示这个键的当前录音状态.</translation>
+        <translation>这个窗口显示键盘。每个键都有一个小的指示器，该指示器将显示这个键的当前录音状态。</translation>
     </message>
 </context>
 <context>
@@ -473,12 +485,12 @@
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="63"/>
         <source>Current log</source>
-        <translation type="unfinished"></translation>
+        <translation>当前日志</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="68"/>
         <source>Previous log</source>
-        <translation type="unfinished"></translation>
+        <translation>上一个日志</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="76"/>
@@ -494,7 +506,11 @@
     <message>
         <location filename="../app/dialogs/log/logviewer.cpp" line="93"/>
         <source>Log file does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>日志文件不存在。</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>复制</translation>
     </message>
 </context>
 <context>
@@ -504,12 +520,12 @@
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
         <source>Entropy piano tuner</source>
-        <translation>熵钢琴调律器</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="47"/>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;This windows displays the tuning curve.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;这个窗口显示调律曲线.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+        <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;这个窗口显示调律曲线。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="58"/>
@@ -652,22 +668,22 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="150"/>
         <source>Press this button to switch to the idle mode.</source>
-        <translation>按此钮切换到空闲模式.</translation>
+        <translation>按此钮切换到空闲模式。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="156"/>
         <source>Press this button to switch to the recording mode.</source>
-        <translation>按此钮切换到录音模式.</translation>
+        <translation>按此钮切换到录音模式。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="162"/>
         <source>Press this button to switch to the calculation mode.</source>
-        <translation>按此钮切换到计算模式.</translation>
+        <translation>按此钮切换到计算模式。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="168"/>
         <source>Press this button to switch to the tuning mode.</source>
-        <translation>按此钮切换到调律模式.</translation>
+        <translation>按此钮切换到调律模式。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="184"/>
@@ -752,7 +768,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="492"/>
         <source>Signal analysis failed</source>
-        <translation type="unfinished"></translation>
+        <translation>信号分析失败</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="524"/>
@@ -778,7 +794,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="611"/>
         <source>Unable to find a supported sound control.</source>
-        <translation>无法找到一个可支持的声音控制.</translation>
+        <translation>无法找到一个可支持的声音控制。</translation>
     </message>
     <message>
         <source>Unable to find a supported sound conrol.</source>
@@ -792,7 +808,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="659"/>
         <source>You need to save the file before you can share it.</source>
-        <translation>在你共享文件之前需要保存文件o</translation>
+        <translation>在你共享文件之前需要保存文件。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="814"/>
@@ -802,7 +818,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="815"/>
         <source>The online app version is %1. Do you want to install this update?</source>
-        <translation>在线应用程序的版本是 %1.您想安装此更新吗？</translation>
+        <translation>在线应用程序的版本是 %1。您想安装此更新吗？</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="833"/>
@@ -812,12 +828,12 @@
     <message>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="72"/>
         <source>The document has been modified.</source>
-        <translation>文档已被修改.</translation>
+        <translation>文档已被修改。</translation>
     </message>
     <message>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="73"/>
         <source>Do you want to save your changes?</source>
-        <translation>要保存你的更改?</translation>
+        <translation>要保存你的更改？</translation>
     </message>
     <message>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="96"/>
@@ -861,7 +877,7 @@
     <message>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="172"/>
         <source>File could not be saved.</source>
-        <translation>无法保存文件.</translation>
+        <translation>无法保存文件。</translation>
     </message>
     <message>
         <source>Entopy piano tuner</source>
@@ -996,7 +1012,7 @@
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="41"/>
         <source>This bar displays the quality of the recording. All of the recorded keys should have an almost equal quality before starting the calculation.</source>
-        <translation>此条显示录音质量。开始前计算所有已录音的键应该有一个几乎相等的质量.</translation>
+        <translation>此条显示录音质量。开始前计算所有已录音的键应该有一个几乎相等的质量。</translation>
     </message>
 </context>
 <context>
@@ -1004,7 +1020,7 @@
     <message>
         <location filename="../app/mainwindow/recordingstatusgraphicsview.cpp" line="34"/>
         <source>This item displays the status of the recorder. A red circle indicates that the audio signal is currently recorded. A blue rotating circle is shown when the program processes the recorded signal. A green pause symbol is displayed if you can record the next key.</source>
-        <translation>该项显示录音器的状态。一个红色圆圈表示音频信号是当前录音的。一个蓝色旋转圆表示程序处理已录信号。如果你能录下一个键，则显示绿色的暂停符号.</translation>
+        <translation>该项显示录音器的状态。一个红色圆圈表示音频信号是当前录音的。一个蓝色旋转圆表示程序处理已录信号。如果你能录下一个键，则显示绿色的暂停符号。</translation>
     </message>
 </context>
 <context>
@@ -1022,12 +1038,12 @@
     <message>
         <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="78"/>
         <source>This label displays the current selected key.</source>
-        <translation>此标签显示当前选定的键.</translation>
+        <translation>此标签显示当前选定的键。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="79"/>
         <source>This label shows the ground frequency of the selected key.</source>
-        <translation>此标签显示当前选定键的基频.</translation>
+        <translation>此标签显示当前选定键的基频。</translation>
     </message>
 </context>
 <context>
@@ -1035,7 +1051,7 @@
     <message>
         <location filename="../app/dialogs/simplefiledialog.cpp" line="92"/>
         <source>Name:</source>
-        <translation>名称:</translation>
+        <translation>名称：</translation>
     </message>
     <message>
         <location filename="../app/dialogs/simplefiledialog.cpp" line="148"/>
@@ -1049,7 +1065,7 @@
     <message>
         <location filename="../app/dialogs/simplefiledialog.cpp" line="149"/>
         <source>A file with the given name already exists at %1. Do you want to overwrite it?</source>
-        <translation>给定文件名已存在 %1.你想复盖吗？</translation>
+        <translation>给定文件名已存在 %1。你想覆盖吗？</translation>
     </message>
     <message>
         <location filename="../app/dialogs/simplefiledialog.cpp" line="157"/>
@@ -1059,7 +1075,7 @@
     <message>
         <location filename="../app/dialogs/simplefiledialog.cpp" line="157"/>
         <source>Please provide a valid filename.</source>
-        <translation>请提供有效文件名.</translation>
+        <translation>请提供有效文件名。</translation>
     </message>
     <message>
         <location filename="../app/dialogs/simplefiledialog.cpp" line="178"/>
@@ -1083,6 +1099,14 @@
         <location filename="../app/tunerapplication.cpp" line="104"/>
         <source>The application exited unexpectedly on the last run. Do you want to view the last log?</source>
         <translation>应用程序在最后一次运行时意外退出。你想查看最后一个日志吗？</translation>
+    </message>
+    <message>
+        <source>Application can not be started</source>
+        <translation>无法启动应用程序</translation>
+    </message>
+    <message>
+        <source>The Entropy Piano Tuner could not be started because another instance is already running.</source>
+        <translation>无法启动 Entropy Piano Tuner，因为已有另一个实例正在运行。</translation>
     </message>
 </context>
 <context>
@@ -1128,7 +1152,7 @@
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="142"/>
         <source>This widgets provides settings and information about the input level of the input device.</source>
-        <translation>此部件提供输入设备信息和输入电平设置。.</translation>
+        <translation>此部件提供输入设备信息和输入电平设置。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="143"/>
@@ -1138,7 +1162,7 @@
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="144"/>
         <source>If the input level reaches this threshold the recorder starts analyzing the signal of the input device until the level drops below the &apos;Off&apos; mark.</source>
-        <translation>如果输入电平达到这个阈值，录音器开始分析输入设备的信号，直到电平降到 &apos;Off&apos;标记.</translation>
+        <translation>如果输入电平达到这个阈值，录音器开始分析输入设备的信号，直到电平降到 &apos;Off&apos;标记。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="145"/>
@@ -1156,7 +1180,7 @@
     <message>
         <location filename="../app/mainwindow/volumecontrollevel.cpp" line="31"/>
         <source>This bar displays the current input level.</source>
-        <translation>这条块显示当前输入电平.</translation>
+        <translation>这条块显示当前输入电平。</translation>
     </message>
 </context>
 <context>
@@ -1182,6 +1206,14 @@
         <location filename="../app/options/optionsdialog.cpp" line="73"/>
         <source>Audio</source>
         <translation>音频</translation>
+    </message>
+    <message>
+        <source>There are unsaved changes.</source>
+        <translation>有未保存的更改。</translation>
+    </message>
+    <message>
+        <source>Do you want to save your changes?</source>
+        <translation>要保存你的更改？</translation>
     </message>
 </context>
 <context>
@@ -1227,12 +1259,12 @@
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="44"/>
         <source>Loading input devices</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载输入设备</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="47"/>
         <source>Loading output devices</source>
-        <translation type="unfinished"></translation>
+        <translation>正在加载输出设备</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="62"/>
@@ -1267,7 +1299,7 @@
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="242"/>
         <source>You need at least a sampling rate of %1 to record and play all keys.</source>
-        <translation>对所有键录音需要至少 %1的采样率.</translation>
+        <translation>对所有键录音需要至少 %1的采样率。</translation>
     </message>
 </context>
 <context>
@@ -1280,17 +1312,17 @@
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="40"/>
         <source>Auto connect</source>
-        <translation type="unfinished"></translation>
+        <translation>自动连接</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="46"/>
         <source>Test input</source>
-        <translation type="unfinished"></translation>
+        <translation>测试输入</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="95"/>
         <source>Disabled</source>
-        <translation type="unfinished">不可用</translation>
+        <translation>不可用</translation>
     </message>
 </context>
 <context>
@@ -1340,7 +1372,11 @@
     <message>
         <location filename="../app/options/environment/optionspageenvironmentgeneralpage.cpp" line="110"/>
         <source>The language change will take effect after a restart of the entropy piano tuner.</source>
-        <translation>语言改变必须重启熵钢琴调律器后生效.</translation>
+        <translation>语言改变必须重启 Entropy Piano Tuner 后生效。</translation>
+    </message>
+    <message>
+        <source>Tuning curve range</source>
+        <translation>调律曲线范围</translation>
     </message>
 </context>
 <context>

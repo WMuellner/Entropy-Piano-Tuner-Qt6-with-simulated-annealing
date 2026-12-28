@@ -12,7 +12,7 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="58"/>
         <source>Entropy Piano Tuner</source>
-        <translation>엔트로피 피아노 튜너</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="75"/>
@@ -67,6 +67,14 @@
         <translatorcomment>No korean word for Ok</translatorcomment>
         <translation>Ok</translation>
     </message>
+    <message>
+        <source>Modified version, %1: %2 (based on %3)</source>
+        <translation>수정된 버전, %1: %2 (%3 기반)</translation>
+    </message>
+    <message>
+        <source>Original version: %1, Qt 6 port: %2</source>
+        <translation>원본 버전: %1, Qt 6 포팅: %2</translation>
+    </message>
 </context>
 <context>
     <name>AlgorithmDialog</name>
@@ -93,7 +101,7 @@
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="222"/>
         <source>Version:</source>
-        <translation type="unfinished"></translation>
+        <translation>버전:</translation>
     </message>
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="223"/>
@@ -123,7 +131,7 @@
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="400"/>
         <source>Reset the parameter to its default value</source>
-        <translation type="unfinished"></translation>
+        <translation>파라미터를 기본값으로 재설정</translation>
     </message>
 </context>
 <context>
@@ -229,6 +237,10 @@
         <source>Press the button to start the calculation</source>
         <translation>시작하려면 버튼을 누르세요</translation>
     </message>
+    <message>
+        <source>duration not predictable</source>
+        <translation>소요 시간 예측 불가</translation>
+    </message>
 </context>
 <context>
     <name>DoNotShowAgainMessageBox</name>
@@ -268,12 +280,12 @@
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="53"/>
         <source>Save changes</source>
-        <translation type="unfinished"></translation>
+        <translation>변경 사항 저장</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="58"/>
         <source>Information</source>
-        <translation type="unfinished">정보</translation>
+        <translation>정보</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="63"/>
@@ -288,12 +300,12 @@
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="84"/>
         <source>Do you want to save your current changes? You can save at any time using the tool button or the action from the menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 변경 사항을 저장하시겠습니까? 도구 모음 버튼이나 메뉴를 사용하여 언제든지 저장할 수 있습니다.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="87"/>
         <source>If the recording of a key fails you can force its recording by clicking the desired key twice. A forced key will be highlighted as a dark red color.</source>
-        <translation type="unfinished"></translation>
+        <translation>건반 녹음에 실패하면 원하는 건반을 두 번 클릭하여 강제로 녹음할 수 있습니다. 강제로 녹음하는 건반은 짙은 빨간색으로 표시됩니다.</translation>
     </message>
     <message>
         <source>Do you really want to reset all pitch markers? This can not be undone!</source>
@@ -417,7 +429,7 @@
     <message>
         <location filename="../app/dialogs/editpianosheet/editpianosheetdialog.ui" line="300"/>
         <source>Keys on bass bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>저음 브리지의 건반 수</translation>
     </message>
 </context>
 <context>
@@ -472,17 +484,17 @@
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="63"/>
         <source>Current log</source>
-        <translation type="unfinished"></translation>
+        <translation>현재 로그</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="68"/>
         <source>Previous log</source>
-        <translation type="unfinished"></translation>
+        <translation>이전 로그</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="76"/>
         <source>Copy the contents of the log to the clipboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>로그 내용을 클립보드에 복사합니다.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="79"/>
@@ -492,7 +504,11 @@
     <message>
         <location filename="../app/dialogs/log/logviewer.cpp" line="93"/>
         <source>Log file does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>로그 파일이 없습니다.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>복사</translation>
     </message>
 </context>
 <context>
@@ -502,7 +518,7 @@
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
         <source>Entropy piano tuner</source>
-        <translation>엔트로피 피아노 튜너</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="47"/>
@@ -757,7 +773,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="492"/>
         <source>Signal analysis failed</source>
-        <translation type="unfinished"></translation>
+        <translation>신호 분석 실패</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="524"/>
@@ -951,7 +967,7 @@
     <message>
         <location filename="../app/mainwindow/progressdisplay.cpp" line="23"/>
         <source>Synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>신시사이저</translation>
     </message>
 </context>
 <context>
@@ -1067,6 +1083,14 @@
         <source>The application exited unexpectedly on the last run. Do you want to view the last log?</source>
         <translation>예상치 못하게 종료되었습니다.이전 로그를 보시겠습니까?</translation>
     </message>
+    <message>
+        <source>Application can not be started</source>
+        <translation>프로그램을 시작할 수 없습니다</translation>
+    </message>
+    <message>
+        <source>The Entropy Piano Tuner could not be started because another instance is already running.</source>
+        <translation>다른 인스턴스가 이미 실행 중이므로 Entropy Piano Tuner를 시작할 수 없습니다.</translation>
+    </message>
 </context>
 <context>
     <name>TuningGroupBox</name>
@@ -1080,7 +1104,7 @@
     <message>
         <location filename="../app/mainwindow/tuningindicatorgroupbox.cpp" line="27"/>
         <source>Tuning</source>
-        <translation type="unfinished">튜닝</translation>
+        <translation>튜닝</translation>
     </message>
 </context>
 <context>
@@ -1088,7 +1112,7 @@
     <message>
         <location filename="../app/drawers/tuningindicatorview.cpp" line="46"/>
         <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation type="unfinished"></translation>
+        <translation>이것은 튜닝 표시기입니다. 이 영역을 터치하면 스펙트럼 모드와 스트로보스코프 모드가 전환됩니다. 스펙트럼 모드에서는 봉우리를 창의 중앙에 맞추면 최적으로 조율됩니다. 유니즌의 여러 현을 동시에 조율하면 여러 개의 봉우리가 나타날 수 있으며, 모두 중앙에 맞추어야 합니다. 스트로보스코프 모드에서는 움직이는 무지개 줄무늬가 여러 개 표시됩니다. 각 줄무늬는 부분음을 나타냅니다. 무지개가 멈추면 한 현이 최적으로 조율된 것입니다.</translation>
     </message>
 </context>
 <context>
@@ -1106,7 +1130,7 @@
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="131"/>
         <source>Click this button to mute the speaker or headphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>스피커 또는 헤드폰 음소거 버튼.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="142"/>
@@ -1166,6 +1190,14 @@
         <source>Audio</source>
         <translation>오디오</translation>
     </message>
+    <message>
+        <source>There are unsaved changes.</source>
+        <translation>저장되지 않은 변경 사항이 있습니다.</translation>
+    </message>
+    <message>
+        <source>Do you want to save your changes?</source>
+        <translation>변경된 사항을 저장하시겠습니까?</translation>
+    </message>
 </context>
 <context>
     <name>options::PageAudio</name>
@@ -1210,12 +1242,12 @@
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="44"/>
         <source>Loading input devices</source>
-        <translation type="unfinished"></translation>
+        <translation>입력장치 불러오는 중</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="47"/>
         <source>Loading output devices</source>
-        <translation type="unfinished"></translation>
+        <translation>출력장치 불러오는 중</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="62"/>
@@ -1235,12 +1267,12 @@
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="87"/>
         <source>Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>채널</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="99"/>
         <source>Buffer size</source>
-        <translation type="unfinished"></translation>
+        <translation>버퍼 크기</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="242"/>
@@ -1263,17 +1295,17 @@
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="40"/>
         <source>Auto connect</source>
-        <translation type="unfinished"></translation>
+        <translation>자동 연결</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="46"/>
         <source>Test input</source>
-        <translation type="unfinished"></translation>
+        <translation>입력 테스트</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="95"/>
         <source>Disabled</source>
-        <translation type="unfinished">불가능</translation>
+        <translation>사용 안 함</translation>
     </message>
 </context>
 <context>
@@ -1325,13 +1357,17 @@
         <source>The language change will take effect after a restart of the entropy piano tuner.</source>
         <translation>언어 변경을 완료하려면 프로그램을 다시 시작하세요.</translation>
     </message>
+    <message>
+        <source>Tuning curve range</source>
+        <translation>튜닝 곡선 범위</translation>
+    </message>
 </context>
 <context>
     <name>options::PageEnvironmentTuning</name>
     <message>
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="38"/>
         <source>Disabled</source>
-        <translation>불가능</translation>
+        <translation>사용 안 함</translation>
     </message>
     <message>
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="39"/>
@@ -1356,7 +1392,7 @@
     <message>
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="51"/>
         <source>Stroboscopic tuning indicator</source>
-        <translation type="unfinished"></translation>
+        <translation>스트로보스코프 튜닝 표시기</translation>
     </message>
     <message>
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="57"/>

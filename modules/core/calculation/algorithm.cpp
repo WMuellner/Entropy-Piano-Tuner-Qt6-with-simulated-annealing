@@ -61,8 +61,16 @@ void Algorithm::workerFunction_impl()
     MessageHandler::send<MessageCaluclationProgress>
             (MessageCaluclationProgress::CALCULATION_STARTED);
 
+    mStartTime = std::chrono::steady_clock::now();
+    updateRunTime();
+
+    // Do not keep showing the metrics of the previous calculation
+    for (const char *id : {"fifthDeviation", "octaveDeviation", "curveRoughness"})
+        setResultParameter(id, 0);
+
     // Call the worker function of the algorithm from here
     algorithmWorkerFunction();
+    updateRunTime();
 
     // After completion of the algorithm, deselect all keys.
     MessageHandler::send<MessageKeySelectionChanged>(-1,nullptr);
@@ -103,6 +111,7 @@ void Algorithm::updateTuningCurve(int keynumber, double frequency)
 
 void Algorithm::showCalculationProgress (double fraction)
 {
+    updateRunTime();
     MessageHandler::send<MessageCaluclationProgress>
             (MessageCaluclationProgress::CALCULATION_PROGRESSED,fraction);
 }
@@ -127,4 +136,139 @@ void Algorithm::showCalculationProgress (const Key &key,
 {
     double k = mKeyNumberOfA4 + 12 * std::log(key.getRecordedFrequency()/440.0)/log(2);
     showCalculationProgress(start+range*k/mNumberOfKeys);
+}
+
+
+//-----------------------------------------------------------------------------
+//                   Show that the duration is not predictable
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Tell the user interface that the remaining work cannot be computed.
+///
+/// The progress bar then shows activity instead of a percentage. The next call
+/// of showCalculationProgress switches back to a percentage.
+///////////////////////////////////////////////////////////////////////////////
+
+void Algorithm::showUnknownDuration ()
+{
+    updateRunTime();
+    MessageHandler::send<MessageCaluclationProgress>
+            (MessageCaluclationProgress::CALCULATION_DURATION_UNKNOWN);
+}
+
+
+//-----------------------------------------------------------------------------
+//                              Update the run time
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Write the elapsed time in seconds to the parameter "runtime"
+///
+/// The value is rounded to 0.1 s. Algorithms without this parameter are not
+/// affected. The function is cheap and may be called in every step.
+///////////////////////////////////////////////////////////////////////////////
+
+void Algorithm::updateRunTime ()
+{
+    const std::chrono::duration<double> elapsed =
+            std::chrono::steady_clock::now() - mStartTime;
+    const double runTime = std::floor(elapsed.count() * 10) / 10;
+    if (runTime == mRunTime) return;
+    mRunTime = runTime;
+    if (mParameters->hasDoubleParameter("runtime"))
+        mParameters->setDoubleParameter("runtime", runTime);
+}
+
+
+//-----------------------------------------------------------------------------
+//                    Compute metrics of the tuning curve
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Write a result rounded to 0.1 to the parameters, if it exists there
+///////////////////////////////////////////////////////////////////////////////
+
+void Algorithm::setResultParameter (const std::string &id, double value)
+{
+    if (mParameters->hasDoubleParameter(id))
+        mParameters->setDoubleParameter(id, std::floor(value * 10 + 0.5) / 10);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Compute metrics of the final tuning curve (root mean square, in cents)
+///
+/// - fifthDeviation: 3rd partial of the lower key against the 2nd partial of
+///   the upper key, compared with the equally tempered fifth.
+/// - octaveDeviation: 2nd partial of the lower key against the 1st partial of
+///   the upper key, compared with the beatless octave.
+/// - curveRoughness: deviation of a key from the straight line through its
+///   neighbours (second difference).
+///
+/// The lower key runs from A2 to A5. The partials are computed from the
+/// inharmonicity, so this function has to be called after the missing
+/// inharmonicity values have been extrapolated. Intervals without a valid
+/// inharmonicity are skipped. Algorithms without these parameters are not
+/// affected.
+///////////////////////////////////////////////////////////////////////////////
+
+void Algorithm::updateTuningMetrics ()
+{
+    auto cents = [] (double ratio) { return 1200.0 * std::log(ratio) / std::log(2.0); };
+
+    // Deviation of the computed pitch from equal temperament
+    auto pitch = [this,cents] (int k)
+    { return cents(mKeyboard[k].getComputedFrequency() / 440.0) - 100.0*(k-mKeyNumberOfA4); };
+
+    // Stretch of the n-th partial caused by the inharmonicity
+    auto stretch = [this,cents] (int k, int n)
+    {
+        const double B = mKeyboard[k].getMeasuredInharmonicity();
+        return 0.5 * cents((1+n*n*B)/(1+B));
+    };
+
+    auto isValid = [this] (int k)
+    {
+        return k >= 0 and k < mNumberOfKeys
+               and mKeyboard[k].getComputedFrequency() > 0
+               and mKeyboard[k].getMeasuredInharmonicity() > 0;
+    };
+
+    double fifths = 0, octaves = 0, roughness = 0;
+    int numberOfFifths = 0, numberOfOctaves = 0, numberOfTriples = 0;
+
+    for (int k = mKeyNumberOfA4-24; k <= mKeyNumberOfA4+12; ++k)
+    {
+        if (not isValid(k)) continue;
+        if (isValid(k+7))
+        {
+            const double d = pitch(k+7) + stretch(k+7,2) - pitch(k) - stretch(k,3);
+            fifths += d*d;
+            ++numberOfFifths;
+        }
+        if (isValid(k+12))
+        {
+            const double d = pitch(k+12) - pitch(k) - stretch(k,2);
+            octaves += d*d;
+            ++numberOfOctaves;
+        }
+        if (isValid(k-1) and isValid(k+1))
+        {
+            const double d = pitch(k-1) - 2*pitch(k) + pitch(k+1);
+            roughness += d*d;
+            ++numberOfTriples;
+        }
+    }
+
+    auto rms = [] (double sum, int n) { return n > 0 ? std::sqrt(sum/n) : 0.0; };
+    fifths = rms(fifths, numberOfFifths);
+    octaves = rms(octaves, numberOfOctaves);
+    roughness = rms(roughness, numberOfTriples);
+
+    setResultParameter("fifthDeviation", fifths);
+    setResultParameter("octaveDeviation", octaves);
+    setResultParameter("curveRoughness", roughness);
+    LogI("Tuning curve: fifths %lf, octaves %lf, roughness %lf cents (rms)",
+         fifths, octaves, roughness);
 }

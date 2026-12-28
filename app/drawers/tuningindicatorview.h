@@ -41,6 +41,10 @@
 class TuningIndicatorView : public StroboscopicViewAdapterForQt,
                             public TuningIndicatorDrawer
 {
+    // Required for translations: without this macro tr() uses the context of
+    // the base class and does not find the texts of this class.
+    Q_OBJECT
+
 public:
     TuningIndicatorView (QWidget *parent);
     virtual ~TuningIndicatorView() {}      ///< Empty virtual destructor.

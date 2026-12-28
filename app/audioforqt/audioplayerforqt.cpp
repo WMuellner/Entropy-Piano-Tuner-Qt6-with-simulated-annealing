@@ -97,7 +97,7 @@ void AudioPlayerForQt::exit() {
 }
 
 void AudioPlayerForQt::start() {
-  LogI("AudioPlayerForQt: QT audio device started");
+//  LogI("AudioPlayerForQt: QT audio device started");
   if (not mAudioSink) {
     LogI("AudioPlayerForQt: Audio device was not created and thus cannot be started.");
     return;
@@ -122,7 +122,7 @@ void AudioPlayerForQt::start() {
 }
 
 void AudioPlayerForQt::stop() {
-  LogI("AudioPlayerForQt: Stop Qt audio device");
+//  LogI("AudioPlayerForQt: Stop Qt audio device");
   if (not mAudioSink)
     return;
   mAudioSink->stop();
@@ -130,7 +130,7 @@ void AudioPlayerForQt::stop() {
 }
 
 void AudioPlayerForQt::suspendChanged(bool v) {
-  LogI("AudioPlayerForQt: suspendChanges");
+//  LogI("AudioPlayerForQt: suspendChanges");
   if (mAudioSink) {
     if (v) {
       mAudioSink->suspend();

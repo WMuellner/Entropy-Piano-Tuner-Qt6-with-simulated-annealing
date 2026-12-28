@@ -503,7 +503,7 @@ double FFTAnalyzer::getExpectedInharmonicity (double f)
 /// the recorded data. This estimate serves as a quality and consistency check.
 ///
 /// The function uses the frequency estimate that has been obtained before
-/// by determineFrequency. The frequency and inhamronicity is then optimized
+/// by determineFrequency. The frequency and inharmonicity is then optimized
 /// iteratively. This is achieved by minimizing the Renyi entropy of the
 /// collapsed peak according to the known inharmonicity formula.
 ///
@@ -514,6 +514,9 @@ double FFTAnalyzer::getExpectedInharmonicity (double f)
 
 double FFTAnalyzer::estimateInharmonicity (FFTDataPointer fftData, SpectrumType &spectrum, double f)
 {
+
+    mOptimalSuperposition.clear();    // <-- NEW: inserted here (claude.AI)
+
     // do not evaluate inharmonicity if parameters are invalid
     if (spectrum.size()==0 or f<20) return 0;
 

@@ -1,123 +1,191 @@
-# Entropy Piano Tuner (Qt6 Fork) – Technical Documentation
+# Algorithms of this fork
 
-> **PDF Version:** A formatted PDF version of this document including UI screenshots is available at [Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf](Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf).
+*[Deutsche Fassung](ALGORITHMS.de.md)*
 
-- **Author of Enhancements:** Walter Müllner (2026), based on original work by Haye Hinrichsen & Christoph Wick
-- **Upstream Base:** [Entropy-Piano-Tuner-Qt6](https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6) (ported to Qt 6.10+ / tested with Qt 6.12.0 & 6.12.1, MinGW-w64 15.1)
-- **Spectral Analysis:** [FFTW 3.3.11](https://www.fftw.org/download.html) (`thirdparty/fftw3`) using `qmake`
-- **Localization:** Full support across all 9 EPT languages (`de`, `en`, `es`, `fr`, `ko`, `pl`, `pt`, `ru`, `zh`)
-- **License:** GNU General Public License v3.0 (GPLv3)
+This file explains the calculation methods. The user interface is described in the [PDF documentation](Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf).
 
----
+## 1. What the entropy algorithms have in common
 
-## 1. Overview of Algorithmic Enhancements
+*Human Tuner* (section 2) and *Entropy minimizer* (section 3) prepare the data in the same way and use the same initial curve.
 
-The **Entropy Piano Tuner (EPT)** computes piano tunings by minimizing the Shannon entropy $H$ of the superposed logarithmic spectra of all keys stored in the accumulator (`mAccumulator`). This fork introduces two complementary optimization approaches:
+### 1.1 Preparing the recordings
 
-1. **`HumanTunerSA` (New Algorithm Plugin):** A multi-stage *Simulated Annealing* optimizer that emulates the workflow of a human piano tuner (temperament setting on D4–E5 $ightarrow$ anchored full-keyboard tuning $ightarrow$ free global reheating $ightarrow$ $T=0$ polishing) with automatic initial temperature calibration and temperature-coupled step sizes.
-2. **`EntropyMinimizer` (Enhanced Classic Algorithm):** Extends the original zero-temperature Monte Carlo optimizer with a *Staged tuning (temperament first)* mode and a dual cubic bounding envelope to prevent semitone jumps.
+The data are checked first. The calculation stops with a message if there are no data, if keys are missing or if values are implausible (frequency outside 20 to 20,000 Hz or *B* outside 0 to 1). The spectra are then normalised, cleaned, cut at low frequencies and weighted with a sound level filter (SPLA). Missing or uncertain inharmonicity values are filled in from the other keys.
 
----
+### 1.2 Initial curve
 
-## 2. New Algorithm: `HumanTunerSA` (Simulated Annealing)
+`ComputeInitialTuningCurve` computes a curve from the inharmonicity:
 
-Implemented in `humantunersa.h`, `humantunersa.cpp`, and `humantunersa.xml` under the name **"Human Tuner, with simulated annealing (D4–E5)"**.
+- **A3 to A5:** linear
+- **Treble:** mixture of the octave types 4:2 (30 %) and 2:1 (70 %)
+- **Bass:** mixture of the octave types 6:3 and 10:5
 
-### 2.1 Initialization and Dual Cubic Bounding Envelopes
+"4:2" means that the 4th partial of the lower key is compared with the 2nd partial of the upper key. A4 stays fixed in every calculation.
 
-Before stochastic optimization begins, `ComputeInitialTuningCurve()` constructs a physically informed initial stretch curve from the measured (and extrapolated) inharmonicity $B$ (defining a linear section between A3 and A5, then iteratively matching partials 4:2 / 2:1 in the treble and 6:3 / 10:5 in the bass).
+### 1.3 Permitted range
 
-To prevent the optimizer from locking onto adjacent semitones ($\pm 100$ cents) even if an inharmonicity measurement is noisy, `isPitchWithinBounds(keynumber, pitch)` enforces two cubic polynomial envelopes on every candidate move:
+Two limits apply at the same time, so that no key can settle in a wrong side minimum, for example a semitone away. Between the keys listed, the range follows a cubic curve.
 
-| Bounding Profile | A0 | A2 | A4 | A6 | A7 |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Hard ET Cap** (`getMaxDeviationFromET`) | ±65 ct | ±40 ct | ±25 ct | ±40 ct | ±65 ct |
-| **Tolerance Model: Strict** (Original EPT) | ±30 ct | ±15 ct | ±5 ct | ±15 ct | ±30 ct |
-| **Tolerance Model: Human Tuner** (Default) | ±35 ct | ±20 ct | ±12 ct | ±20 ct | ±35 ct |
-| **Tolerance Model: Wide** | ±45 ct | ±30 ct | ±20 ct | ±30 ct | ±45 ct |
+| Limit | A0 | A2 | A4 | A6 | A7 |
+|---|---|---|---|---|---|
+| Distance from equal temperament, always | ±65 ct | ±40 ct | ±25 ct | ±40 ct | ±65 ct |
+| Distance from initial curve: *Strict* | ±30 ct | ±15 ct | ±5 ct | ±15 ct | ±30 ct |
+| Distance from initial curve: *Human Tuner* | ±35 ct | ±20 ct | ±12 ct | ±20 ct | ±35 ct |
+| Distance from initial curve: *Wide* | ±45 ct | ±30 ct | ±20 ct | ±30 ct | ±45 ct |
 
-### 2.2 Automatic Calibration of Initial Temperature ($T_{	ext{start}}$)
+The *Entropy minimizer* always uses the *Strict* values. In *Human Tuner* the model can be selected. Entropy values can therefore be compared directly only if the limits are the same: wider limits allow lower values from the outset.
 
-At the start of each optimization stage, `runOptimizationStage()` dynamically calibrates $T_{	ext{start}}$ to match the specific spectral characteristics of the recorded piano:
+## 2. Human Tuner: simulated annealing
 
-1. It performs `calTrials = max(120, editableKeys * 4)` random single-key trial moves within `[-stepMaxInitial, +stepMaxInitial]` (3 cents for the central temperament, 8 cents globally).
-2. For all entropy-increasing moves ($\Delta H > 0$), the average uphill cost $\Delta H_{	ext{avg}} = 	ext{sumPosDeltaH} / 	ext{countPosDeltaH}$ is calculated.
-3. The starting temperature is calibrated to yield an initial uphill acceptance probability of approximately **38%** (with stopping threshold $T_{\min} = T_{	ext{start}} 	imes 10^{-4}$):
+Name in the program: *Human Tuner, with simulated annealing (B3-G5)*. Source code: `modules/algorithms/humantunersa`.
 
-$$T_{	ext{start}} = -rac{	ext{sumPosDeltaH} / 	ext{countPosDeltaH}}{\ln(0.38)} \quad (	ext{fallback: } 10^{-4} 	ext{ if } 	ext{countPosDeltaH} = 0)$$
+**Basic idea.** A method that accepts only improvements can get stuck in a local minimum. Simulated annealing therefore sometimes accepts a worse state at the beginning. How often it does so is determined by the *temperature*. It falls during the calculation until practically only improvements are accepted.
 
-### 2.3 Cooling Schedules and Temperature-Coupled Step Size
+### 2.1 Procedure
 
-The user-selectable `accuracy` parameter (*Cooling speed*) controls the geometric cooling factor $lpha$ (`T *= alpha`) and the number of Monte Carlo steps per temperature level (`stepsPerTemp = stepsMultiplier * editableKeys`):
+| Shown as *Current Stage* | What happens |
+|---|---|
+| Ready | No calculation yet, or the last one was stopped |
+| Preparing recorded spectra | Checking and preparing the recordings (1.1) |
+| Computing initial tuning curve | Computing the initial curve (1.2) |
+| 1. Annealing (all keys) | Cooling over all keys |
+| 2. Systematic final search (all keys) | Systematic search to finish |
+| Completed | Done |
 
-| Setting (`accuracy`) | Cooling Factor $lpha$ | Steps Multiplier | Steps / Temp (87 Keys) |
-| :--- | :---: | :---: | :---: |
-| **Fast (coarse)** (`low`) | `0.80` | `15` | 1,305 |
-| **Medium (balanced)** (`standard`) | `0.90` | `25` | 2,175 |
-| **Slow (thorough)** (`high`) | `0.95` | `40` | 3,480 |
+**Step 1, finding the scale.** Before cooling, the program tries random changes of single keys (four times as many as there are adjustable keys, at least 120, each 1 to 8 cents). The mean of all entropy increases becomes the scale for the temperature. The method thus adapts to the piano at hand.
 
-During cooling, the maximum mutation step size tapers linearly with the temperature ratio $	ext{ratio} = T / T_{	ext{phaseStart}}$ from `stepMax` down to **1 cent**:
+**Step 2, cooling.** The temperature falls exponentially from *start temperature × scale* to *0.008 × scale*. At the same time the largest permitted change per step falls evenly from 8 to 1 cent. Every change concerns one key. An increase of ΔH is accepted with probability exp(−ΔH/T). The best curve found so far is kept.
 
-$$	ext{currentMaxStep} = \max\left(1, 	ext{round}\left(1 + (	ext{stepMax} - 1) \cdot rac{T}{T_{	ext{phaseStart}}}ight)ight)$$
+**Step 3, systematic search.** Starting from the best curve, all permitted pitches are tested for every key, from A4 outwards. This is repeated until nothing changes any more (50 passes at most).
 
-A candidate move with $\Delta H = H_{	ext{new}} - H \ge 0$ is accepted via the Metropolis criterion if $	ext{rand}(0, 1) < \exp(-\Delta H / T)$. Both single-key fluctuations (a) and collective $\pm 1$-cent section shifts (b, weighted by `methodRatio` decaying by `0.995` per accepted shift) are combined. Unrecorded keys or keys with `getRecognitionQuality() < 0.15` are automatically skipped.
+**What was removed compared with the older version:** the separate "centre first" stage, the joint shifts of whole key ranges and the two reheating phases. In the measurements, the new version was no worse without these steps (section 6). The suffix "(B3-G5)" in the name still dates from the old version.
 
-### 2.4 Three-Stage Workflow and Reheating Architecture
+### 2.2 Settings
 
-In `HumanTunerSA::minimizeEntropy()`, optimization runs across three sequential stages exposed via the live read-only parameter `phase` (*Current Stage*):
+| Setting | Values | Effect |
+|---|---|---|
+| **Cooling speed** | Fast (coarse), **Medium (balanced)**, Slow (thorough) | 400, 1,200 or 4,800 steps per adjustable key. More steps take longer and search more thoroughly |
+| **Start temperature** | 0.1 to 0.5, default **0.1**, arrow step 0.05 | See 2.3 |
+| **Tolerance model** | Strict, **Human Tuner**, Wide | Permitted distance from the initial curve, see 1.3 |
+| **Seed** | 0 to 999999, default **0** | 0: a new random sequence for every calculation. Any other number: repeatable result for the same data and settings |
 
-| Stage / Phase ID | Active Keys | Accumulator | Algorithmic Parameters & Purpose |
-| :--- | :--- | :--- | :--- |
-| **Stage 1: Temperament**<br>`temp_sa` $ightarrow$ `temp_polish` | D4–E5 (15 keys, `A4 ± 7`, A4 fixed) | Isolated (D4–E5 only) | `tempFactor = 1.00`, `stepMax = 3 ct`, single-key moves only (`methodRatio = 0.0`), followed by $T=0$ polishing. Establishes a clean central temperament free from bass/treble interference. |
-| **Stage 2: Global SA**<br>`global_sa` | All 88 keys, with **D4–E5 locked** | Full (all 88 keys) | `tempFactor = 1.00`, `stepMax = 8 ct`, `initialMethodRatio = 0.45`, no intermediate polishing. Tunes bass and treble consistently against the anchored center. |
-| **Stage 3: Reheating & Polishing**<br>`global_reheat1`<br>`global_reheat2`<br>`global_polish` | All 88 keys (**D4–E5 unlocked**, A4 fixed) | Full (all 88 keys) | Two-step global reheating:<br>• `global_reheat1`: `tempFactor = 0.85`, `stepMax = 6 ct`, `methodRatio = 0.45`<br>• `global_reheat2`: `tempFactor = 0.25`, `stepMax = 3 ct`, `methodRatio = 0.15`<br>• `global_polish`: Deterministic 1-cent fine balancing at $T = 0$. |
+Defaults are printed in bold.
 
----
+### 2.3 Which start temperature?
 
-## 3. Classic Algorithm Enhancement: Staged Tuning
+- **Cool (0.1):** the calculation stays close to the initial curve. The result is more even, and repeated calculations differ less.
+- **Warm (0.4 to 0.5):** the calculation searches further. The entropy can become slightly lower, but the curve is less even.
 
-The original zero-temperature optimizer (`entropyminimizer.cpp` / `entropyminimizer.xml`) has been extended with the boolean option `stagedTuning` (**"Staged tuning (temperament first)"**):
+For orientation: at the beginning, an average increase in entropy is accepted with a probability of about 0.005 % at 0.1, and about 13.5 % at 0.5.
 
-- **Classic Mode (`stagedTuning = false`):** Optimizes all keys simultaneously in a single zero-temperature Monte Carlo pass (`runZeroTempStage`).
-- **Staged Tuning Mode (`stagedTuning = true`):** Splits the zero-temperature optimization into three sequential phases:
-  1. **Phase 1 (Isolated Temperament D4–E5):** Optimizes only the 15 keys around A4 (`mKeyNumberOfA4 - 7` to `+ 7`) using an isolated accumulator (`fullAccumulator = false`), disabled section shifts (`methodRatio = 0.0`), and a $5	imes$ convergence budget (`stage1Steps = stepsToFinish * 5` or `500`).
-  2. **Phase 2 (Anchored Full-Keyboard Tuning):** Switches to the full 88-key accumulator while locking D4–E5 (`lockMinKey` to `lockMaxKey`), aligning bass and treble partials with the central temperament.
-  3. **Phase 3 (Unconstrained Global Fine-Tuning):** Unlocks D4–E5 and performs a final global zero-temperature pass across all keys.
+### 2.4 Why it is faster
 
----
+Changing one key affects only part of the common spectrum. Previously the entropy was still computed over the whole spectrum every time; now only the changed part is computed. In addition, the display is updated at most ten times per second. Every 10,000 steps the common spectrum is rebuilt so that rounding errors cannot accumulate.
 
-## 4. Localization, System, UI, and Audio Improvements
+## 3. Entropy minimizer
 
-### 4.1 Complete Multi-Language Support (9 Languages)
+The original algorithm of the program. Source code: `modules/algorithms/entropyminimizer`. It has three modes of operation.
 
-All newly added algorithms, parameters, descriptions, stage indicators (*Current Stage*), and UI controls have been translated across all **9 languages supported by Entropy Piano Tuner** (`humantunersa.xml`, `entropyminimizer.xml`, and Qt translation files):
+### 3.1 Classic (default)
 
-| Code | Language (UI Menu) | `HumanTunerSA` (Algorithm Name) | `Staged Tuning` (Parameter) |
-| :--- | :--- | :--- | :--- |
-| `en` | English (Default) | Human Tuner, with simulated annealing (D4–E5) | Staged tuning (temperament first) |
-| `de` | Deutsch | Klavierstimmer-Modus, mit simulierter Abkühlung (D4–E5) | Mehrstufiges Stimmen (zuerst Temperierung) |
-| `es` | Español | Afinador humano, con recocido simulado (D4–E5) | Afinación por etapas (primero el temperamento) |
-| `fr` | Français | Accordeur humain, avec recuit simulé (D4–E5) | Accordage par étapes (tempérament d'abord) |
-| `ko` | 한국어 | 휴먼 튜너, 담금질 기법 적용 (D4-E5) | 단계별 조율 (음률 우선) |
-| `pl` | Polski | Stroiciel ludzki, z symulowanym wyżarzaniem (D4–E5) | Strojenie etapowe (najpierw temperacja) |
-| `pt` | Português | Afinador humano, com recozimento simulado (D4–E5) | Afinação por etapas (temperamento primeiro) |
-| `ru` | Русский | Настройщик (человек), с имитацией отжига (D4–E5) | Поэтапная настройка (сначала темперация) |
-| `zh` | 中文 / 中国 | 人工调音师，模拟退火算法 (D4–E5) | 分阶段调音（优先律制） |
+The program randomly changes single keys by up to ±10 cents or shifts a whole range of keys by ±1 cent. Only changes that lower the entropy are kept. The calculation ends when no improvement has been found for long enough.
 
-### 4.2 Non-Modal Algorithm Dialog with "Apply" Button & Live Monitoring
+### 3.2 Staged tuning (temperament first)
 
-The algorithm configuration dialog (*Info of algorithm*) now includes an **Apply** button and can remain open while a calculation is running. Parameter changes can be applied immediately without closing the window, enabling real-time observation of the decreasing **Entropy** (as well as live **Temperature** updates every 200–300 ms and the active **Current Stage** in *Human Tuner SA*).
+The random search runs in three stages:
 
-### 4.3 FFTW 3.3.11 Integration (Qt 6.12 / `qmake`)
+1. **Temperament:** only B3 to G5 (A4 ± 10 keys), using only the spectra of these keys and no range shifts
+2. **Bass and treble:** all spectra count, the centre is locked
+3. **Fine tuning:** all keys are free again
 
-The Fast Fourier Transform backend has been updated to **FFTW 3.3.11** and integrated under `thirdparty/fftw3` for the `qmake` build pipeline (tested on Windows with Qt 6.12.0 / 6.12.1 and embedded MinGW-w64 15.1).
+The older documentation gave the range as D4 to E5. In the current source code it is B3 to G5.
 
-### 4.4 Tuning Curve Scaling (±60, ±75, ±100 Cents) and Dual Cent Scale
+### 3.3 Systematic search (without random numbers)
 
-- Added vertical **cent scales on both left and right axes** of the tuning curve plot.
-- Added a **Tuning curve range** option under *Options $ightarrow$ Environment $ightarrow$ General* to scale the vertical axis between **±60 Cent**, **±75 Cent**, and **±100 Cent**.
+The program starts next to A4 and proceeds outwards, alternating between both sides. For every key it tests all permitted pitches in steps of one cent and keeps the best one. This is repeated until a whole pass brings no change, but 50 times at most. With the test file (section 6) it took four passes.
 
-### 4.5 Audio Settings Fix and Microphone Input Level Meter Reset
+The same recording always gives the same result. *Calculation accuracy*, *Seed* and *Staged tuning* have no effect in this mode and are greyed out in the dialog. The number of passes is not known in advance, so the bar only shows that the calculation is running.
 
-- **Audio Settings Restoration:** Fixed Qt6 Audio API initialization issues so that input/output devices and sampling rates (e.g., `44100` Hz) under *Options $ightarrow$ Audio* can be selected and saved reliably again.
-- **Microphone Input Level Meter:** Fixed the input level bar in *Volume control* so that it cleanly resets to **0** when the microphone input is deactivated instead of freezing at its last measured value.
+### 3.4 Settings
+
+| Setting | Values | Effect |
+|---|---|---|
+| **Calculation accuracy** | Low, **Standard**, High, Infinite | How long the search continues without an improvement (threshold 50, 100, 150). *Infinite* runs until it is stopped |
+| **Seed** | 0 to 999999, default **0** | As for Human Tuner |
+| **Staged tuning** | **off** / on | See 3.2 |
+| **Systematic search** | **off** / on | See 3.3 |
+
+## 4. Other algorithms
+
+**Pitch Raise** produces an approximate tuning curve, as needed to raise a badly out-of-tune piano roughly at first. The inharmonicity in bass and treble is approximated separately by one straight line each (on a logarithmic scale). At least two recorded keys in each of the two sections are enough. There are no settings. Here, too, the target is not set by the algorithm but by the concert pitch in the piano data sheet. How far single keys have to be overpulled is shown in *Tune* mode, whichever algorithm was used, as soon as the piano deviates from the target by more than 5 cents on average. Enough keys have to be measured there, with no more than seven missing keys in a row.
+
+**Reset to recording** uses the recorded pitches as the tuning curve, converted to A4 = 440 Hz. In the selection list it currently appears, misleadingly, as *Example algorithm*. Its two settings have no effect (section 7).
+
+## 5. Result fields and figures
+
+After a calculation the algorithm dialog shows results. These fields cannot be edited and look different from the settings. A value of 0 means that there is no result yet. The three figures at the end of the list therefore stay at 0 during the calculation and are filled in only when it has finished.
+
+| Field | Meaning | In |
+|---|---|---|
+| **Entropy** | Current value of the entropy, updated continuously | both |
+| **Temperature** | Current temperature of the cooling | Human Tuner |
+| **Current Stage** | See 2.1 | Human Tuner |
+| **Run time (s)** | Computing time in seconds, rounded to 0.1 s | both |
+| **Fifths: deviation (cents)** | Average deviation of the fifths from the **equal-tempered** fifth. The 3rd partial of the lower key is compared with the 2nd partial of the upper key. Smaller means more even fifths | both |
+| **Octaves: deviation (cents)** | Average deviation of the octaves from the **beatless** octave (2nd partial of the lower key equals 1st partial of the upper key) | both |
+| **Curve roughness (cents)** | How much the curve jumps from key to key. Smaller means smoother | both |
+
+"Average" means the root mean square. The three figures cover lower keys from A2 to A5 and are rounded to 0.1 cent.
+
+> **Not a quality rating.** These figures describe the curve, they do not rate the sound. They are computed from the tuning curve and the measured inharmonicity, so they are uncertain for poor recordings. A perfectly equal-tempered curve would have a roughness of 0 without fitting the piano any better.
+
+## 6. Measurements
+
+**Conditions:** a single piano recording with 85 keys. Unless stated otherwise, only the computing part of the program was run, compiled under Linux with optimisation switched on. Other pianos and computers will give other values. The calculation was measured, not the sound.
+
+**Human Tuner, old and new version** (Medium, tolerance model Human Tuner, new version with start temperature 0.1; mean of 16 seeds):
+
+| Version | Entropy | Curve roughness | Time, computing part only |
+|---|---|---|---|
+| old, several stages with reheating | 6.5723 | 16.8 ct | 46 s |
+| new, one cooling run and systematic search | 6.5686 | 8.4 ct | 2.6 s |
+
+**Influence of the start temperature** (Medium, Human Tuner; mean of 40 seeds):
+
+| Start temperature | Entropy | Curve roughness |
+|---|---|---|
+| 0.1 | 6.5691 | 8.4 ct |
+| 0.2 | 6.5664 | 12.2 ct |
+| 0.4 | 6.5656 | 15.4 ct |
+| 0.5 | 6.5667 | 15.9 ct |
+
+**Entropy minimizer** (narrow limits, so not directly comparable with the values above):
+
+| Mode | Entropy |
+|---|---|
+| classic, accuracy *Low*, mean of 16 seeds | 6.620 |
+| systematic search, always the same | 6.591 |
+
+**In the complete program** (Windows, release build, the same recording with 85 keys, one calculation each; the run time covers the whole calculation including preparation):
+
+| Algorithm | Entropy | Run time | Fifths | Octaves | Roughness |
+|---|---|---|---|---|---|
+| Human Tuner, default settings | 6.5702 | 24 s | 4.4 ct | 4.4 ct | 6.8 ct |
+| Entropy minimizer, systematic search | 6.5915 | 17.1 s | 2.7 ct | 3.4 ct | 4.9 ct |
+
+The run time in the program is thus much longer than the time of the computing part alone. The old version was not measured in the complete program for comparison.
+
+In these measurements a lower entropy did **not** mean that fifths and octaves became more accurate in computation.
+
+## 7. Known limitations
+
+- The name of *Human Tuner* still contains "(B3-G5)", and the description of the cooling speed still mentions "steps per temperature". Neither fits the present method.
+- *Reset to recording* appears as *Example algorithm* with a wrong description and two settings without effect.
+- The Chinese label of *Staged tuning* is wrong.
+- The hint "Press the button to start the calculation" never appears.
+- In the CSV export the computed frequency always refers to A4 = 440 Hz, while the tuned frequency is given as measured. With a different concert pitch the two values in Hz can therefore not be compared directly.
+- The new translations have not been checked by native speakers yet.
+- On very small display areas the numbers of the cent scale can overlap.
+- The built-in tutorial still describes an older state of the program. The update check has no address configured and therefore does not report new versions.
+- The extensions were built and used in the complete program under **Windows**. For Linux, macOS and Android there is no confirmed build of this state yet.
+

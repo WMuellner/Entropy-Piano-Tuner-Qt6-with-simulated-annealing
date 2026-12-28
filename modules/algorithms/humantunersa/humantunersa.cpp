@@ -42,6 +42,10 @@
 
 ALGORITHM_CPP_START(humantunersa)
 
+/// Lowest temperature of the simulated annealing, relative to the mean
+/// entropy increase of a random change of the initial tuning curve
+static const double TemperatureEnd = 0.008;
+
 //-----------------------------------------------------------------------------
 //                             Constructor
 //-----------------------------------------------------------------------------
@@ -56,10 +60,7 @@ HumanTunerSA::HumanTunerSA(const Piano &piano,
     Algorithm(piano, description),
     mAccumulator(NumberOfBins),
     mPitch(mNumberOfKeys),
-    mInitialPitch(mNumberOfKeys),
-    mRecalculateEntropy(false),
-    mRecalculateKey(-1),
-    mRecalculateFrequency(0)
+    mInitialPitch(mNumberOfKeys)
 {
     // Define cutoffs for the logarithmic spectra
     // In order to be able to shift them up and down by up to one half tone,
@@ -85,6 +86,8 @@ HumanTunerSA::HumanTunerSA(const Piano &piano,
 
 void HumanTunerSA::algorithmWorkerFunction()
 {
+    mParameters->setStringParameter("phase", "preparing");
+
     // show initially a horizontal tuning curve
     for (int k=0; k<mNumberOfKeys; k++)
     {
@@ -98,6 +101,7 @@ void HumanTunerSA::algorithmWorkerFunction()
     if (success)
     {
         LogI("Compute initial condition");
+        mParameters->setStringParameter("phase", "initial_curve");
         ComputeInitialTuningCurve();
 
         msleep(500);
@@ -107,8 +111,16 @@ void HumanTunerSA::algorithmWorkerFunction()
 
         LogI("Start entropy minimization");
         minimizeEntropy();
+        updateTuningMetrics();
 
         LogI("CalculationManager: Stop calculation");
+    }
+
+    // Stopped before the end: do not keep showing the last stage
+    if (mParameters->getStringParameter("phase") != "done")
+    {
+        mParameters->setStringParameter("phase", "ready");
+        mParameters->setDoubleParameter("temperature", 0.0);
     }
 }
 
@@ -139,12 +151,14 @@ void HumanTunerSA::handleMessage(MessagePtr m)
             auto message(std::static_pointer_cast<MessageChangeTuningCurve>(m));
             double f = message->getFrequency();
             int keynumber = message->getKeyNumber();
-            if (keynumber>=0) if (f != mKeyboard[keynumber].getComputedFrequency())
+            // The algorithm also receives its own messages. Only react to the user.
+            if (message->isManual() and keynumber>=0 and keynumber<mNumberOfKeys)
             {
                 LogI ("Manual change of tuning curve during computation");
-                mRecalculateEntropy = true;
-                mRecalculateFrequency = f;
-                mRecalculateKey = keynumber;
+                {
+                    std::lock_guard<std::mutex> lock(mManualChangesMutex);
+                    mManualChanges[keynumber] = f;
+                }
 #if CONFIG_ENABLE_XMGRACE
                 writeSpectrum(keynumber,"modified",mPitch[keynumber]-getRecordedPitchET440(keynumber));
 #endif // CONFIG_ENABLE_XMGRACE
@@ -366,6 +380,50 @@ void HumanTunerSA::modifySpectralComponent (int keynumber,
 
 
 //-----------------------------------------------------------------------------
+//                 Apply pending manual changes made by the user
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Apply pending manual changes of the tuning curve
+///
+/// Values outside of the allowed bounds are moved to the nearest allowed
+/// value. Changes of keys that are not editable at the moment are discarded.
+/// In all cases the displayed curve is set to the value actually used.
+/// \param isKeyEditable : Function telling whether a key may be changed
+/// \return True if at least one pitch was changed
+///////////////////////////////////////////////////////////////////////////////
+
+bool HumanTunerSA::applyManualChanges(const std::function<bool(int)> &isKeyEditable)
+{
+    std::map<int,double> changes;
+    {
+        std::lock_guard<std::mutex> lock(mManualChangesMutex);
+        changes.swap(mManualChanges);
+    }
+
+    bool changed = false;
+    for (const auto &change : changes)
+    {
+        const int keynumber = change.first;
+        if (isKeyEditable(keynumber))
+        {
+            const int oldpitch = mPitch[keynumber];
+            int pitch = getPitchET440(keynumber, change.second);
+            while (pitch != oldpitch and not isPitchWithinBounds(keynumber, pitch))
+                pitch += (pitch < oldpitch ? 1 : -1);
+            if (pitch != oldpitch)
+            {
+                modifySpectralComponent(keynumber, pitch);
+                changed = true;
+            }
+        }
+        updateTuningcurve(keynumber);
+    }
+    return changed;
+}
+
+
+//-----------------------------------------------------------------------------
 //                          Set all spectral components
 //-----------------------------------------------------------------------------
 
@@ -375,7 +433,8 @@ void HumanTunerSA::setAllSpectralComponents ()
     for (int k=0; k<mNumberOfKeys; ++k)
     {
         Key &key = mKeys[k];
-        SpectrumType spectrum = key.getSpectrum();
+//        SpectrumType spectrum = key.getSpectrum();
+		SpectrumType &spectrum = key.getSpectrum();		// claude.ai
         int  recorded_pitch  = getRecordedPitchET440AsInt(k);
         int pitchdiff = mPitch[k] - recorded_pitch;
 
@@ -500,8 +559,15 @@ int HumanTunerSA::getTolerance (int keynumber)
     const double b1 = (-toleranceA0+4*toleranceA2-3*toleranceA4)/55296.0;
     const double a2 = (-19*toleranceA4+27*toleranceA6-8*toleranceA7)/5184.0;
     const double b2 = (5*toleranceA4-9*toleranceA6+4*toleranceA7)/62208.0;
+
     int dkey = keynumber - mKeyNumberOfA4;
     return MathTools::roundToInteger(dkey<0 ? f(a1,b1,dkey) : f(a2,b2,dkey));
+
+//	Suggestion by claude.ai to prevent high notes from "breaking away"
+//	int dkey = keynumber - mKeyNumberOfA4;      // already there
+//	int tol = MathTools::roundToInteger(dkey<0 ? f(a1,b1,dkey) : f(a2,b2,dkey));
+//	if (dkey >= 24) tol = std::min(tol, 10);    // from A6 upwards at most ±10 cents
+//	return tol;
 }
 
 //-----------------------------------------------------------------------------
@@ -577,403 +643,369 @@ bool HumanTunerSA::isPitchWithinBounds(int keynumber, int pitch)
 /// \brief Compute the entropy of the current normalized accumulator content
 /// \return Numerical value of the entropy
 ///////////////////////////////////////////////////////////////////////////////
+//
+// double HumanTunerSA::computeEntropy()
+// {
+//     SpectrumType copy(mAccumulator);            // get a local copy of the accumulator
+//     MathTools::normalize(copy);                 // normalize it
+//     return MathTools::computeEntropy(copy);     // return Shannon entropy
+// }
+// 
+// Before: copy the accumulator, normalize the copy (divide each value by the sum S: p = a/S), then compute H = −Σ p·ln p.
+// Now: insert p = a/S into the formula and rearrange it:
+// H = −Σ (a/S)·ln(a/S) = ln S − (Σ a·ln a) / S
+// This only needs the two sums S and T = Σ a·ln a, which are obtained in a single pass. Copy and normalization are no longer needed.
+
+// ========== NEW: (claude.ai)
 
 double HumanTunerSA::computeEntropy()
 {
-    SpectrumType copy(mAccumulator);            // get a local copy of the accumulator
-    MathTools::normalize(copy);                 // normalize it
-    return MathTools::computeEntropy(copy);     // return Shannon entropy
+    double S = 0, T = 0;    // S = sum of a, T = sum of a*ln(a)
+    for (double a : mAccumulator)
+        if (a > 0) { S += a; T += a * std::log(a); }
+    EptAssert(S > 0, "Accumulator is empty");
+    return std::log(S) - T / S;
 }
+
+
+//-----------------------------------------------------------------------------
+//          Entropy of a changed key, computed only where the sum changes
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Find the non-vanishing sections of all preprocessed spectra
+///
+/// Most of the bins are zero after the preprocessing. Sections separated by
+/// short gaps are merged.
+///////////////////////////////////////////////////////////////////////////////
+
+void HumanTunerSA::findSpectralSections()
+{
+    const int maxGap = 24;
+    mSections.assign(mNumberOfKeys, std::vector<Section>());
+    for (int k = 0; k < mNumberOfKeys; ++k)
+    {
+        SpectrumType &spectrum = mKeys[k].getSpectrum();
+        std::vector<Section> &sections = mSections[k];
+        for (int m = 0; m < NumberOfBins; ++m)
+        {
+            if (getElement(spectrum, m) <= 0) continue;
+            if (not sections.empty() and m - sections.back().end < maxGap) sections.back().end = m + 1;
+            else sections.push_back({m, m + 1});
+        }
+    }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Compute accumulator and entropy from scratch
+///
+/// Called regularly, so that rounding errors cannot accumulate.
+/// \return Entropy
+///////////////////////////////////////////////////////////////////////////////
+
+double HumanTunerSA::resetEntropy()
+{
+    setAllSpectralComponents();
+    mEntropyTerms.assign(NumberOfBins, 0);
+    mIntensitySum = 0;
+    mEntropyTermSum = 0;
+    for (int m = 0; m < NumberOfBins; ++m)
+    {
+        const double a = mAccumulator[m];
+        if (a <= 0) continue;
+        mEntropyTerms[m] = a * std::log(a);
+        mIntensitySum += a;
+        mEntropyTermSum += mEntropyTerms[m];
+    }
+    EptAssert(mIntensitySum > 0, "Accumulator is empty");
+    return std::log(mIntensitySum) - mEntropyTermSum / mIntensitySum;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Compute the entropy as if a key had another pitch
+///
+/// Only the bins affected by the change are computed. Nothing is changed
+/// until acceptTrial() is called.
+/// \param keynumber : Number of the key
+/// \param pitch : Pitch to be tested
+/// \return Entropy with this pitch
+///////////////////////////////////////////////////////////////////////////////
+
+double HumanTunerSA::computeTrialEntropy(int keynumber, int pitch)
+{
+    const SpectrumType &spectrum = mKeys[keynumber].getSpectrum();
+    const int recorded = getRecordedPitchET440AsInt(keynumber);
+    const int oldshift = mPitch[keynumber] - recorded;
+    const int newshift = pitch - recorded;
+    const int minshift = std::min(oldshift, newshift);
+    const int maxshift = std::max(oldshift, newshift);
+
+    auto element = [&spectrum, this](int m)
+    { return (m > mLowerCutoff and m < mUpperCutoff ? spectrum[m] : 0.0); };
+
+    mTrialKey = keynumber;
+    mTrialPitch = pitch;
+    mTrialIntensitySum = mIntensitySum;
+    mTrialTermSum = mEntropyTermSum;
+    mTrialSections.clear();
+    mTrialIntensities.clear();
+    mTrialTerms.clear();
+
+    int done = 0;       // shifted sections may overlap: count every bin only once
+    for (const Section &section : mSections[keynumber])
+    {
+        const int begin = std::max(done, section.begin + minshift);
+        const int end = std::min(NumberOfBins, section.end + maxshift);
+        if (begin >= end) continue;
+        done = end;
+        mTrialSections.push_back({begin, end});
+        for (int m = begin; m < end; ++m)
+        {
+            double a = mAccumulator[m] - element(m - oldshift) + element(m - newshift);
+            if (a < 1E-18) a = 0;       // rounding error of an empty bin
+            const double term = (a > 0 ? a * std::log(a) : 0);
+            mTrialIntensitySum += a - mAccumulator[m];
+            mTrialTermSum += term - mEntropyTerms[m];
+            mTrialIntensities.push_back(a);
+            mTrialTerms.push_back(term);
+        }
+    }
+    return std::log(mTrialIntensitySum) - mTrialTermSum / mTrialIntensitySum;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Take over the pitch tested by the last call of computeTrialEntropy()
+///////////////////////////////////////////////////////////////////////////////
+
+void HumanTunerSA::acceptTrial()
+{
+    size_t i = 0;
+    for (const Section &section : mTrialSections)
+    {
+        for (int m = section.begin; m < section.end; ++m, ++i)
+        {
+            mAccumulator[m] = mTrialIntensities[i];
+            mEntropyTerms[m] = mTrialTerms[i];
+        }
+    }
+    mIntensitySum = mTrialIntensitySum;
+    mEntropyTermSum = mTrialTermSum;
+    mPitch[mTrialKey] = mTrialPitch;
+}
+
+
+//-----------------------------------------------------------------------------
+//                       Information shown during the calculation
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Check whether a key may be changed: A4 is fixed
+///////////////////////////////////////////////////////////////////////////////
+
+bool HumanTunerSA::isKeyEditable(int k)
+{
+    return k != mKeyNumberOfA4 and mKeys[k].isRecorded();
+}
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Show tuning curve and entropy, at most ten times per second
+///
+/// The annealing changes the curve much faster than it can be drawn.
+/// \param H : Current entropy
+/// \param force : Show the values in any case
+///////////////////////////////////////////////////////////////////////////////
+
+void HumanTunerSA::showCurrentState(double H, bool force)
+{
+    const auto now = std::chrono::steady_clock::now();
+    if (not force and now - mLastDisplay < std::chrono::milliseconds(100)) return;
+    mLastDisplay = now;
+    updateTuningcurve();
+    mParameters->setDoubleParameter("entropy", H);
+}
+
+
+//-----------------------------------------------------------------------------
+//                           Simulated annealing
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Simulated annealing of all keys with a single cooling run
+///
+/// Changes of single keys are accepted if the entropy decreases, or with the
+/// probability exp(-dH/T) if it increases by dH. The temperature T decreases
+/// exponentially, the maximal step size linearly from 8 cents to 1 cent.
+/// The scale of T is the mean entropy increase measured at the beginning,
+/// so it adapts itself to the piano. A higher start temperature would destroy
+/// the initial curve. The start temperature relative to this scale is a
+/// parameter: higher values can lower the entropy slightly, but the
+/// curve becomes less even.
+/// \param generator : Random number generator
+///////////////////////////////////////////////////////////////////////////////
+
+void HumanTunerSA::runAnnealing(std::mt19937 &generator)
+{
+    const int maxStep = 8;              // in cents
+    const int stepsUntilReset = 10000;  // avoids the accumulation of rounding errors
+
+    std::vector<int> keys;
+    for (int k = 0; k < mNumberOfKeys; ++k)
+        if (isKeyEditable(k)) keys.push_back(k);
+    if (keys.empty()) return;
+
+    std::uniform_int_distribution<size_t> keydist(0, keys.size() - 1);
+    std::uniform_real_distribution<double> probdist(0.0, 1.0);
+    auto randomStep = [&generator, &probdist](int maximum)
+    {
+        const int step = std::uniform_int_distribution<int>(1, maximum)(generator);
+        return probdist(generator) < 0.5 ? -step : step;
+    };
+
+    // Number of steps depending on the accuracy
+    const std::string accuracy = mParameters->getStringParameter("accuracy");
+    const int stepsPerKey = (accuracy == "low" ? 400 : accuracy == "high" ? 4800 : 1200);
+    const int steps = stepsPerKey * static_cast<int>(keys.size());
+
+    const double temperatureStart = std::max(0.1, std::min(0.5,
+                mParameters->getDoubleParameter("startTemperature")));
+
+    double H = resetEntropy();
+
+    // Measure the mean entropy increase of a random change
+    double increase = 0;
+    int increases = 0;
+    const int trials = std::max(120, 4 * static_cast<int>(keys.size()));
+    for (int trial = 0; trial < trials; ++trial)
+    {
+        const int keynumber = keys[keydist(generator)];
+        const int pitch = mPitch[keynumber] + randomStep(maxStep);
+        if (not isPitchWithinBounds(keynumber, pitch)) continue;
+        const double deltaH = computeTrialEntropy(keynumber, pitch) - H;
+        if (deltaH <= 0) continue;
+        increase += deltaH;
+        ++increases;
+    }
+    const double scale = (increases > 0 ? increase / increases : 1e-3);
+    const double cooling = std::pow(TemperatureEnd / temperatureStart, 1.0 / steps);
+    double T = temperatureStart * scale;
+    LogI("Annealing: H=%lf, T=%e ... %e, %d steps", H, T, TemperatureEnd * scale, steps);
+
+    std::vector<int> bestPitch = mPitch;
+    double bestH = H;
+    int shownPermille = -1;
+
+    for (int step = 0; step < steps and not terminateThread(); ++step, T *= cooling)
+    {
+        const int permille = static_cast<int>(1000.0 * step / steps);
+        if (permille != shownPermille)
+        {
+            shownPermille = permille;
+            showCalculationProgress(permille / 1000.0);
+            mParameters->setDoubleParameter("temperature", T);
+        }
+        showCurrentState(H);
+
+        if (applyManualChanges([this](int k) { return isKeyEditable(k); }))
+        {
+            H = bestH = resetEntropy();
+            bestPitch = mPitch;
+        }
+        else if (step % stepsUntilReset == 0) H = resetEntropy();
+
+        const int keynumber = keys[keydist(generator)];
+        const int stepsize = std::max(1, MathTools::roundToInteger(
+                                          1 + (maxStep - 1) * (1 - static_cast<double>(step) / steps)));
+        const int pitch = mPitch[keynumber] + randomStep(stepsize);
+        if (not isPitchWithinBounds(keynumber, pitch)) continue;
+
+        const double Hnew = computeTrialEntropy(keynumber, pitch);
+        if (Hnew < H or probdist(generator) < std::exp((H - Hnew) / T))
+        {
+            acceptTrial();
+            H = Hnew;
+            if (H < bestH)
+            {
+                bestH = H;
+                bestPitch = mPitch;
+            }
+        }
+    }
+
+    // Continue with the best curve found
+    mPitch = bestPitch;
+    showCurrentState(resetEntropy(), true);
+}
+
+
+//-----------------------------------------------------------------------------
+//                       Systematic search as final step
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Test all allowed pitches of each key until nothing changes any more
+///
+/// The keys are processed from A4 outwards. Afterwards no change of a single
+/// key can decrease the entropy.
+///////////////////////////////////////////////////////////////////////////////
+
+void HumanTunerSA::runFinalSearch()
+{
+    const int maxPasses = 50;           // safety limit, a few passes are typical
+    const double minImprovement = 1e-9; // ignore differences caused by rounding
+
+    std::vector<int> order;
+    for (int distance = 1; distance < mNumberOfKeys; ++distance)
+    {
+        for (int k : {mKeyNumberOfA4 + distance, mKeyNumberOfA4 - distance})
+            if (k >= 0 and k < mNumberOfKeys and isKeyEditable(k)) order.push_back(k);
+    }
+
+    double H = resetEntropy();
+    bool changed = true;
+    for (int pass = 1; pass <= maxPasses and changed and not terminateThread(); ++pass)
+    {
+        changed = false;
+        H = resetEntropy();
+        for (int keynumber : order)
+        {
+            if (terminateThread()) break;
+            updateRunTime();
+            if (applyManualChanges([this](int k) { return isKeyEditable(k); }))
+            {
+                H = resetEntropy();
+                changed = true;
+            }
+
+            const int center = MathTools::roundToInteger(mInitialPitch[keynumber]);
+            const int range = getTolerance(keynumber) + 1;
+            int bestpitch = mPitch[keynumber];
+            double bestH = H;
+            for (int pitch = center - range; pitch <= center + range; ++pitch)
+            {
+                if (pitch == mPitch[keynumber] or not isPitchWithinBounds(keynumber, pitch)) continue;
+                const double Hnew = computeTrialEntropy(keynumber, pitch);
+                if (Hnew < bestH - minImprovement)
+                {
+                    bestH = Hnew;
+                    bestpitch = pitch;
+                }
+            }
+            if (bestpitch != mPitch[keynumber])
+            {
+                H = computeTrialEntropy(keynumber, bestpitch);
+                acceptTrial();
+                changed = true;
+            }
+            showCurrentState(H);
+        }
+        LogI("Final search: pass %d finished, H=%lf", pass, H);
+    }
+    showCurrentState(resetEntropy(), true);
+}
+
 
 //-----------------------------------------------------------------------------
 //               Entropy minimization (the very center of the EPT)
-//-----------------------------------------------------------------------------
-
-///////////////////////////////////////////////////////////////////////////////
-/// \brief Entropy minimizer
-///
-/// This function is probably the most important one in the EPT. Here the
-/// Monte Carlo process is carried out in order to minize the entropy of
-/// the superposed spectra.
-///
-/// We have here a so-called zero-temperature Monte Carlo algorithm. This means
-/// that a move is accepted if the entropy goes down and rejected otherwise.
-/// The fluctuations are in principle arbitrary. Here we consider two types of
-/// fluctuations. (a) select a key and vary its pitch randomly, and (b)
-/// select a key and vary all pitches either to the left or to the right
-/// randomly by the same amount. These two 'methods' are stochastically mixed
-/// with a 'methodRatio' which varies slowly as time proceeds. It turns out
-/// that this greatly reduces the computation time.
-///////////////////////////////////////////////////////////////////////////////
-
-//-----------------------------------------------------------------------------
-//             Set spectral components for a specific key range
-//-----------------------------------------------------------------------------
-
-void HumanTunerSA::setActiveSpectralComponents(int minKey, int maxKey)
-{
-    mAccumulator.assign(NumberOfBins, 0);
-    for (int k = minKey; k <= maxKey; ++k)
-    {
-        Key &key = mKeys[k];
-        SpectrumType &spectrum = key.getSpectrum();
-        int recorded_pitch = getRecordedPitchET440AsInt(k);
-        int pitchdiff = mPitch[k] - recorded_pitch;
-
-        addToAccumulator(spectrum, pitchdiff, 1);
-    }
-}
-
-//-----------------------------------------------------------------------------
-//       Single optimization stage: Simulated Annealing + Zero-T Polishing
-//-----------------------------------------------------------------------------
-
-void HumanTunerSA::runOptimizationStage(int minActiveKey,
-                                        int maxActiveKey,
-                                        int lockMinKey,
-                                        int lockMaxKey,
-                                        bool fullAccumulator,
-                                        std::mt19937 &generator,
-                                        bool reheatOnly,
-                                        bool doPolishing)
-{
-    std::uniform_int_distribution<int> keydist(minActiveKey, maxActiveKey);
-    std::uniform_real_distribution<double> probdist(0.0, 1.0);
-
-    // Helper to reload accumulator consistently for this stage
-    auto reloadAccumulator = [&]()
-    {
-        if (fullAccumulator) setAllSpectralComponents();
-        else setActiveSpectralComponents(minActiveKey, maxActiveKey);
-    };
-
-    // Helper to check whether a key is editable
-    auto isKeyEditable = [&](int k) -> bool
-    {
-        if (k == mKeyNumberOfA4) return false;
-        if (k < minActiveKey || k > maxActiveKey) return false;
-        if (lockMinKey >= 0 && k >= lockMinKey && k <= lockMaxKey) return false;
-        if (!mKeys[k].isRecorded()) return false;
-        if (mKeys[k].getRecognitionQuality() < 0.15) return false;
-        return true;
-    };
-
-    // Count editable keys in this stage
-    int editableKeys = 0;
-    for (int k = minActiveKey; k <= maxActiveKey; ++k)
-    {
-        if (isKeyEditable(k)) ++editableKeys;
-    }
-    if (editableKeys == 0) return;
-
-    reloadAccumulator();
-    double H = computeEntropy();
-    LogI("STAGE START: keys [%d..%d], locked [%d..%d], editable=%d, H=%lf",
-         minActiveKey, maxActiveKey, lockMinKey, lockMaxKey, editableKeys, H);
-
-    // ------------------------------------------------------------------------
-    // Step 1: Dynamic calibration of initial temperature T_start
-    // ------------------------------------------------------------------------
-    const int stepMaxInitial = fullAccumulator ? 8 : 3;
-    std::uniform_int_distribution<int> calStepDist(-stepMaxInitial, stepMaxInitial);
-
-    double sumPosDeltaH = 0.0;
-    int countPosDeltaH = 0;
-    int calTrials = std::max(120, editableKeys * 4);
-    for (int trial = 0; trial < calTrials; ++trial)
-    {
-        int k;
-        do { k = keydist(generator); } while (!isKeyEditable(k));
-
-        int oldpitch = mPitch[k];
-        int step = calStepDist(generator);
-        if (step == 0) step = (generator() % 2 == 0) ? 1 : -1;
-        int newpitch = oldpitch + step;
-
-        if (!isPitchWithinBounds(k, newpitch)) continue;
-
-        modifySpectralComponent(k, newpitch);
-        double Htrial = computeEntropy();
-        double dH = Htrial - H;
-        if (dH > 0.0)
-        {
-            sumPosDeltaH += dH;
-            ++countPosDeltaH;
-        }
-        modifySpectralComponent(k, oldpitch); // restore immediately
-    }
-
-    // Target ~35-40% initial acceptance probability for uphill moves
-    double T_start = (countPosDeltaH > 0)
-                     ? -(sumPosDeltaH / countPosDeltaH) / std::log(0.38)
-                     : 1e-4;
-    double T_min = T_start * 1e-4;
-
-    double alpha = 0.90;
-    int stepsMultiplier = 25;
-
-    std::string cooling = mParameters->getStringParameter("accuracy");
-    if (cooling == "low")
-    {
-        alpha = 0.80;
-        stepsMultiplier = 15;
-    }
-    else if (cooling == "standard")
-    {
-        alpha = 0.90;
-        stepsMultiplier = 25;
-    }
-    else if (cooling == "high")
-    {
-        alpha = 0.95;
-        stepsMultiplier = 40;
-    }
-
-    int stepsPerTemp = stepsMultiplier * editableKeys;
-
-    LogI("SA Calibration: T_start=%e, T_min=%e, stepsPerTemp=%d",
-         T_start, T_min, stepsPerTemp);
-
-    // ------------------------------------------------------------------------
-    // Step 2: Outer temperature loop (Simulated Annealing + Reheating)
-    // ------------------------------------------------------------------------
-    std::vector<int> bestPitch = mPitch;
-    double bestH = H;
-
-    struct Phase {
-        std::string label;
-        double tempFactor;
-        int stepMax;
-        double stepsScale;
-        double initialMethodRatio;
-    };
-
-   std::vector<Phase> phases;
-    if (!fullAccumulator)
-    {
-        phases = {
-			{"temp_sa",     1.00, 3, 1.2, 0.0},
-		//	{"temp_reheat", 0.25, 2, 0.6, 0.0}
-        };
-    }
-    else if (reheatOnly)
-    {
-        // Stufe 3: Mitte freigegeben -> echtes gemeinsames SA + Reheating für alle 88 Tasten
-        phases = {
-            {"global_reheat1", 0.85, 6, 1.0, 0.45},
-            {"global_reheat2", 0.25, 3, 0.6, 0.15}
-        };
-    }
-    else
-    {
-        // Stufe 2: Bass & Diskant gegen gesperrte Mitte optimieren
-        phases = {
-            {"global_sa",            1.00, 8, 1.0, 0.45},
-        //    {"global_locked_reheat", 0.25, 3, 0.5, 0.15}
-        };
-    }
-
-
-    const int stepMin = 1;
-
-    for (size_t p = 0; p < phases.size() && not terminateThread(); ++p)
-    {
-        mParameters->setStringParameter("phase", phases[p].label);
-        mPitch = bestPitch;
-        reloadAccumulator();
-        H = computeEntropy();
-        bestH = H;
-
-        double T_phaseStart = T_start * phases[p].tempFactor;
-        int phaseStepsPerTemp = std::max(editableKeys, static_cast<int>(stepsPerTemp * phases[p].stepsScale));
-        double methodRatio = phases[p].initialMethodRatio;
-
-        for (double T = T_phaseStart; T > T_min && not terminateThread(); T *= alpha)
-        {
-            mParameters->setDoubleParameter("temperature", T);
-
-            // Schrittweite dynamisch an Temperatur koppeln (stepMax -> 1 Cent)
-            double ratio = (T_phaseStart > 0.0) ? (T / T_phaseStart) : 0.0;
-            int currentMaxStep = std::max(
-                stepMin,
-                static_cast<int>(std::round(stepMin + (phases[p].stepMax - stepMin) * ratio))
-            );
-            std::uniform_int_distribution<int> stepDist(-currentMaxStep, currentMaxStep);
-
-            for (int step = 0; step < phaseStepsPerTemp && not terminateThread(); ++step)
-            {
-                if (mRecalculateEntropy)
-                {
-                    if (isKeyEditable(mRecalculateKey))
-                    {
-                        int manualpitch = getPitchET440(mRecalculateKey, mRecalculateFrequency);
-                        modifySpectralComponent(mRecalculateKey, manualpitch);
-                        H = computeEntropy();
-                        bestPitch = mPitch;
-                        bestH = H;
-                    }
-                    mRecalculateEntropy = false;
-                    mRecalculateKey = -1;
-                    mRecalculateFrequency = 0;
-                }
-
-                int keynumber;
-                do { keynumber = keydist(generator); } while (!isKeyEditable(keynumber));
-
-                if (probdist(generator) >= methodRatio)
-                {
-                    // (a) Single key move mit temperaturgekoppelter Schrittweite
-                    // (a) Single key move mit temperaturgekoppelter Schrittweite
-                    int oldpitch = mPitch[keynumber];
-                    int delta = stepDist(generator);
-                    if (delta == 0) delta = (generator() % 2 == 0) ? 1 : -1;
-                    int newpitch = oldpitch + delta;
-
-                    if (!isPitchWithinBounds(keynumber, newpitch)) continue;
-
-                    modifySpectralComponent(keynumber, newpitch);
-                    double Hnew = computeEntropy();
-                    double deltaH = Hnew - H;
-
-                    if (deltaH < 0.0 || probdist(generator) < std::exp(-deltaH / T))
-                    {
-                        H = Hnew;
-                        updateTuningcurve(keynumber);
-                        mParameters->setDoubleParameter("entropy", H);
-
-                        if (H < bestH)
-                        {
-                            bestH = H;
-                            bestPitch = mPitch;
-                        }
-                    }
-                    else
-                    {
-                        modifySpectralComponent(keynumber, oldpitch);
-                    }
-                }
-                else
-                {
-                    // (b) Section shift (+/- 1 cent) respecting stage bounds & locks
-                    std::vector<int> savePitch(mPitch);
-                    int sign = (probdist(generator) < 0.5 ? 1 : -1);
-
-                    if (keynumber < mKeyNumberOfA4)
-                    {
-                        int upperBound = (lockMinKey >= 0 && keynumber < lockMinKey)
-                                         ? std::min(keynumber, lockMinKey - 1)
-                                         : keynumber;
-                        for (int k = minActiveKey; k <= upperBound; ++k)
-                            if (isKeyEditable(k) && isPitchWithinBounds(k, mPitch[k] + sign))
-                                mPitch[k] += sign;
-                    }
-                    else
-                    {
-                        int lowerBound = (lockMaxKey >= 0 && keynumber > lockMaxKey)
-                                         ? std::max(keynumber, lockMaxKey + 1)
-                                         : keynumber;
-                        for (int k = lowerBound; k <= maxActiveKey; ++k)
-                            if (isKeyEditable(k) && isPitchWithinBounds(k, mPitch[k] + sign))
-                                mPitch[k] += sign;
-                    }
-
-                    reloadAccumulator();
-                    double Hnew = computeEntropy();
-                    double deltaH = Hnew - H;
-
-                    if (deltaH < 0.0 || probdist(generator) < std::exp(-deltaH / T))
-                    {
-                        H = Hnew;
-                        updateTuningcurve();
-                        mParameters->setDoubleParameter("entropy", H);
-                        methodRatio *= 0.995;
-
-                        if (H < bestH)
-                        {
-                            bestH = H;
-                            bestPitch = mPitch;
-                        }
-                    }
-                    else
-                    {
-                        mPitch = savePitch;
-                        reloadAccumulator();
-                    }
-                }
-            }
-        }
-    }
-
-    // Besten gefundenen Zustand aus dem SA exakt wiederherstellen
-    mPitch = bestPitch;
-    reloadAccumulator();
-    H = computeEntropy();
-    updateTuningcurve();
-    mParameters->setDoubleParameter("entropy", H);
-
-    // ------------------------------------------------------------------------
-    // Step 3: Zero-Temperature Polishing (1-Cent Feinschliff)
-    // ------------------------------------------------------------------------
-    if (doPolishing)
-    {
-        mParameters->setDoubleParameter("temperature", 0.0);
-        mParameters->setStringParameter("phase", fullAccumulator ? "global_polish" : "temp_polish");
-        LogI("Stage Polishing (T=0) started at H=%lf", H);
-        uint64_t updatesSinceLastChange = 0;
-
-        int stepsToFinish = 150;
-        double lastProgress = 0.0;
-        double pbAcc = 0.0;
-        double pbVel = 0.0;
-
-        std::uniform_int_distribution<int> polishDist(0, 1);
-
-        while (not terminateThread())
-        {
-            ++updatesSinceLastChange;
-
-            if (stepsToFinish > 0)
-            {
-                double progress = static_cast<double>(updatesSinceLastChange) / stepsToFinish;
-                progress = std::max(progress, lastProgress);
-                pbAcc = std::max(-1.0, std::min(1.0, (progress - lastProgress)));
-                pbVel += pbAcc * 1.0;
-                pbVel = std::max(0.0, pbVel);
-                progress = pbVel * 0.001;
-                lastProgress = progress;
-                showCalculationProgress(progress);
-                if (progress > 1.0) break;
-            }
-
-            int keynumber;
-            do { keynumber = keydist(generator); } while (!isKeyEditable(keynumber));
-
-            int oldpitch = mPitch[keynumber];
-            int delta = (polishDist(generator) == 0) ? -1 : 1;
-            int newpitch = oldpitch + delta;
-
-            if (!isPitchWithinBounds(keynumber, newpitch)) continue;
-
-            modifySpectralComponent(keynumber, newpitch);
-            double Hnew = computeEntropy();
-            if (Hnew < H)
-            {
-                H = Hnew;
-                updateTuningcurve(keynumber);
-                mParameters->setDoubleParameter("entropy", H);
-                updatesSinceLastChange /= 2;
-            }
-            else
-            {
-                modifySpectralComponent(keynumber, oldpitch);
-            }
-        }
-    }
-}
-
-
-//-----------------------------------------------------------------------------
-//     Entropy minimization (Warmstart Temperament -> Free Global SA)
 //-----------------------------------------------------------------------------
 
 void HumanTunerSA::minimizeEntropy()
@@ -995,24 +1027,18 @@ void HumanTunerSA::minimizeEntropy()
     }
     updateTuningcurve();
 
-    // Kernbereich um A4 definieren (D4 bis E5: je 1 Quinte unter/über A4 = 15 Tasten)
-    int tempMin = std::max(0, mKeyNumberOfA4 - 7);
-    int tempMax = std::min(mNumberOfKeys - 1, mKeyNumberOfA4 + 7);
+    findSpectralSections();
 
-    // Phase 1: Temperament-Warmstart (nur D4 bis E5 im Akkumulator & editierbar, A4 fix)
-    runOptimizationStage(tempMin, tempMax, -1, -1, false, generator, false, true);
+    mParameters->setStringParameter("phase", "annealing");
+    runAnnealing(generator);
     if (terminateThread()) return;
 
-    // Phase 2: Globales SA über alle 88 Tasten, D4-E5 bleibt als Anker gesperrt (ohne Zwischen-Polishing)
-    runOptimizationStage(0, mNumberOfKeys - 1, tempMin, tempMax, true, generator, false, false);
-    if (terminateThread()) return;
-
-    // Phase 3: D4-E5 freigeben -> freies globales Reheating + finales T=0 Polishing
-    runOptimizationStage(0, mNumberOfKeys - 1, -1, -1, true, generator, true, true);
+    mParameters->setStringParameter("phase", "final_search");
+    mParameters->setDoubleParameter("temperature", 0.0);
+    runFinalSearch();
     if (terminateThread()) return;
 
     mParameters->setStringParameter("phase", "done");
-
 }
 
 

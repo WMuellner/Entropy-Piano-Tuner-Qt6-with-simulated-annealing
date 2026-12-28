@@ -34,6 +34,7 @@ TRANSLATIONS = \
     $$EPT_TRANSLATIONS_DIR/piano_tuner_ko.ts \
     $$EPT_TRANSLATIONS_DIR/piano_tuner_zh.ts \
     $$EPT_TRANSLATIONS_DIR/piano_tuner_fr.ts \
+    $$EPT_TRANSLATIONS_DIR/piano_tuner_it.ts \
 
 #-------------------------------------------------
 #             CONFIGURATION OUTPUT

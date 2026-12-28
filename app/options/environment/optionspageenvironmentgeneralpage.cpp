@@ -61,15 +61,25 @@ PageEnvironmentGeneral::PageEnvironmentGeneral (OptionsDialog *optionsDialog)
     //
     //  PLEASE ADD A NEW LANGUAGE HERE:
     //
-    mLanguageSelection->addItem("English", QVariant("en"));
+    //  Keep the list sorted by the native name of the language: first the
+    //  Latin alphabet from A to Z, then Cyrillic, Chinese and Korean.
+    //  The order can be changed safely, because the settings store the
+    //  language code ("de") and not the position in the list.
+    //
     mLanguageSelection->addItem("Deutsch", QVariant("de"));
+    mLanguageSelection->addItem("English", QVariant("en"));
     mLanguageSelection->addItem("Español", QVariant("es"));
+    mLanguageSelection->addItem("Français", QVariant("fr"));
+    mLanguageSelection->addItem("Italiano", QVariant("it"));
     mLanguageSelection->addItem("Polski", QVariant("pl"));
     mLanguageSelection->addItem("Português", QVariant("pt"));
-    mLanguageSelection->addItem("Pусский", QVariant("ru"));
-    mLanguageSelection->addItem("中国", QVariant("zh"));
+    mLanguageSelection->addItem("Русский", QVariant("ru"));
+    mLanguageSelection->addItem("中文", QVariant("zh"));
     mLanguageSelection->addItem("한국어", QVariant("ko"));
-    mLanguageSelection->addItem("Français", QVariant("fr"));
+
+    // Show all languages without a scroll bar (the default limit is 10 entries).
+    // If the screen is too small for the list, Qt still limits its height.
+    mLanguageSelection->setMaxVisibleItems(mLanguageSelection->count());
 
     mLanguageSelection->setCurrentIndex(0);
 

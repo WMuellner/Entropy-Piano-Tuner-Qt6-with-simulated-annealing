@@ -2,7 +2,9 @@ include(../../fftw3_func.pri)
 
 $$fftw3Core()
 
-TARGET = fftw3
+win32-g++:TARGET = libfftw3
+else:TARGET = fftw3
+
 TEMPLATE = lib
 
 DESTDIR = $$FFTW_DESTDIR

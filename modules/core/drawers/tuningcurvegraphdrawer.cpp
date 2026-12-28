@@ -207,7 +207,7 @@ void TuningCurveGraphDrawer::manuallyEditTuningCurveByClick (double relX, double
     int cents = MathTools::roundToInteger(rangeInCents * (2 * yfrac - 1));
     LogW("Set tuningcurve manually keynumber=%d, cents=%d.",keynumber,cents);
     MessageHandler::send<MessageChangeTuningCurve>
-            (keynumber,mPiano->getDefiningTempFrequency(keynumber,cents,440));
+            (keynumber,mPiano->getDefiningTempFrequency(keynumber,cents,440),true);
 }
 
 
@@ -246,6 +246,8 @@ void TuningCurveGraphDrawer::drawGrid ()
             bool isFiftyOrZero = (cents == 0 || abs(cents) == 50);
 
             double tickLen = isLabelStep ? 0.008 : (isTenStep ? 0.005 : 0.0025);
+            // same tick length also with fewer than 88 keys
+            if (mNumberOfKeys > 0 && mNumberOfKeys < 88) tickLen *= 88.0 / mNumberOfKeys;
             PenType tickPen = isFiftyOrZero ? GraphicsViewAdapter::PEN_MEDIUM_BLACK
                                             : ((isLabelStep || isTenStep) ? GraphicsViewAdapter::PEN_THIN_DARK_GRAY
                                                                           : GraphicsViewAdapter::PEN_THIN_LIGHT_GRAY);
@@ -255,12 +257,11 @@ void TuningCurveGraphDrawer::drawGrid ()
             if (GraphicsItem *rightTick = mGraphics->drawLine(1.0, y, 1.0 + tickLen, y, tickPen))
                 rightTick->setItemRole(ROLE_GRID);
 
-            // Zahlen-Labels nur bei +50, +25, 0, -25, -50 (luftig & gut lesbar)
+            // Number labels only at +50, +25, 0, -25, -50 (uncluttered & easy to read)
             if (isLabelStep)
             {
                 std::string label = (cents > 0 ? "+" : "") + std::to_string(cents);
-                PenType textPen = isFiftyOrZero ? GraphicsViewAdapter::PEN_THIN_BLACK
-                                                : GraphicsViewAdapter::PEN_THIN_DARK_GRAY;
+                PenType textPen = GraphicsViewAdapter::PEN_THIN_BLACK;
                 if (GraphicsItem *leftText = mGraphics->drawText(-tickLen, y, label, textPen))
                     leftText->setItemRole(ROLE_GRID);
                 if (GraphicsItem *rightText = mGraphics->drawText(1.0 + tickLen, y, label, textPen))

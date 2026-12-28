@@ -53,7 +53,7 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="96"/>
         <source>The program is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.</source>
-        <translation>The program is provided AS IS with NO WARRANTY OF ANY KIND, INCLUDING THE WARRANTY OF DESIGN, MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE.</translation>
+        <translation>El programa se proporciona TAL CUAL, SIN GARANTÍA DE NINGÚN TIPO, INCLUIDAS LAS GARANTÍAS DE DISEÑO, COMERCIABILIDAD E IDONEIDAD PARA UN FIN DETERMINADO.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="98"/>
@@ -64,6 +64,14 @@
         <location filename="../app/dialogs/aboutdialog.cpp" line="122"/>
         <source>Ok</source>
         <translation>Ok</translation>
+    </message>
+    <message>
+        <source>Modified version, %1: %2 (based on %3)</source>
+        <translation>Versión modificada, %1: %2 (basada en %3)</translation>
+    </message>
+    <message>
+        <source>Original version: %1, Qt 6 port: %2</source>
+        <translation>Versión original: %1, adaptación a Qt 6: %2</translation>
     </message>
 </context>
 <context>
@@ -91,7 +99,7 @@
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="222"/>
         <source>Version:</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión:</translation>
     </message>
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="223"/>
@@ -121,7 +129,7 @@
     <message>
         <location filename="../app/dialogs/algorithmdialog/algorithmdialog.cpp" line="400"/>
         <source>Reset the parameter to its default value</source>
-        <translation type="unfinished"></translation>
+        <translation>Restablecer el parámetro a su valor por defecto</translation>
     </message>
 </context>
 <context>
@@ -189,7 +197,7 @@
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="158"/>
         <source>Stop calculation</source>
-        <translation>Operación terminada</translation>
+        <translation>Detener cálculo</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="164"/>
@@ -226,6 +234,10 @@
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="293"/>
         <source>Press the button to start the calculation</source>
         <translation>Presione el botón para empezar la operación</translation>
+    </message>
+    <message>
+        <source>duration not predictable</source>
+        <translation>duración no previsible</translation>
     </message>
 </context>
 <context>
@@ -266,12 +278,12 @@
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="53"/>
         <source>Save changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar cambios</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="58"/>
         <source>Information</source>
-        <translation type="unfinished">Información</translation>
+        <translation>Información</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="63"/>
@@ -286,12 +298,12 @@
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="84"/>
         <source>Do you want to save your current changes? You can save at any time using the tool button or the action from the menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>¿Desea guardar los cambios actuales? Puede guardar en cualquier momento con el botón de la barra de herramientas o desde el menú.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="87"/>
         <source>If the recording of a key fails you can force its recording by clicking the desired key twice. A forced key will be highlighted as a dark red color.</source>
-        <translation type="unfinished"></translation>
+        <translation>Si falla la grabación de una tecla, puede forzarla haciendo clic dos veces en la tecla deseada. Una tecla forzada se resalta en color rojo oscuro.</translation>
     </message>
     <message>
         <source>Do you really want to reset all pitch markers? This can not be undone!</source>
@@ -415,7 +427,7 @@
     <message>
         <location filename="../app/dialogs/editpianosheet/editpianosheetdialog.ui" line="300"/>
         <source>Keys on bass bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Teclas en el puente de graves</translation>
     </message>
 </context>
 <context>
@@ -470,17 +482,17 @@
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="63"/>
         <source>Current log</source>
-        <translation type="unfinished"></translation>
+        <translation>Registro actual</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="68"/>
         <source>Previous log</source>
-        <translation type="unfinished"></translation>
+        <translation>Registro anterior</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="76"/>
         <source>Copy the contents of the log to the clipboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar el contenido del registro al portapapeles.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/log/logviewer.ui" line="79"/>
@@ -490,7 +502,11 @@
     <message>
         <location filename="../app/dialogs/log/logviewer.cpp" line="93"/>
         <source>Log file does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>El archivo de registro no existe.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
     </message>
 </context>
 <context>
@@ -500,7 +516,7 @@
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
         <source>Entropy piano tuner</source>
-        <translation>Entropy piano tuner</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="47"/>
@@ -624,7 +640,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="148"/>
         <source>Idle</source>
-        <translation>Inactive</translation>
+        <translation>Inactivo</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="154"/>
@@ -743,7 +759,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="492"/>
         <source>Signal analysis failed</source>
-        <translation type="unfinished"></translation>
+        <translation>El análisis de señal falló</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="524"/>
@@ -904,7 +920,7 @@
     <message>
         <location filename="../app/dialogs/plotsdialog/plotsdialog.cpp" line="117"/>
         <source>Rec.</source>
-        <translation>Rec.</translation>
+        <translation>Grab.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/plotsdialog/plotsdialog.cpp" line="118"/>
@@ -914,7 +930,7 @@
     <message>
         <location filename="../app/dialogs/plotsdialog/plotsdialog.cpp" line="119"/>
         <source>Tun.</source>
-        <translation>Tun.</translation>
+        <translation>Afin.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/plotsdialog/plotsdialog.cpp" line="124"/>
@@ -953,7 +969,7 @@
     <message>
         <location filename="../app/mainwindow/progressdisplay.cpp" line="23"/>
         <source>Synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Sintetizador</translation>
     </message>
 </context>
 <context>
@@ -1069,6 +1085,14 @@
         <source>The application exited unexpectedly on the last run. Do you want to view the last log?</source>
         <translation>La aplicación se estrelló inesperadamente en la última ejecución. ¿Quieres ver el último registro?</translation>
     </message>
+    <message>
+        <source>Application can not be started</source>
+        <translation>No se puede iniciar la aplicación</translation>
+    </message>
+    <message>
+        <source>The Entropy Piano Tuner could not be started because another instance is already running.</source>
+        <translation>No se pudo iniciar Entropy Piano Tuner porque ya se está ejecutando otra instancia.</translation>
+    </message>
 </context>
 <context>
     <name>TuningGroupBox</name>
@@ -1082,7 +1106,7 @@
     <message>
         <location filename="../app/mainwindow/tuningindicatorgroupbox.cpp" line="27"/>
         <source>Tuning</source>
-        <translation type="unfinished">Afinación</translation>
+        <translation>Afinación</translation>
     </message>
 </context>
 <context>
@@ -1090,7 +1114,7 @@
     <message>
         <location filename="../app/drawers/tuningindicatorview.cpp" line="46"/>
         <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation type="unfinished"></translation>
+        <translation>Este es el indicador de afinación. Toque este campo para alternar entre el modo espectral y el estroboscópico. En el modo espectral, para una afinación óptima debe llevar el pico al centro de la ventana. Si afina varias cuerdas de un unísono a la vez, pueden aparecer varios picos y todos deben coincidir con el centro. En el modo estroboscópico se muestran varias franjas de arcoíris en movimiento. Las franjas representan los parciales. La afinación óptima de una sola cuerda se alcanza cuando los arcoíris se detienen.</translation>
     </message>
 </context>
 <context>
@@ -1108,7 +1132,7 @@
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="131"/>
         <source>Click this button to mute the speaker or headphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Haga clic en este botón para silenciar el altavoz o los auriculares.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="142"/>
@@ -1141,7 +1165,7 @@
     <message>
         <location filename="../app/mainwindow/volumecontrollevel.cpp" line="31"/>
         <source>This bar displays the current input level.</source>
-        <translation>Esta barra muestra el.</translation>
+        <translation>Esta barra muestra el nivel de entrada actual.</translation>
     </message>
 </context>
 <context>
@@ -1167,6 +1191,14 @@
         <location filename="../app/options/optionsdialog.cpp" line="73"/>
         <source>Audio</source>
         <translation>Audio</translation>
+    </message>
+    <message>
+        <source>There are unsaved changes.</source>
+        <translation>Hay cambios sin guardar.</translation>
+    </message>
+    <message>
+        <source>Do you want to save your changes?</source>
+        <translation>¿Desea guardar los cambios?</translation>
     </message>
 </context>
 <context>
@@ -1212,12 +1244,12 @@
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="44"/>
         <source>Loading input devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargando dispositivos de entrada</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="47"/>
         <source>Loading output devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Cargando dispositivos de salida</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="62"/>
@@ -1237,12 +1269,12 @@
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="87"/>
         <source>Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Canales</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="99"/>
         <source>Buffer size</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamaño del búfer</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudioinputoutputpage.cpp" line="242"/>
@@ -1265,17 +1297,17 @@
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="40"/>
         <source>Auto connect</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar automáticamente</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="46"/>
         <source>Test input</source>
-        <translation type="unfinished"></translation>
+        <translation>Probar entrada</translation>
     </message>
     <message>
         <location filename="../app/options/audio/optionspageaudiomidipage.cpp" line="95"/>
         <source>Disabled</source>
-        <translation type="unfinished">Desactivado</translation>
+        <translation>Desactivado</translation>
     </message>
 </context>
 <context>
@@ -1331,6 +1363,10 @@
         <source>The language change will take effect after a restart of the entropy piano tuner.</source>
         <translation>El cambio de lenguaje se hará efectivo después de reiniciar el programa.</translation>
     </message>
+    <message>
+        <source>Tuning curve range</source>
+        <translation>Rango de la curva de afinación</translation>
+    </message>
 </context>
 <context>
     <name>options::PageEnvironmentTuning</name>
@@ -1362,7 +1398,7 @@
     <message>
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="51"/>
         <source>Stroboscopic tuning indicator</source>
-        <translation type="unfinished"></translation>
+        <translation>Indicador de afinación estroboscópico</translation>
     </message>
     <message>
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="57"/>

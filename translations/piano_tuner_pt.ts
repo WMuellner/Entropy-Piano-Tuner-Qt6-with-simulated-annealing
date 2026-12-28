@@ -9,7 +9,7 @@
     </message>
     <message>
         <source>Entropy Piano Tuner</source>
-        <translation>Afinador de Piano por Entropia</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <source>Built on %1</source>
@@ -55,6 +55,14 @@
         <source>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg. All rights reserved.</source>
         <translation>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg. Todos os direitos reservados. </translation>
     </message>
+    <message>
+        <source>Modified version, %1: %2 (based on %3)</source>
+        <translation>Versão modificada, %1: %2 (baseada em %3)</translation>
+    </message>
+    <message>
+        <source>Original version: %1, Qt 6 port: %2</source>
+        <translation>Versão original: %1, adaptação para Qt 6: %2</translation>
+    </message>
 </context>
 <context>
     <name>AlgorithmDialog</name>
@@ -92,15 +100,15 @@
     </message>
     <message>
         <source>Default</source>
-        <translation>Default</translation>
+        <translation>Padrão</translation>
     </message>
     <message>
         <source>Reset the parameter to its default value</source>
-        <translation type="unfinished"></translation>
+        <translation>Restaurar o parâmetro para o valor padrão</translation>
     </message>
     <message>
         <source>Version:</source>
-        <translation type="unfinished"></translation>
+        <translation>Versão:</translation>
     </message>
 </context>
 <context>
@@ -185,6 +193,10 @@
         <source>Undefined error message.</source>
         <translation>Mensagem de erro indefinida.</translation>
     </message>
+    <message>
+        <source>duration not predictable</source>
+        <translation>duração não previsível</translation>
+    </message>
 </context>
 <context>
     <name>DoNotShowAgainMessageBox</name>
@@ -238,27 +250,27 @@
     </message>
     <message>
         <source>Clear pitch markers</source>
-        <translation>Repor marcadores arremesso</translation>
+        <translation>Limpar marcadores de altura</translation>
     </message>
     <message>
         <source>Do you really want to clear all pitch markers? This can not be undone!</source>
-        <translation>Você realmente quer para repor todos os marcadores arremesso? Isso não pode ser desfeito!</translation>
+        <translation>Você realmente quer limpar todos os marcadores de altura? Isso não pode ser desfeito!</translation>
     </message>
     <message>
         <source>Save changes</source>
-        <translation type="unfinished"></translation>
+        <translation>Salvar alterações</translation>
     </message>
     <message>
         <source>Do you want to save your current changes? You can save at any time using the tool button or the action from the menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>Deseja salvar as alterações atuais? Você pode salvar a qualquer momento usando o botão da barra de ferramentas ou o menu.</translation>
     </message>
     <message>
         <source>Information</source>
-        <translation type="unfinished">Informação</translation>
+        <translation>Informação</translation>
     </message>
     <message>
         <source>If the recording of a key fails you can force its recording by clicking the desired key twice. A forced key will be highlighted as a dark red color.</source>
-        <translation type="unfinished"></translation>
+        <translation>Se a gravação de uma tecla falhar, você pode forçá-la clicando duas vezes na tecla desejada. Uma tecla forçada é destacada em vermelho-escuro.</translation>
     </message>
 </context>
 <context>
@@ -293,7 +305,7 @@
     </message>
     <message>
         <source>Default</source>
-        <translation>Default</translation>
+        <translation>Padrão</translation>
     </message>
     <message>
         <source>Piano manufacturer information</source>
@@ -337,7 +349,7 @@
     </message>
     <message>
         <source>Keys on bass bridge</source>
-        <translation type="unfinished"></translation>
+        <translation>Teclas no cavalete dos graves</translation>
     </message>
 </context>
 <context>
@@ -385,7 +397,7 @@
     </message>
     <message>
         <source>Copy the contents of the log to the clipboard.</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar o conteúdo do log para a área de transferência.</translation>
     </message>
     <message>
         <source>...</source>
@@ -393,22 +405,26 @@
     </message>
     <message>
         <source>Current log</source>
-        <translation type="unfinished"></translation>
+        <translation>Log atual</translation>
     </message>
     <message>
         <source>Previous log</source>
-        <translation type="unfinished"></translation>
+        <translation>Log anterior</translation>
     </message>
     <message>
         <source>Log file does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>O arquivo de log não existe.</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Copiar</translation>
     </message>
 </context>
 <context>
     <name>MainWindow</name>
     <message>
         <source>Entropy piano tuner</source>
-        <translation>Afinador de piano por entropia</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;This windows displays the tuning curve.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
@@ -692,15 +708,15 @@
     </message>
     <message>
         <source>&amp;Clear pitch markers</source>
-        <translation>&amp;Repor marcadores arremesso</translation>
+        <translation>&amp;Limpar marcadores de altura</translation>
     </message>
     <message>
         <source>Clear pitch markers</source>
-        <translation>Repor marcadores arremesso</translation>
+        <translation>Limpar marcadores de altura</translation>
     </message>
     <message>
         <source>Signal analysis failed</source>
-        <translation type="unfinished"></translation>
+        <translation>A análise de sinal falhou</translation>
     </message>
 </context>
 <context>
@@ -723,7 +739,7 @@
     </message>
     <message>
         <source>Go last</source>
-        <translation>Ir para durar</translation>
+        <translation>Ir para a última</translation>
     </message>
     <message>
         <source>Inh.</source>
@@ -743,7 +759,7 @@
     </message>
     <message>
         <source>Inharmonicity</source>
-        <translation>Inharmonicity</translation>
+        <translation>Inarmonicidade</translation>
     </message>
     <message>
         <source>Recorded</source>
@@ -763,14 +779,14 @@
     </message>
     <message>
         <source>Tun.</source>
-        <translation>Tun.</translation>
+        <translation>Afin.</translation>
     </message>
 </context>
 <context>
     <name>ProgressDisplay</name>
     <message>
         <source>Synthesizer</source>
-        <translation type="unfinished"></translation>
+        <translation>Sintetizador</translation>
     </message>
 </context>
 <context>
@@ -860,11 +876,19 @@
     <name>TunerApplication</name>
     <message>
         <source>Crash handler</source>
-        <translation>Bater manipulador</translation>
+        <translation>Tratamento de falhas</translation>
     </message>
     <message>
         <source>The application exited unexpectedly on the last run. Do you want to view the last log?</source>
         <translation>O aplicativo foi encerrado inesperadamente na última execução. Você quer ver o último log?</translation>
+    </message>
+    <message>
+        <source>Application can not be started</source>
+        <translation>Não é possível iniciar o aplicativo</translation>
+    </message>
+    <message>
+        <source>The Entropy Piano Tuner could not be started because another instance is already running.</source>
+        <translation>Não foi possível iniciar o Entropy Piano Tuner porque outra instância já está em execução.</translation>
     </message>
 </context>
 <context>
@@ -878,14 +902,14 @@
     <name>TuningIndicatorGroupBox</name>
     <message>
         <source>Tuning</source>
-        <translation type="unfinished">Afinação</translation>
+        <translation>Afinação</translation>
     </message>
 </context>
 <context>
     <name>TuningIndicatorView</name>
     <message>
         <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation type="unfinished"></translation>
+        <translation>Este é o indicador de afinação. Toque neste campo para alternar entre o modo espectral e o estroboscópico. No modo espectral, leve o pico ao centro da janela para obter a afinação ideal. Ao afinar várias cordas de um uníssono ao mesmo tempo, podem aparecer vários picos, e todos devem coincidir com o centro. No modo estroboscópico são exibidas várias faixas de arco-íris em movimento. As faixas representam os parciais. A afinação ideal de uma única corda é obtida quando os arco-íris param.</translation>
     </message>
 </context>
 <context>
@@ -920,7 +944,7 @@
     </message>
     <message>
         <source>Click this button to mute the speaker or headphone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Clique neste botão para silenciar o alto-falante ou o fone de ouvido.</translation>
     </message>
 </context>
 <context>
@@ -951,6 +975,14 @@
         <source>Audio</source>
         <translation>Audio</translation>
     </message>
+    <message>
+        <source>There are unsaved changes.</source>
+        <translation>Há alterações não salvas.</translation>
+    </message>
+    <message>
+        <source>Do you want to save your changes?</source>
+        <translation>Você quer salvar as mudanças feitas?</translation>
+    </message>
 </context>
 <context>
     <name>options::PageAudio</name>
@@ -971,7 +1003,7 @@
     <name>options::PageAudioInputOutput</name>
     <message>
         <source>Default</source>
-        <translation>Default</translation>
+        <translation>Padrão</translation>
     </message>
     <message>
         <source>Input device</source>
@@ -999,11 +1031,11 @@
     </message>
     <message>
         <source>Channels</source>
-        <translation type="unfinished"></translation>
+        <translation>Canais</translation>
     </message>
     <message>
         <source>Buffer size</source>
-        <translation type="unfinished"></translation>
+        <translation>Tamanho do buffer</translation>
     </message>
     <message>
         <source>Device</source>
@@ -1015,11 +1047,11 @@
     </message>
     <message>
         <source>Loading input devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Carregando dispositivos de entrada</translation>
     </message>
     <message>
         <source>Loading output devices</source>
-        <translation type="unfinished"></translation>
+        <translation>Carregando dispositivos de saída</translation>
     </message>
 </context>
 <context>
@@ -1030,15 +1062,15 @@
     </message>
     <message>
         <source>Auto connect</source>
-        <translation type="unfinished"></translation>
+        <translation>Conectar automaticamente</translation>
     </message>
     <message>
         <source>Test input</source>
-        <translation type="unfinished"></translation>
+        <translation>Testar entrada</translation>
     </message>
     <message>
         <source>Disabled</source>
-        <translation type="unfinished">Desativado</translation>
+        <translation>Desativado</translation>
     </message>
 </context>
 <context>
@@ -1076,11 +1108,15 @@
     </message>
     <message>
         <source>The language change will take effect after a restart of the entropy piano tuner.</source>
-        <translation>A mudança de idioma será ativada após reiniciar o afinador de piano por entropia.</translation>
+        <translation>A mudança de idioma será ativada após reiniciar o Entropy Piano Tuner.</translation>
     </message>
     <message>
         <source>Reactivate warnings</source>
         <translation>Reactivar advertências</translation>
+    </message>
+    <message>
+        <source>Tuning curve range</source>
+        <translation>Faixa da curva de afinação</translation>
     </message>
 </context>
 <context>
@@ -1111,7 +1147,7 @@
     </message>
     <message>
         <source>Stroboscopic tuning indicator</source>
-        <translation type="unfinished"></translation>
+        <translation>Indicador de afinação estroboscópico</translation>
     </message>
 </context>
 </TS>

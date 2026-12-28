@@ -60,7 +60,7 @@
 #include "dialogs/autoclosingmessagebox.h"
 #include "dialogs/donotshowagainmessagebox.h"
 #include "dialogs/editpianosheet/editpianosheetdialog.h"
-// #include "dialogs/log/logviewer.h"
+#include "dialogs/log/logviewer.h"
 #include "dialogs/plotsdialog/plotsdialog.h"
 #include "implementations/settingsforqt.h"
 #include "options/optionsdialog.h"
@@ -376,6 +376,9 @@ void MainWindow::init(Core *core) {
 void MainWindow::start() {
   updateVolumeBar();
 
+  // start with a muted microphone (button, level display and recorder)
+  mVolumeControlGroup->setMicroMuted(true);
+
   // init the project manager (load startup file)
   mCore->getProjectManager()->init(mCore);
 
@@ -447,6 +450,11 @@ void MainWindow::handleMessage(MessagePtr m) {
     mModeToolButtons[mmc->getMode()]->setChecked(true);
 
     emit modeChanged(mmc->getMode());
+
+    // the microphone is needed for recording and tuning
+    if (mmc->getMode() == MODE_RECORDING || mmc->getMode() == MODE_TUNING) {
+      mVolumeControlGroup->setMicroMuted(false);
+    }
 
     // hide all groups first and enable if required
     if (mCalculationProgressGroup) {
@@ -827,8 +835,8 @@ void MainWindow::onAbout() {
 }
 
 void MainWindow::onViewLog() {
-//  LogViewer logViewer(LogViewer::CURRENT_LOG, this);
-//  logViewer.exec();
+  LogViewer logViewer(LogViewer::CURRENT_LOG, this);
+  logViewer.exec();
 }
 
 void MainWindow::onModeIdle(bool checked) {

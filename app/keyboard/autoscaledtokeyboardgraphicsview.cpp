@@ -58,6 +58,11 @@ void AutoScaledToKeyboardGraphicsView::highlightKey(int key) {
             item->setKeyIndexAndItemRole(key, ROLE_HIGHLIGHT);
         }
     }
+    if (mKeyboardGraphicsView) {
+        QRectF visibleRect(mKeyboardGraphicsView->getVisibleContentsRect());
+        scene()->setSceneRect(visibleRect);
+        fitInView(visibleRect, Qt::IgnoreAspectRatio);
+    }
 }
 
 void AutoScaledToKeyboardGraphicsView::showEvent(QShowEvent *event) {

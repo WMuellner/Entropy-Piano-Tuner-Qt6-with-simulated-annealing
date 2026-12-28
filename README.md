@@ -1,51 +1,72 @@
-# Entropy Piano Tuner (Qt6 Fork with Improvements)
+# Entropy Piano Tuner (Qt6 Fork)
 
-![Qt](https://shields.io)
-![Platform](https://shields.io)
-![License](https://shields.io)
+*[Deutsche Fassung](README.de.md)*
 
-This is a fork of the [Entropy-Piano-Tuner-Qt6](https://github.com) port, updated to support **FFTW 3.3.11** with `qmake` and enhanced with new tuning algorithms, UI improvements, and bug fixes.
+The Entropy Piano Tuner records every key of a piano and computes a tuning that fits this particular instrument. It does so by minimising the entropy of the combined spectrum of all keys. It then guides you through tuning, key by key.
 
-> **Documentation:** Detailed technical documentation covering the Simulated Annealing algorithm (`HumanTunerSA`), Staged Tuning (`EntropyMinimizer`), and UI/audio enhancements is available directly on GitHub in [docs/ALGORITHMS.md](docs/ALGORITHMS.md) or as a formatted PDF with screenshots in [docs/Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf](docs/Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf).
+This repository is a fork of [Entropy-Piano-Tuner-Qt6](https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6), the Qt 6 port of the original program by Haye Hinrichsen and Christoph Wick. It adds new calculation methods, a revised user interface and bug fixes.
 
-## Key Changes in this Fork
+![Main window in Tune mode](docs/images/main-window.png)
 
-- **New Simulated Annealing Algorithm (`HumanTunerSA`):** Multi-stage optimization featuring automatic initial temperature calibration, temperature-coupled step sizes, adaptive reheating, dual cubic bounding envelopes, and selectable tolerance models (*Strict*, *Human Tuner*, *Wide*).
-- **Staged Tuning (`EntropyMinimizer`):** Added a *Staged tuning (temperament first)* option to the classic algorithm to establish the central temperament (D4–E5) first before tuning bass and treble and performing a final global pass.
-- **Non-Modal Algorithm Dialog & Live Monitoring:** Added an **Apply** button to the algorithm settings dialog (*Info of algorithm*) so parameters can be updated without closing the window, allowing real-time monitoring of entropy, temperature, and the active optimization stage during calculation.
-- **Full Multi-Language Support:** Localized all new algorithms, parameters, descriptions, and stage indicators across all 9 supported languages (`de`, `en`, `es`, `fr`, `ko`, `pl`, `pt`, `ru`, `zh`).
-- **Audio API & Settings Fixes:** Restored device and sampling rate configuration under *Options -> Audio* and fixed initialization issues with the audio player.
-- **Microphone Input Level Meter:** Fixed an issue where the level meter froze at its last value upon deactivation instead of resetting to zero.
-- **Updated FFT Algorithms:** Integrated [FFTW 3.3.11](https://fftw.org) and renamed the subfolder in `thirdparty/fftw3` accordingly.
-- **Tuning Curve Display & Scaling:** Added cent scales on both sides of the tuning curve and an option in *Options -> Environment* to scale the vertical range between **±60**, **±75**, or **±100 cents**.
+## What this fork adds
 
-## Prerequisites
-- **Qt 6.10+** (specifically tested with **Qt 6.12.0 / 6.12.1**)
-- **Embedded MinGW compiler environment** (e.g., MinGW-w64 15.1 included with Qt 6.12)
+**Calculation**
+- **Human Tuner (simulated annealing):** one cooling run over all keys followed by a systematic search, with adjustable cooling speed, start temperature and tolerance model
+- **Entropy minimizer:** two additional modes, *Staged tuning* (temperament first) and *Systematic search* (no random numbers, always the same result)
+- Limits around the initial curve that keep keys from settling a semitone away
+- Run time and three figures describing the tuning curve: fifths, octaves, roughness
 
-## External Dependencies
-This project relies on several third-party libraries located in the `thirdparty/` directory:
-- **Qwt:** Used for high-quality plotting.
-- **FFTW3:** Used for Fast Fourier Transforms.
-- **libuv:** Used for asynchronous I/O.
-- **qtmidi:** Provides MIDI support (maintained as a submodule/local copy).
+**User interface**
+- Algorithm dialog stays open during the calculation (*Apply*) and shows entropy, temperature and current stage
+- Progress bar and stage display for simulated annealing
+- Cent scale on both sides of the tuning curve, range ±60, ±75 or ±100 cents
+- Microphone muted at program start, switched on for recording and tuning
+- Explanations of the parameters are wrapped onto several lines
+- A click on a key shows its recorded spectrum (blue) and the same spectrum shifted to the computed pitch (dark green)
+- *Graphs* window with the same colours as the main window
+- Log viewer that includes the messages of the algorithms
+- Ten languages: de, en, es, fr, it (new), ko, pl, pt, ru, zh
 
-## Windows Build Instructions
+**Technology**
+- Qt 6, FFTW 3.3.11, `qmake`
+- Input device and sampling rate can be selected again; initialisation of the audio player fixed
+- Level meter returns to zero when the microphone is switched off
 
-1. **Fetch Dependencies:**
-   Run the four `setup_xxx.bat` files to download and set up the three `./thirdparty/...` packages and the `./qtmidi` package:
-   - `./thirdparty/libuv/libuv`
-   - `./thirdparty/qwt-lib`
-   - `./thirdparty/tp3log`
-   - `./qtmidi`
+All changes are listed in the [CHANGELOG](CHANGELOG).
 
-2. **Build the MIDI Dependency:**
-   Open `./qtmidi/qtmidi.pro` in Qt Creator and build the project.
+## Documentation
 
-3. **Build the Main Project:**
-   Open the main project file `./entropypianotuner.pro` in Qt Creator and build the application.
+| | English | Deutsch |
+|---|---|---|
+| User guide and technical documentation (PDF) | [PDF](docs/Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf) | [PDF](docs/Entropy_Piano_Tuner_Qt6_Dokumentation-DE.pdf) |
+| Algorithms | [ALGORITHMS.md](docs/ALGORITHMS.md) | [ALGORITHMS.de.md](docs/ALGORITHMS.de.md) |
+| Building | [BUILDING.md](BUILDING.md) | [BUILDING.de.md](BUILDING.de.md) |
 
-The compiled binaries will be located in your configured build output directory.
+## Quick start
 
-## License
-This project is licensed under the **GNU General Public License v3.0 (GPLv3)**, following the original Entropy Piano Tuner project. See the `LICENSE` or `gpl_v3.md` file in the repository for details.
+1. Enter the number of keys, concert pitch and piano type (F9).
+2. *Record*: play every key separately, with only one string per note sounding.
+3. *Calculate*: choose an algorithm and start.
+4. *Tune*: bring key after key to the computed pitch.
+
+Tuning a piano requires practice, and mistakes can damage strings and instrument. Use the program at your own risk.
+
+## Building
+
+Required: **Qt 6.10 or later** (used: 6.12.0 and 6.12.1) and a C++ compiler; under Windows, MinGW-w64 15.1 as supplied with Qt was used.
+
+The libraries Qwt, libuv, tp3log and qtmidi are not part of this repository. The setup scripts in the main folder fetch them; FFTW is included. See [BUILDING.md](BUILDING.md).
+
+## Platforms
+
+The extensions of this fork were built and used under **Windows** (Qt 6.12, MinGW-w64). The original project also supports other platforms, but there is no confirmed build of this fork for them yet.
+
+## Known limitations
+
+See [ALGORITHMS.md](docs/ALGORITHMS.md#7-known-limitations).
+
+## Origin and licence
+
+Copyright 2016 Haye Hinrichsen, Christoph Wick. Extensions of this fork: 2026, Walter Müllner (based on Haye Hinrichsen).
+
+Licensed under the **GNU General Public License, version 3 or later**, see [LICENSE](LICENSE) and [COPYRIGHT](COPYRIGHT). There is no warranty. Third-party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md).

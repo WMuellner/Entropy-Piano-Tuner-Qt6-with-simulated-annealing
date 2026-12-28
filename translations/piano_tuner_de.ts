@@ -11,7 +11,7 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="58"/>
         <source>Entropy Piano Tuner</source>
-        <translation>Entropie-Piano-Tuner</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="75"/>
@@ -44,7 +44,7 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="92"/>
         <source>This software is licensed under the terms of the %1. The source code can be accessed at %2.</source>
-        <translation>Diese Software ist lizensiert unter den Bedingungen der %1. Der Quellcode kann unter %2 eingesehen werden.</translation>
+        <translation>Diese Software ist lizenziert unter den Bedingungen der %1. Der Quellcode kann unter %2 eingesehen werden.</translation>
     </message>
     <message>
         <source>This software is licensed unter the terms of the %1. The source code can be accessed at %2.</source>
@@ -64,6 +64,14 @@
         <location filename="../app/dialogs/aboutdialog.cpp" line="122"/>
         <source>Ok</source>
         <translation>Ok</translation>
+    </message>
+    <message>
+        <source>Modified version, %1: %2 (based on %3)</source>
+        <translation>Geänderte Fassung, %1: %2 (basierend auf %3)</translation>
+    </message>
+    <message>
+        <source>Original version: %1, Qt 6 port: %2</source>
+        <translation>Ursprüngliche Fassung: %1, Portierung auf Qt 6: %2</translation>
     </message>
 </context>
 <context>
@@ -154,7 +162,7 @@
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="190"/>
         <source>Key data inconsistent.</source>
-        <translation>Daten der Tasten sind inkonsitent.</translation>
+        <translation>Daten der Tasten sind inkonsistent.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="193"/>
@@ -225,7 +233,11 @@
     <message>
         <location filename="../app/mainwindow/calculationprogressgroup.cpp" line="293"/>
         <source>Press the button to start the calculation</source>
-        <translation>Knopfdruck zum Starten der Berechnnung</translation>
+        <translation>Knopfdruck zum Starten der Berechnung</translation>
+    </message>
+    <message>
+        <source>duration not predictable</source>
+        <translation>Dauer nicht vorhersehbar</translation>
     </message>
 </context>
 <context>
@@ -309,7 +321,7 @@
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="78"/>
         <source>The tuning curve has not been calculated. Switch the mode and calculate it.</source>
-        <translation>Die Stimmkurve ist nicht berechnet worten. Gehen Sie in den Berechnungsmodus und führen Sie die Berechnung durch.</translation>
+        <translation>Die Stimmkurve ist nicht berechnet worden. Gehen Sie in den Berechnungsmodus und führen Sie die Berechnung durch.</translation>
     </message>
     <message>
         <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="81"/>
@@ -440,7 +452,7 @@
     <message>
         <location filename="../app/dialogs/initializedialog.cpp" line="107"/>
         <source>Initializing, please wait</source>
-        <translation>Intitialisierung, bitte warten</translation>
+        <translation>Initialisierung, bitte warten</translation>
     </message>
     <message>
         <source>Initializing the midi component</source>
@@ -492,6 +504,10 @@
         <source>Log file does not exist.</source>
         <translation>Logbuch existiert nicht.</translation>
     </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -500,7 +516,7 @@
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
         <source>Entropy piano tuner</source>
-        <translation>Entropie-Piano-Tuner</translation>
+        <translation>Entropy Piano Tuner</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="47"/>
@@ -520,7 +536,7 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="89"/>
         <source>&amp;Tools</source>
-        <translation>&amp;Einstellungen</translation>
+        <translation>&amp;Werkzeuge</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="98"/>
@@ -644,17 +660,17 @@
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="150"/>
         <source>Press this button to switch to the idle mode.</source>
-        <translation>Betätigen Sie diese Schaltfläche, um in den Aufnahmemodus zu gelangen.</translation>
+        <translation>Betätigen Sie diese Schaltfläche, um in den inaktiven Modus zu gelangen.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="156"/>
         <source>Press this button to switch to the recording mode.</source>
-        <translation>Betätigen Sie diese Schaltfläche, um in den Berechnungsmodus zu gelangen.</translation>
+        <translation>Betätigen Sie diese Schaltfläche, um in den Aufnahmemodus zu gelangen.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="162"/>
         <source>Press this button to switch to the calculation mode.</source>
-        <translation>Betätigen Sie diese Schaltfläche, um in den Stimm-Modus zu gelangen.</translation>
+        <translation>Betätigen Sie diese Schaltfläche, um in den Berechnungsmodus zu gelangen.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="168"/>
@@ -989,7 +1005,7 @@
     <message>
         <location filename="../app/mainwindow/recordingstatusgraphicsview.cpp" line="34"/>
         <source>This item displays the status of the recorder. A red circle indicates that the audio signal is currently recorded. A blue rotating circle is shown when the program processes the recorded signal. A green pause symbol is displayed if you can record the next key.</source>
-        <translation>Dieses Modul zeigt Ihnen den Status des Recorders an. Während der Aufnahme erscheint ein roter Kreis. Ein blaues rotierendes Symbol zeigt an, dass die Aufnahme beendet wurde und das Signal gerade verarbeitet wird. Ein günes Pause-Zeichen wird angezeigt, sobald Sie den nächsten Ton aufnehmen können.</translation>
+        <translation>Dieses Modul zeigt Ihnen den Status des Recorders an. Während der Aufnahme erscheint ein roter Kreis. Ein blaues rotierendes Symbol zeigt an, dass die Aufnahme beendet wurde und das Signal gerade verarbeitet wird. Ein grünes Pause-Zeichen wird angezeigt, sobald Sie den nächsten Ton aufnehmen können.</translation>
     </message>
 </context>
 <context>
@@ -1007,7 +1023,7 @@
     <message>
         <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="78"/>
         <source>This label displays the current selected key.</source>
-        <translation>Dies ist die derzeitig ausgeählte Taste.</translation>
+        <translation>Dies ist die derzeitig ausgewählte Taste.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="79"/>
@@ -1069,6 +1085,14 @@
         <source>The application exited unexpectedly on the last run. Do you want to view the last log?</source>
         <translation>Die Anwendung wurde bei der letzten Ausführung unerwartet beendet. Wollen Sie das letzte Logbuch sehen?</translation>
     </message>
+    <message>
+        <source>Application can not be started</source>
+        <translation>Anwendung kann nicht gestartet werden</translation>
+    </message>
+    <message>
+        <source>The Entropy Piano Tuner could not be started because another instance is already running.</source>
+        <translation>Der Entropy Piano Tuner konnte nicht gestartet werden, weil er bereits läuft.</translation>
+    </message>
 </context>
 <context>
     <name>TuningGroupBox</name>
@@ -1090,7 +1114,7 @@
     <message>
         <location filename="../app/drawers/tuningindicatorview.cpp" line="46"/>
         <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation>Dies ist das Stimmgerät. Berühren Sie dieses Feld um zwischen einem spektralen oder strobiskopischen Modus zu wechseln. Im spektralen Modus sollten Sie für eine optimale Stimmung den Peak in die Mitte des Fensters verschieben. Wenn Sie mehrere unisone Saiten gleichzeitig stimmen, können mehrere Peaks erscheinen. All diese müssen gestimmt werden, indem sie ins Zentrum geschoben werden. Im stroboskopischen Modus erscheinen verschiedene Streifen von wandernden Regenbögen. Diese Streifen repräsentieren die Obertöne. Zur optimalen Stimmung von einzelnen Saiten müssen die Regenbögen zum Stehen kommen.</translation>
+        <translation>Dies ist das Stimmgerät. Berühren Sie dieses Feld um zwischen einem spektralen oder stroboskopischen Modus zu wechseln. Im spektralen Modus sollten Sie für eine optimale Stimmung den Peak in die Mitte des Fensters verschieben. Wenn Sie mehrere unisone Saiten gleichzeitig stimmen, können mehrere Peaks erscheinen. All diese müssen gestimmt werden, indem sie ins Zentrum geschoben werden. Im stroboskopischen Modus erscheinen verschiedene Streifen von wandernden Regenbögen. Diese Streifen repräsentieren die Obertöne. Zur optimalen Stimmung von einzelnen Saiten müssen die Regenbögen zum Stehen kommen.</translation>
     </message>
 </context>
 <context>
@@ -1167,6 +1191,14 @@
         <location filename="../app/options/optionsdialog.cpp" line="73"/>
         <source>Audio</source>
         <translation>Audio</translation>
+    </message>
+    <message>
+        <source>There are unsaved changes.</source>
+        <translation>Es gibt nicht gespeicherte Änderungen.</translation>
+    </message>
+    <message>
+        <source>Do you want to save your changes?</source>
+        <translation>Wollen Sie Ihre Änderungen speichern?</translation>
     </message>
 </context>
 <context>
@@ -1331,6 +1363,10 @@
         <source>The language change will take effect after a restart of the entropy piano tuner.</source>
         <translation>Die Änderung der Sprache wird erst nach einem Neustart des Programms wirksam.</translation>
     </message>
+    <message>
+        <source>Tuning curve range</source>
+        <translation>Bereich der Stimmkurve</translation>
+    </message>
 </context>
 <context>
     <name>options::PageEnvironmentTuning</name>
@@ -1362,7 +1398,7 @@
     <message>
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="51"/>
         <source>Stroboscopic tuning indicator</source>
-        <translation>Stoboskopisches Stimmgerät</translation>
+        <translation>Stroboskopisches Stimmgerät</translation>
     </message>
     <message>
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="57"/>

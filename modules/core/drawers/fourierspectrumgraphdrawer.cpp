@@ -126,7 +126,7 @@ void FourierSpectrumGraphDrawer::updateSpectrum()
 
     const double exponent = 0.3; // magnify low power spectral lines nonlinearly
 
-    // FALL 1: Live-Spektrum während der Aufnahme (wenn mPolygon vorhanden ist)
+    // CASE 1: Live spectrum during recording (if mPolygon exists)
     if (mPolygon)
     {
         if (mCurrentOperationMode == MODE_RECORDING && mKey)
@@ -166,22 +166,30 @@ void FourierSpectrumGraphDrawer::updateSpectrum()
         return;
     }
 
-     // FALL 2: Gespeichertes Spektrum der ausgewählten Taste, verschoben auf die berechnete Ziel-Tonhöhe
+     // CASE 2: Stored spectrum of the selected key, shifted to the computed target pitch
     if (mSelectedKey && mSelectedKey->isRecorded())
     {
         const Key::SpectrumType &spec = mSelectedKey->getSpectrum();
         if (spec.empty()) return;
 
         double fRec = mSelectedKey->getRecordedFrequency();
-        double fTarget = mSelectedKey->getComputedFrequency();
-        double shiftRatio = (fRec > 0.0 && fTarget > 0.0) ? (fTarget / fRec) : 1.0;
+        // The computed frequency always refers to A4 = 440 Hz, so convert it to the concert pitch
+        double fTarget = mSelectedKey->getComputedFrequency() * mConcertPitch / 440.0;
+        const bool hasTarget = (fRec > 0.0 && fTarget > 0.0);
+        double shiftRatio = hasTarget ? (fTarget / fRec) : 1.0;
 
-        // Maximalwert im Spektrum für saubere Normierung ermitteln
+        // Same colors as in the tuning curve: recorded blue, computed dark green
+        const auto curvePen = hasTarget ? GraphicsViewAdapter::PEN_THIN_DARK_GREEN
+                                        : GraphicsViewAdapter::PEN_THIN_BLUE;
+        const auto peakFill = hasTarget ? GraphicsViewAdapter::FILL_DARK_GREEN
+                                        : GraphicsViewAdapter::FILL_BLUE;
+
+        // Find the maximum of the spectrum for a proper normalization
         double maxVal = *std::max_element(spec.begin(), spec.end());
         if (maxVal <= 0.0) return;
 
-        // 1. Aufgenommenes Originalspektrum als blaue Referenzkurve (falls Zielkurve abweicht)
-        if (fRec > 0.0 && fTarget > 0.0 && std::abs(fTarget - fRec) > 0.01)
+        // 1. Original recorded spectrum as blue reference curve (if the target curve differs)
+        if (hasTarget && std::abs(fTarget - fRec) > 0.01)
         {
             std::vector<GraphicsViewAdapter::Point> origPoints;
             origPoints.reserve(spec.size() / 4 + 1);
@@ -203,7 +211,7 @@ void FourierSpectrumGraphDrawer::updateSpectrum()
             }
         }
 
-        // 2. Verschobene Teilton-Peaks als blaue Marker einzeichnen
+        // 2. Draw the shifted peaks of the partials as markers
         for (const auto &p : mSelectedKey->getPeaks())
         {
             double fShifted = p.first * shiftRatio;
@@ -219,13 +227,13 @@ void FourierSpectrumGraphDrawer::updateSpectrum()
                     const double dy = 0.02;
                     item = mGraphics->drawFilledRect(x - dx / 2, y - dy / 2, dx, dy,
                                                      GraphicsViewAdapter::PEN_THIN_TRANSPARENT,
-                                                     GraphicsViewAdapter::FILL_BLUE);
+                                                     peakFill);
                     if (item) item->setItemRole(ROLE_PEAK);
                 }
             }
         }
 
-        // Logarithmisch gebinntes Ziel-Spektrum als rote Kurve zeichnen (Schrittweite 4 Cent für flüssige Performance auf Mobilgeräten)
+        // Draw the logarithmically binned target spectrum as a curve (step size 4 cents for smooth performance on mobile devices)
         std::vector<GraphicsViewAdapter::Point> points;
         points.reserve(spec.size() / 4 + 1);
         for (int i = 0; i < static_cast<int>(spec.size()); i += 4)
@@ -238,7 +246,7 @@ void FourierSpectrumGraphDrawer::updateSpectrum()
                 points.push_back({x, 1.0 - 0.95 * pow(norm, exponent)});
             }
         }
-        item = mGraphics->drawChart(points, GraphicsViewAdapter::PEN_THIN_RED);
+        item = mGraphics->drawChart(points, curvePen);
         if (item) item->setItemRole(ROLE_CHART);
     }
 }

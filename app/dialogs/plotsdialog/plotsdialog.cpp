@@ -19,7 +19,9 @@
 
 #include "plotsdialog.h"
 #include "core/system/eptexception.h"
+#include "core/drawers/tuningcurvegraphdrawer.h"
 #include "displaysize.h"
+#include "implementations/graphicsviewadapterforqt.h"
 #include "keyindexscaledraw.h"
 #include "keyindexscaleengine.h"
 #include "qtconfig.h"
@@ -41,6 +43,29 @@
 #include <qwt_plot_picker.h>
 #include <qwt_plot_zoomer.h>
 #include <qwt_symbol.h>
+
+namespace {
+
+// Same colors as in the tuning curve of the main window
+QColor curveColor(PlotsDialog::Curves curve) {
+  auto penColor = [](PenType pen) {
+    return GraphicsViewAdapterForQt::getPen(pen).color();
+  };
+
+  switch (curve) {
+  case PlotsDialog::CURVE_RECORDED:
+    return penColor(TuningCurveGraphDrawer::frmarkers);
+  case PlotsDialog::CURVE_COMPUTED:
+    return penColor(TuningCurveGraphDrawer::fcmarkers);
+  case PlotsDialog::CURVE_TUNED:
+    return penColor(TuningCurveGraphDrawer::ftmarkers);
+  default:
+    // The light gray of the main window would vanish between the grid lines
+    return Qt::darkMagenta;
+  }
+}
+
+} // namespace
 
 PlotsDialog::PlotsDialog(const Piano &piano, QWidget *parent)
     : QDialog(parent, Qt::Window), mPiano(piano),
@@ -89,12 +114,12 @@ PlotsDialog::PlotsDialog(const Piano &piano, QWidget *parent)
   };
 
   auto makeToolButton = [&toolBar, &makeColorIcon,
-                         this](QColor c, QString title, Curves curve) {
+                         this](QString title, Curves curve) {
     PlotToolButton *b = new PlotToolButton(curve);
     toolBar->addWidget(b);
     b->setFocusPolicy(Qt::NoFocus);
     b->setCheckable(true);
-    b->setIcon(makeColorIcon(c));
+    b->setIcon(makeColorIcon(curveColor(curve)));
     b->setText(title);
     b->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
     QObject::connect(b, SIGNAL(toggled(bool)), this,
@@ -120,15 +145,15 @@ PlotsDialog::PlotsDialog(const Piano &piano, QWidget *parent)
     toolBar->addSeparator();
   }
   if (DisplaySizeDefines::getSingleton()->abbrevPlotLabels()) {
-    makeToolButton(Qt::darkGreen, tr("Inh."), CURVE_INHARMONICITY);
-    makeToolButton(Qt::red, tr("Rec."), CURVE_RECORDED);
-    makeToolButton(Qt::blue, tr("Comp."), CURVE_COMPUTED);
-    makeToolButton(Qt::green, tr("Tun."), CURVE_TUNED);
+    makeToolButton(tr("Inh."), CURVE_INHARMONICITY);
+    makeToolButton(tr("Rec."), CURVE_RECORDED);
+    makeToolButton(tr("Comp."), CURVE_COMPUTED);
+    makeToolButton(tr("Tun."), CURVE_TUNED);
   } else {
-    makeToolButton(Qt::darkGreen, tr("Inharmonicity"), CURVE_INHARMONICITY);
-    makeToolButton(Qt::red, tr("Recorded"), CURVE_RECORDED);
-    makeToolButton(Qt::blue, tr("Computed"), CURVE_COMPUTED);
-    makeToolButton(Qt::green, tr("Tuned"), CURVE_TUNED);
+    makeToolButton(tr("Inharmonicity"), CURVE_INHARMONICITY);
+    makeToolButton(tr("Recorded"), CURVE_RECORDED);
+    makeToolButton(tr("Computed"), CURVE_COMPUTED);
+    makeToolButton(tr("Tuned"), CURVE_TUNED);
   }
 
   toolBar->addSeparator();
@@ -229,12 +254,13 @@ void PlotsDialog::prepareCurve(Curves curve) {
 
   QwtPlotCurve *c = mCurves[curve] = new QwtPlotCurve;
 
+  const QPen pen(curveColor(curve), 2);
+
   auto cents = [](double ratio) { return 1200.0 * log(ratio) / log(2); };
 
   if (curve == CURVE_INHARMONICITY) {
     c->setStyle(QwtPlotCurve::NoCurve);
-    c->setSymbol(new QwtSymbol(QwtSymbol::HLine, QBrush(),
-                               QPen(Qt::darkGreen, 2),
+    c->setSymbol(new QwtSymbol(QwtSymbol::HLine, QBrush(), pen,
                                QSize(mPlot->currentTickDistanceInPixel(), 1)));
 
     QPolygonF points;
@@ -247,7 +273,7 @@ void PlotsDialog::prepareCurve(Curves curve) {
     c->setSamples(points);
   } else if (curve == CURVE_RECORDED) {
     c->setStyle(QwtPlotCurve::NoCurve);
-    c->setSymbol(new QwtSymbol(QwtSymbol::HLine, QBrush(), QPen(Qt::red, 2),
+    c->setSymbol(new QwtSymbol(QwtSymbol::HLine, QBrush(), pen,
                                QSize(mPlot->currentTickDistanceInPixel(), 1)));
 
     int keyA4 = mPiano.getKeyboard().getKeyNumberOfA4();
@@ -262,7 +288,7 @@ void PlotsDialog::prepareCurve(Curves curve) {
     c->setSamples(points);
   } else if (curve == CURVE_COMPUTED) {
     c->setStyle(QwtPlotCurve::NoCurve);
-    c->setSymbol(new QwtSymbol(QwtSymbol::HLine, QBrush(), QPen(Qt::blue, 2),
+    c->setSymbol(new QwtSymbol(QwtSymbol::HLine, QBrush(), pen,
                                QSize(mPlot->currentTickDistanceInPixel(), 1)));
 
     QPolygonF points;
@@ -274,7 +300,7 @@ void PlotsDialog::prepareCurve(Curves curve) {
     c->setSamples(points);
   } else if (curve == CURVE_TUNED) {
     c->setStyle(QwtPlotCurve::NoCurve);
-    c->setSymbol(new QwtSymbol(QwtSymbol::HLine, QBrush(), QPen(Qt::green, 2),
+    c->setSymbol(new QwtSymbol(QwtSymbol::HLine, QBrush(), pen,
                                QSize(mPlot->currentTickDistanceInPixel(), 1)));
 
     QPolygonF points;

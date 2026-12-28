@@ -29,11 +29,13 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QMap>
 #include <QPushButton>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QScroller>
 #include <QVBoxLayout>
+#include <cmath>
 
 #include "core/calculation/algorithmfactorydescription.h"
 #include "core/calculation/algorithminformation.h"
@@ -47,6 +49,23 @@
 #include "widgets/doubleslider.h"
 
 AlgorithmDialog::AlgorithmIdList AlgorithmDialog::mAlgorithmNames;
+
+// Let a read-only field look like a result, not like an input field
+static void showAsResult(QLineEdit *le, bool readOnly) {
+  if (!readOnly) {
+    return;
+  }
+  le->setFrame(false);
+  QPalette palette = le->palette();
+  palette.setColor(QPalette::Base, Qt::transparent);
+  le->setPalette(palette);
+}
+
+// Qt only wraps tool tips that are rich text, so pass the plain text as such
+static QString wrappedToolTip(const QString &plainText) {
+  return QStringLiteral("<qt>") + plainText.toHtmlEscaped() +
+         QStringLiteral("</qt>");
+}
 
 AlgorithmDialog::AlgorithmDialog(
     std::shared_ptr<const AlgorithmInformation> currentAlgorithm, Piano &piano,
@@ -266,6 +285,7 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
     QFormLayout *paramsBoxLayout = new QFormLayout;
     paramsBox->setLayout(paramsBoxLayout);
     applyFormLayoutFormat(paramsBoxLayout);
+    QMap<QString, QList<QWidget *>> rowWidgets; // all widgets of a parameter
     for (const AlgorithmParameterDescription &param : info.getParameters()) {
       QWidget *dataWidget = nullptr;
       QHBoxLayout *dataLayout = new QHBoxLayout;
@@ -287,6 +307,7 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
         if (param.displayLineEdit()) {
           le = new QLineEdit();
           le->setReadOnly(param.readOnly());
+          showAsResult(le, param.readOnly());
           int prec = param.getDoublePrecision();
           le->setValidator(new QDoubleValidator(param.getDoubleMinValue(),
                                                 param.getDoubleMaxValue(),
@@ -307,6 +328,8 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
 #endif
           sb->setRange(param.getDoubleMinValue(), param.getDoubleMaxValue());
           sb->setDecimals(param.getDoublePrecision());
+          // arrow keys and buttons: five units of the last decimal place
+          sb->setSingleStep(5 * std::pow(10.0, -param.getDoublePrecision()));
           sb->setValue(value);
           dataLayout->addWidget(sb);
           dataWidget = sb;
@@ -351,6 +374,7 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
         if (param.displayLineEdit()) {
           le = new QLineEdit();
           le->setReadOnly(param.readOnly());
+          showAsResult(le, param.readOnly());
           le->setValidator(new QIntValidator(param.getIntMinValue(),
                                              param.getIntMaxValue()));
           le->setText(QString::number(value));
@@ -414,6 +438,7 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
               description.getStringParameter(param.getID())));
         }
         cb->setCurrentIndex(defaultIndex);
+        cb->setEnabled(!param.readOnly());
 
         dataWidget = cb;
       } else if (param.getType() == AlgorithmParameterDescription::TYPE_BOOL) {
@@ -440,7 +465,7 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
 
       // apply tool tip and whats this
       dataWidget->setWhatsThis(QString::fromStdWString(param.getDescription()));
-      dataWidget->setToolTip(dataWidget->whatsThis());
+      dataWidget->setToolTip(wrappedToolTip(dataWidget->whatsThis()));
       label->setWhatsThis(dataWidget->whatsThis());
       label->setToolTip(dataWidget->toolTip());
 
@@ -467,8 +492,38 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
 
       paramsBoxLayout->addRow(label, dataLayout);
 
+      QList<QWidget *> &row = rowWidgets[QString::fromStdString(param.getID())];
+      row.append(label);
+      for (int i = 0; i < dataLayout->count(); ++i) {
+        if (QWidget *widget = dataLayout->itemAt(i)->widget()) {
+          row.append(widget);
+        }
+      }
+
       mAlgorithmWidgetConnectionList.append(
           qMakePair(param.getID(), dataWidget));
+    }
+
+    // The systematic search ignores these parameters: grey them out
+    const QList<QWidget *> searchRow =
+        rowWidgets.value(QStringLiteral("systematicSearch"));
+    for (QWidget *widget : searchRow) {
+      QCheckBox *searchBox = qobject_cast<QCheckBox *>(widget);
+      if (!searchBox) {
+        continue;
+      }
+      QList<QWidget *> ignored;
+      for (const char *id : {"stagedTuning", "accuracy", "seed"}) {
+        ignored.append(rowWidgets.value(QString::fromLatin1(id)));
+      }
+      auto updateIgnored = [ignored](bool searchActive) {
+        for (QWidget *w : ignored) {
+          w->setEnabled(!searchActive);
+        }
+      };
+      QObject::connect(searchBox, &QCheckBox::toggled, scrollContentWidget,
+                       updateIgnored);
+      updateIgnored(searchBox->isChecked());
     }
   }
 

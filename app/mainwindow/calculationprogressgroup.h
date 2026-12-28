@@ -77,6 +77,8 @@ private slots:
     void showAlgorithmInfo();
 
 private:
+    void setProgressPercent(int percent);
+
     bool mCalculationInProgress;            ///< Flag: calculation is in progress.
     QLabel *mStatusLabel;                   ///< Pointer to the status label
     QProgressBar *mCalculationProgressBar;  ///< Pointer to the progress bar

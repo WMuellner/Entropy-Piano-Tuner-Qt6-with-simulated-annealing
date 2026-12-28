@@ -85,7 +85,21 @@ OptionsDialog::OptionsDialog(MainWindow *mainWindow)
     onCurrentSelectionChanged(startupId);
 //    QObject::connect(group, SIGNAL(buttonClicked(int)), this, SLOT(onCurrentSelectionChanged(int)));
     QObject::connect(group, &QButtonGroup::idClicked, this, &OptionsDialog::onCurrentSelectionChanged);
+
+#if defined(Q_OS_MOBILE)
+    // Mobile devices: the dialog fills the screen like the main window.
     resize(mMainWindow->centralWidget()->size());
+#else
+    // Desktop: open in a compact size instead of the size of the main window.
+    // The size is given in units of the font, so that it follows the font size
+    // and the display scaling. It is never smaller than the contents require
+    // (sizeHint) and never larger than the available screen. If another page
+    // needs more space, the layout enlarges the dialog automatically.
+    const QFontMetrics metrics(fontMetrics());
+    const QSize compactSize(metrics.averageCharWidth() * 120, metrics.lineSpacing() * 29);
+    resize(compactSize.expandedTo(sizeHint())
+           .boundedTo(mMainWindow->screen()->availableGeometry().size()));
+#endif
     SHOW_DIALOG(this);
 }
 
@@ -154,8 +168,8 @@ bool OptionsDialog::checkForChanges(bool allowCancel) {
         QMessageBox msgBox(this);
         msgBox.setWindowTitle(this->windowTitle());
         msgBox.setIcon(QMessageBox::Question);
-        msgBox.setText("There are unsaved changes.");
-        msgBox.setInformativeText("Do you want to save your changes?");
+        msgBox.setText(tr("There are unsaved changes."));
+        msgBox.setInformativeText(tr("Do you want to save your changes?"));
         if (allowCancel) {
             msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
         } else {

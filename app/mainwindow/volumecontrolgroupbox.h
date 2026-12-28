@@ -28,16 +28,21 @@
 
 #include "volumecontrollevel.h"
 
+class QToolButton;
+
 class VolumeControlGroupBox : public DisplaySizeDependingGroupBox
 {
     Q_OBJECT
 public:
     VolumeControlGroupBox(QWidget *parent);
 
+    void setMicroMuted(bool muted);
+
 private:
     VolumeControlLevel *mVolumeControlLevel = nullptr;
     QHBoxLayout *mLinesLayout = nullptr;
     QHBoxLayout *mTextLayout = nullptr;
+    QToolButton *mMuteMicroButton = nullptr;
 
 signals:
     void refreshInputLevels();

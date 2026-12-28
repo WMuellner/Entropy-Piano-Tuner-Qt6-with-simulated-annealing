@@ -24,10 +24,14 @@
 #include "../core/system/eptexception.h"
 #include "graphicsitemforqt.h"
 #include <QGraphicsSimpleTextItem>
+#include <QApplication>
 #include <QFont>
+#include <QFontInfo>
+#include <QFontMetricsF>
 #include <QTextDocument>
 #include <QTextOption>
 #include <QGraphicsTextItem>
+#include <cmath>
 
 //-----------------------------------------------------------------------------
 //                              Constructor
@@ -227,6 +231,18 @@ GraphicsItem *GraphicsViewAdapterForQt::drawFilledRect(double x, double y,
                            getPen(pen), getFill(fill)));
 }
 
+QFont GraphicsViewAdapterForQt::scaleFont() {
+    // Follows the system font, but is never smaller than 11 pixels
+    QFont font = QApplication::font();
+    font.setPixelSize(qMax(11, qRound(0.85 * QFontInfo(font).pixelSize())));
+    return font;
+}
+
+qreal GraphicsViewAdapterForQt::scaleLabelWidth() {
+    // widest possible label
+    return std::ceil(QFontMetricsF(scaleFont()).horizontalAdvance("+100")) + 2.0;
+}
+
 GraphicsItem *GraphicsViewAdapterForQt::drawText(double x, double y,
                                                  const std::string &text,
                                                  PenType pen) {
@@ -236,9 +252,7 @@ GraphicsItem *GraphicsViewAdapterForQt::drawText(double x, double y,
 
     QGraphicsTextItem *textItem =
         mScene.addText(QString::fromStdString(text));
-    QFont font = textItem->font();
-    font.setPointSize(6);
-    textItem->setFont(font);
+    textItem->setFont(scaleFont());
     textItem->setDefaultTextColor(getPen(pen).color());
     textItem->document()->setDocumentMargin(0);
     textItem->setFlag(QGraphicsItem::ItemIgnoresTransformations, true);
@@ -246,23 +260,22 @@ GraphicsItem *GraphicsViewAdapterForQt::drawText(double x, double y,
     QPointF scenePos = convertRelToAbs(QPointF(x, y));
     QRectF br = textItem->boundingRect();
 
-    double approxScaleY = viewport()->height() > 0 ? (viewport()->height() / mSceneRect.height()) : 1.0;
-    double textHeightInScene = br.height() / approxScaleY;
+    // Distances in pixels, so that they are correct for every window size
+    const qreal offsetY = -0.5 * br.height();
+    textItem->setPos(scenePos);
 
     if (x < 0.0) {
-        // Feste Box-Breite in Pixeln + echtes Rechtsbündig-Alignment:
-        const qreal boxWidthPx = 24.0;
+        // Box width matching the font + true right alignment:
+        const qreal boxWidthPx = scaleLabelWidth();
         textItem->setTextWidth(boxWidthPx);
         QTextOption opt = textItem->document()->defaultTextOption();
         opt.setAlignment(Qt::AlignRight);
         textItem->document()->setDefaultTextOption(opt);
 
-        // Box endet genau am Teilstrich (scenePos.x()), mit 2px Abstand nach links:
-        double approxScaleX = viewport()->width() > 0 ? (viewport()->width() / (mSceneRect.width() + 56.0)) : 1.0;
-        double boxWidthInScene = (boxWidthPx + 2.0) / approxScaleX;
-        textItem->setPos(scenePos.x() - boxWidthInScene, scenePos.y() - textHeightInScene * 0.5);
+        // The box ends at the tick mark, with a gap of 3px to the left:
+        textItem->setTransform(QTransform::fromTranslate(-(boxWidthPx + 3.0), offsetY));
     } else {
-        textItem->setPos(scenePos.x() + 2.0, scenePos.y() - textHeightInScene * 0.5);
+        textItem->setTransform(QTransform::fromTranslate(3.0, offsetY));
     }
 
     return new GraphicsItemForQt(this, textItem);
@@ -273,7 +286,7 @@ GraphicsItem *GraphicsViewAdapterForQt::drawText(double x, double y,
 //
 //-----------------------------------------------------------------------------
 
-QPen GraphicsViewAdapterForQt::getPen(PenType penType, bool cosmetic) const {
+QPen GraphicsViewAdapterForQt::getPen(PenType penType, bool cosmetic) {
   QPen pen;
 
   switch (penType) {
@@ -303,6 +316,9 @@ QPen GraphicsViewAdapterForQt::getPen(PenType penType, bool cosmetic) const {
     break;
   case PEN_MEDIUM_DARK_GREEN:
     pen = QPen(QBrush(Qt::darkGreen), 2);
+    break;
+  case PEN_THIN_DARK_GREEN:
+    pen = QPen(QBrush(Qt::darkGreen), 1);
     break;
   case PEN_THIN_CYAN:
     pen = QPen(QBrush(Qt::cyan), 1);
@@ -358,6 +374,8 @@ QBrush GraphicsViewAdapterForQt::getFill(FillTypes fill) const {
     return QBrush(QColor(200, 255, 200));
   case FILL_BLUE:
     return QBrush(Qt::blue);
+  case FILL_DARK_GREEN:
+    return QBrush(Qt::darkGreen);
   }
 
   return QBrush();

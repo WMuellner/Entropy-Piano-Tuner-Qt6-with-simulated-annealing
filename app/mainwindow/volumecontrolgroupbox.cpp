@@ -112,6 +112,7 @@ VolumeControlGroupBox::VolumeControlGroupBox(QWidget *parent)
                    SLOT(onRefreshClicked()));
 
   QToolButton *muteMicroButton = new QToolButton;
+  mMuteMicroButton = muteMicroButton;
   onLayout->addWidget(muteMicroButton);
   muteMicroButton->setCheckable(true);
   QIcon muteMicroIcons;
@@ -184,6 +185,10 @@ void VolumeControlGroupBox::updateLevels(double stopLevel, double onLevel) {
   mLinesLayout->setStretch(2, pos1 - pos0);
   mLinesLayout->setStretch(3, 0);
   mLinesLayout->setStretch(4, max - pos1);
+}
+
+void VolumeControlGroupBox::setMicroMuted(bool muted) {
+  mMuteMicroButton->setChecked(muted);
 }
 
 void VolumeControlGroupBox::onRefreshClicked() { emit refreshInputLevels(); }

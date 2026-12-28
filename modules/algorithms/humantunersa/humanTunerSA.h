@@ -25,6 +25,10 @@
 #define HUMANTUNERSA_H
 
 #include "core/calculation/algorithmplugin.h"
+#include <chrono>
+#include <functional>
+#include <map>
+#include <mutex>
 #include <random>
 
 /// Namespace for all human tuner "sa" components
@@ -78,17 +82,22 @@ private:
     void addToAccumulator (SpectrumType &spectrum, int shift, double intensity);
     void modifySpectralComponent (int key, int pitch);
     void setAllSpectralComponents();
-    void setActiveSpectralComponents(int minKey, int maxKey); 		// <--- NEU für SA
-    void runOptimizationStage(int minActiveKey, int maxActiveKey,	// <--- NEU für SA
-                              int lockMinKey, int lockMaxKey,
-                              bool fullAccumulator,
-                              std::mt19937 &generator,
-                              bool reheatOnly = false,
-                              bool doPolishing = true);
+
+    struct Section { int begin, end; };     ///< Range of bins, end not included
+
+    void   findSpectralSections();
+    double resetEntropy();
+    double computeTrialEntropy(int keynumber, int pitch);
+    void   acceptTrial();
+
+    bool isKeyEditable(int k);
+    void showCurrentState(double H, bool force = false);
+    void runAnnealing(std::mt19937 &generator);
+    void runFinalSearch();
 
     int    getTolerance (int keynumber);
-    double getMaxDeviationFromET(int keynumber);               // <--- NEU: harte ET-Obergrenze
-    bool   isPitchWithinBounds(int keynumber, int pitch);      // <--- NEU: kombinierte Prüfung
+    double getMaxDeviationFromET(int keynumber);               // <--- NEW: hard upper limit relative to ET
+    bool   isPitchWithinBounds(int keynumber, int pitch);      // <--- NEW: combined check
 
     double computeEntropy();
 
@@ -98,9 +107,24 @@ private:
     std::vector<double>mInitialPitch;   ///< Vector of initial pitches
     int mLowerCutoff;                   ///< Lower cutoff for fluctuations
     int mUpperCutoff;                   ///< Upper cutoff for fluctuations
-    bool mRecalculateEntropy;           ///< Flag for entropy recalculation (after manual intervention by the user)
-    int mRecalculateKey;                ///< Number of manually changed key
-    double mRecalculateFrequency;       ///< Frequency of manually changed key
+
+    std::vector<std::vector<Section>> mSections; ///< Non-vanishing sections of the spectra of all keys
+    std::vector<double> mEntropyTerms;  ///< a*log(a) for all elements a of the accumulator
+    double mEntropyTermSum = 0;         ///< Sum of mEntropyTerms
+    double mIntensitySum = 0;           ///< Sum of the accumulator
+    int mTrialKey = 0;                  ///< Key of the last trial, see computeTrialEntropy()
+    int mTrialPitch = 0;                ///< Pitch of the last trial
+    double mTrialTermSum = 0;           ///< Value of mEntropyTermSum if the trial is accepted
+    double mTrialIntensitySum = 0;      ///< Value of mIntensitySum if the trial is accepted
+    std::vector<Section> mTrialSections;    ///< Bins changed by the last trial
+    std::vector<double> mTrialIntensities;  ///< New accumulator values of these bins
+    std::vector<double> mTrialTerms;        ///< New values of mEntropyTerms of these bins
+    std::chrono::steady_clock::time_point mLastDisplay; ///< Time of the last curve update
+
+    std::mutex mManualChangesMutex;     ///< Protects mManualChanges (GUI thread writes, worker thread reads)
+    std::map<int,double> mManualChanges;///< Pending manual changes by the user: key number -> frequency
+
+    bool applyManualChanges(const std::function<bool(int)> &isKeyEditable); ///< Apply pending manual changes
 
     double getRecordedPitchET440(int keynumber);               ///< Get recorded pitch
     int    getRecordedPitchET440AsInt(int keynumber);          ///< Get recorded pitch

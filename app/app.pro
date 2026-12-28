@@ -161,7 +161,7 @@ winrt {
     WINRT_MANIFEST.logo_store = $$EPT_APPSTORE_DIR/icons/winrt/icon_50x50.png
     WINRT_MANIFEST.logo_splash = $$EPT_APPSTORE_DIR/splash/splash_620x300.png
     WINRT_MANIFEST.background = $${LITERAL_HASH}e5e5e5
-    WINRT_MANIFEST.version = 1.2.0.0
+    WINRT_MANIFEST.version = 2.1.0.0
     WINRT_MANIFEST.logo_medium = $$EPT_APPSTORE_DIR/icons/winrt/icon_100x100.png
     WINRT_MANIFEST.tile_iconic_small = $$EPT_APPSTORE_DIR/icons/winrt/icon_100x100.png
     WINRT_MANIFEST.tile_iconic_medium = $$EPT_APPSTORE_DIR/icons/winrt/icon_100x100.png
@@ -240,7 +240,7 @@ HEADERS  += \
     dialogs/algorithmdialog/algorithmdialog.h \
     dialogs/algorithmdialog/algorithmdialogparameterupdatetimer.h \
     dialogs/editpianosheet/editpianosheetdialog.h \
- #   dialogs/log/logviewer.h \
+    dialogs/log/logviewer.h \
     dialogs/plotsdialog/centralplotframe.h \
     dialogs/plotsdialog/keyindexscaledraw.h \
     dialogs/plotsdialog/keyindexscaleengine.h \
@@ -257,6 +257,7 @@ HEADERS  += \
     implementations/filemanagerforqt.h \
     implementations/graphicsitemforqt.h \
     implementations/graphicsviewadapterforqt.h \
+    implementations/logfile.h \
     implementations/platformtools.h \
     implementations/projectmanagerforqt.h \
     implementations/qtxmlreader.h \
@@ -310,7 +311,7 @@ SOURCES +=  \
     dialogs/algorithmdialog/algorithmdialog.cpp \
     dialogs/algorithmdialog/algorithmdialogparameterupdatetimer.cpp \
     dialogs/editpianosheet/editpianosheetdialog.cpp \
- #   dialogs/log/logviewer.cpp \
+    dialogs/log/logviewer.cpp \
     dialogs/plotsdialog/plotsdialog.cpp \
     dialogs/plotsdialog/centralplotframe.cpp \
     dialogs/plotsdialog/keyindexscaleengine.cpp \
@@ -327,6 +328,7 @@ SOURCES +=  \
     implementations/filemanagerforqt.cpp \
     implementations/graphicsitemforqt.cpp \
     implementations/graphicsviewadapterforqt.cpp \
+    implementations/logfile.cpp \
     implementations/platformtools.cpp \
     implementations/projectmanagerforqt.cpp \
     implementations/qtxmlreader.cpp \

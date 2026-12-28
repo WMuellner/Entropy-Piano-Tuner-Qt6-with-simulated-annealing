@@ -150,7 +150,7 @@ void FFT_Implementation::updatePlan (const FFTRealVector &in,
                                      unsigned flags)
 {
     // if plan still exists and input vector has the same size do nothing
-    if (mPlanRC and mRvec1 and mCvec2 and in.size()==mNRC) return
+    if (mPlanRC and mRvec1 and mCvec2 and in.size()==mNRC) return;
     EptAssert(in.size()>0,"vector size has to be nonzero");
 
     std::lock_guard<std::mutex> lock(mPlanMutex);

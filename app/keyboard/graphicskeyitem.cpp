@@ -26,14 +26,12 @@
 
 const std::array<qreal, GraphicsKeyItem::KC_COUNT> KEY_RADIUS_FACTOR {{0.18, 0.1}};
 
-const std::array<std::array<qreal, 4>, GraphicsKeyItem::KC_COUNT> MARGINS {{ {{0, 0, 0, 0}}, {{0.5, 0, -0.5, 0}} }};
+const std::array<std::array<qreal, 4>, GraphicsKeyItem::KC_COUNT> MARGINS {{ {{0, 0, 0, 0}}, {{0, 0, 0, 0}} }};
 
 std::array<QPainterPath, GraphicsKeyItem::KC_COUNT> GraphicsKeyItem::mKeyShapes;
 std::array<QRectF, GraphicsKeyItem::KC_COUNT> GraphicsKeyItem::mKeyRects;
 
 void GraphicsKeyItem::initShapes(qreal b_w, qreal b_h, qreal w_w, qreal w_h) {
-    if (mKeyShapes[KC_BLACK].elementCount() > 0) {return;}  // already initialized
-
     mKeyRects[KC_BLACK] = QRectF(0, 0, b_w, b_h);
     mKeyRects[KC_WHITE] = QRectF(0, 0, w_w, w_h);
 
@@ -41,6 +39,7 @@ void GraphicsKeyItem::initShapes(qreal b_w, qreal b_h, qreal w_w, qreal w_h) {
     std::array<QRectF, KC_COUNT> rWithMargin = mKeyRects;
 
     for (int i = 0; i < KC_COUNT; ++i) {
+        mKeyShapes[i] = QPainterPath();
         const auto &m = MARGINS[i];
         rWithMargin[i].adjust(m[0], m[1], m[2], m[3]);
 
@@ -52,7 +51,6 @@ void GraphicsKeyItem::initShapes(qreal b_w, qreal b_h, qreal w_w, qreal w_h) {
     }
 }
 
-
 GraphicsKeyItem::GraphicsKeyItem(KeyColor color, const QString &text, const QColor &textColor) :
     QGraphicsRectItem(mKeyRects[color]),
     mKeyColor(color),
@@ -62,13 +60,26 @@ GraphicsKeyItem::GraphicsKeyItem(KeyColor color, const QString &text, const QCol
 }
 
 void GraphicsKeyItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
-    // QGraphicsRectItem::paint(painter, option, widget);
     Q_UNUSED(widget);
     Q_UNUSED(option);
 
     painter->setPen(pen());
     painter->setBrush(brush());
-    painter->drawPath(mKeyShapes[mKeyColor]);
+
+    if (qFuzzyCompare(rect().width(), mKeyRects[mKeyColor].width())) {
+        painter->drawPath(mKeyShapes[mKeyColor]);
+    } else {
+        const auto &m = MARGINS[mKeyColor];
+        QRectF rWithMargin = rect();
+        rWithMargin.adjust(m[0], m[1], m[2], m[3]);
+        const qreal radius = mKeyRects[mKeyColor].width() * KEY_RADIUS_FACTOR[mKeyColor];
+
+        QPainterPath customShape;
+        customShape.addRoundedRect(rWithMargin, radius, radius);
+        customShape.addRect(rWithMargin.left(), rWithMargin.top(), rWithMargin.width(), radius * 2);
+        customShape.setFillRule(Qt::WindingFill);
+        painter->drawPath(customShape.simplified());
+    }
 
     // draw text
     painter->rotate(-90);
@@ -83,3 +94,4 @@ void GraphicsKeyItem::paint(QPainter *painter, const QStyleOptionGraphicsItem *o
 
     painter->drawText(QRectF(0, 0, textFieldWidth, textFieldHeight), Qt::AlignVCenter | Qt::AlignLeft, mText);
 }
+

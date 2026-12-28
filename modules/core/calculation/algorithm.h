@@ -20,6 +20,8 @@
 #ifndef ALGORITHM_H
 #define ALGORITHM_H
 
+#include <chrono>
+
 #include "../prerequisites.h"
 #include "../system/simplethreadhandler.h"
 #include "../system/log.h"
@@ -58,6 +60,9 @@ protected:
 
     void  showCalculationProgress   (double fraction);
     void  showCalculationProgress   (const Key &key, double start=0, double range=1);
+    void  showUnknownDuration       ();
+    void  updateRunTime             ();
+    void  updateTuningMetrics       ();
 
 
 protected:
@@ -73,6 +78,12 @@ protected:
     Keys& mKeys;                ///< Reference to the keys
     const int mNumberOfKeys;    ///< The number of keys
     const int mKeyNumberOfA4;   ///< Number of A4
+
+private:
+    void  setResultParameter        (const std::string &id, double value);
+
+    std::chrono::steady_clock::time_point mStartTime; ///< Start of the calculation
+    double mRunTime = -1;       ///< Last run time written to the parameters (in s)
 };
 
 #endif // ALGORITHM_H

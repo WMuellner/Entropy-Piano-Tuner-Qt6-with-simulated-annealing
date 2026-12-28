@@ -43,7 +43,6 @@ RecordingManager::RecordingManager  (AudioRecorder *audioRecorder)
    mKeyNumberOfA4(88),
    mNumberOfSelectedKey(-1)
 {
-    mStroboscope->setFramesPerSecond(FPS_SLOW);
 }
 
 
@@ -89,6 +88,8 @@ void RecordingManager::handleMessage(MessagePtr m)
             switch (mOperationMode)
             {
                 case MODE_TUNING:
+                    // The sampling rate is only known once the audio device is open
+                    mStroboscope->setFramesPerSecond(FPS_SLOW);
                     mStroboscope->start();
                     mAudioRecorder->setStandby(false);
                 break;
@@ -175,8 +176,9 @@ void RecordingManager::updateStroboscopicFrequencies()
             else // if no peaks are available
             {
                 // Push partials with the expected harmonic spectrum
+                // The computed frequency always refers to A4 = 440 Hz, so convert it to the concert pitch
                 const double B = mPiano->getExpectedInharmonicity (fc);
-                for (int n=1; n<=3; ++n) ftab.push_back(n*fc*sqrt((1+B*n*n)/(1+B)));
+                for (int n=1; n<=3; ++n) ftab.push_back(n*fc*cp/440.0*sqrt((1+B*n*n)/(1+B)));
             }
         }
     }

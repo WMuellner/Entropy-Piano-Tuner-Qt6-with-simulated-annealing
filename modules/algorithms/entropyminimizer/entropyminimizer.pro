@@ -1,6 +1,6 @@
 include(../algorithms_func.pri)
 
-$$declareAlgorithm(entropyminimizer, 1.0.0)
+$$declareAlgorithm(entropyminimizer, 2.0.0)
 
 # additional files
 SOURCES += auditorypreprocessing.cpp

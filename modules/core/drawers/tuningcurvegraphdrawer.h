@@ -86,6 +86,11 @@ public:
     const Piano *getPiano() const {return mPiano;}
     int getNumberOfKeys() const {return mNumberOfKeys;}
 
+    // Marker pens, also used by the plots dialog:
+    static const PenType frmarkers;         ///< Pen type for recorded frequency markers
+    static const PenType fcmarkers;         ///< Pen type for computed frequency markers
+    static const PenType ftmarkers;         ///< Pen type for tuned frequency markers
+
 protected:
     virtual void draw() final;
     virtual void handleMessage(MessagePtr m) override;
@@ -95,10 +100,7 @@ private:
     static const PenType middleline;        ///< Pen type for bold middle line of grid
     static const PenType centlines;         ///< Pen type for thin grid indicating cents
     static const PenType bmarkers;          ///< Pen type for inharmonicity markers
-    static const PenType frmarkers;         ///< Pen type for recorded frequency markers
     static const PenType fgmarkers;         ///< Pen type for recorded frequency in background
-    static const PenType fcmarkers;         ///< Pen type for computed frequency markers
-    static const PenType ftmarkers;         ///< Pen type for tuned frequency markers
     static const PenType opmarkers;         ///< Pen type for tuned frequency markers
     static const FillType allowdAreaFill;   ///< Filling for the allowed tuning area
 

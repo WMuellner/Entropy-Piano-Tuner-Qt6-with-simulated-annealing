@@ -63,7 +63,7 @@ protected:
     virtual void drawStroboscope (const ComplexVector &data) override { if (data.size()) {}} // not implemented
     ///@}
 
-private:
+public:
     ///////////////////////////////////////////////////////////////////////////////
     /// \brief Get a QPen for the given value of PenTypes.
     /// \param penType : The pen type
@@ -71,8 +71,9 @@ private:
     /// \return The created QPen
     ///
     ///////////////////////////////////////////////////////////////////////////////
-    QPen getPen(PenType penType, bool cosmetic = true) const;
+    static QPen getPen(PenType penType, bool cosmetic = true);
 
+private:
     ///////////////////////////////////////////////////////////////////////////////
     /// \brief Create a QBrush for the given value of FillTypes.
     /// \param fill : The fill type
@@ -116,6 +117,9 @@ public:
     ///
     ///////////////////////////////////////////////////////////////////////////////
     QPointF convertAbsToRel(const QPointF &p) const;
+
+    static QFont scaleFont();           ///< Font of the cent scale
+    static qreal scaleLabelWidth();     ///< Space needed by the labels in pixels
 
 protected:
 

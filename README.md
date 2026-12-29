@@ -14,7 +14,7 @@ This repository is a fork of [Entropy-Piano-Tuner-Qt6](https://github.com/smcopp
 - **Human Tuner (simulated annealing):** one cooling run over all keys followed by a systematic search, with adjustable cooling speed, start temperature and tolerance model
 - **Entropy minimizer:** two additional modes, *Staged tuning* (temperament first) and *Systematic search* (no random numbers, always the same result)
 - Limits around the initial curve that keep keys from settling a semitone away
-- Much shorter computing time for both algorithms: only the changed part of the entropy is computed, own fast logarithm, no artificial pauses. Example: 6.4 s instead of 26.3 s for the Human Tuner (one recording, one Windows laptop, same tuning result); see [ALGORITHMS.md](docs/ALGORITHMS.md#14-why-the-calculation-has-become-faster)
+- Much shorter computing time for both algorithms: only the changed part of the entropy is computed, own fast logarithm, no artificial pauses. Examples are given under [Computing time](#computing-time)
 - Run time and three figures describing the tuning curve: fifths, octaves, roughness
 
 **User interface**
@@ -35,6 +35,21 @@ This repository is a fork of [Entropy-Piano-Tuner-Qt6](https://github.com/smcopp
 - Level meter returns to zero when the microphone is switched off
 
 All changes are listed in the [CHANGELOG](CHANGELOG).
+
+## Computing time
+
+Measured with the Human Tuner (simulated annealing) on a Windows laptop:
+
+| State | Start temperature 0.1 | Start temperature 0.5 |
+|---|---|---|
+| before the changes | 26.3 s | 25.9 s |
+| without pauses, smoothing with a table of weights | 14.7 s | 15.4 s |
+| own logarithm in addition (version 2.2.0) | **6.4 s** | **6.5 s** |
+| Entropy, the same in all three states | 6.42802025 | 6.406003454 |
+
+Conditions: one piano recording, cooling speed Medium, seed 91, one calculation each, read from the *Run time* field. Other computers and pianos will give other times.
+
+Why it is faster is explained in [ALGORITHMS.md, section 1.4](docs/ALGORITHMS.md#14-why-the-calculation-has-become-faster). More measurements, including the Entropy minimizer, are in [section 6](docs/ALGORITHMS.md#6-measurements) there.
 
 ## Documentation
 

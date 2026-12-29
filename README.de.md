@@ -14,7 +14,7 @@ Dieses Repository ist ein Fork von [Entropy-Piano-Tuner-Qt6](https://github.com/
 - **Klavierstimmer-Modus** (Human Tuner, simulierte Abkühlung): eine Abkühlung über alle Tasten und danach eine systematische Suche, mit einstellbarer Abkühlungsgeschwindigkeit, Starttemperatur und Toleranz
 - **Entropieminimierer** (Entropy minimizer): zwei zusätzliche Betriebsweisen, *Mehrstufiges Stimmen* (Staged tuning, zuerst die Temperierung) und *Systematische Suche* (Systematic search, ohne Zufall, immer dasselbe Ergebnis)
 - Grenzen um die Startkurve, damit keine Taste einen Halbton daneben einrastet
-- Deutlich kürzere Rechenzeit bei beiden Algorithmen: Die Entropie wird nur im geänderten Teil berechnet, eigener schneller Logarithmus, keine künstlichen Pausen. Beispiel: 6,4 s statt 26,3 s im Klavierstimmer-Modus (eine Aufnahme, ein Windows-Laptop, gleiches Ergebnis); siehe [ALGORITHMS.de.md](docs/ALGORITHMS.de.md#14-warum-die-berechnung-schneller-geworden-ist)
+- Deutlich kürzere Rechenzeit bei beiden Algorithmen: Die Entropie wird nur im geänderten Teil berechnet, eigener schneller Logarithmus, keine künstlichen Pausen. Beispiele stehen unter [Rechenzeit](#rechenzeit)
 - Laufzeit und drei Kennzahlen der Stimmkurve: Quinten, Oktaven, Unruhe
 
 **Bedienoberfläche**
@@ -35,6 +35,21 @@ Dieses Repository ist ein Fork von [Entropy-Piano-Tuner-Qt6](https://github.com/
 - Die Pegelanzeige geht auf null zurück, wenn das Mikrofon ausgeschaltet wird
 
 Alle Änderungen stehen im [CHANGELOG](CHANGELOG) (englisch).
+
+## Rechenzeit
+
+Gemessen im Klavierstimmer-Modus (Human Tuner) auf einem Windows-Laptop:
+
+| Stand | Starttemperatur 0,1 | Starttemperatur 0,5 |
+|---|---|---|
+| vor den Änderungen | 26,3 s | 25,9 s |
+| ohne Pausen, Glätten mit Gewichtstabelle | 14,7 s | 15,4 s |
+| zusätzlich mit eigenem Logarithmus (Version 2.2.0) | **6,4 s** | **6,5 s** |
+| Entropie, bei allen drei Ständen gleich | 6,42802025 | 6,406003454 |
+
+Bedingungen: eine Klavieraufnahme, Abkühlungsgeschwindigkeit Mittel, Startwert 91, je eine Berechnung, abgelesen im Feld *Laufzeit*. Auf anderen Rechnern und Klavieren ergeben sich andere Zeiten.
+
+Warum es schneller geht, erklärt [ALGORITHMS.de.md, Abschnitt 1.4](docs/ALGORITHMS.de.md#14-warum-die-berechnung-schneller-geworden-ist). Weitere Messwerte, auch zum Entropieminimierer, stehen dort in [Abschnitt 6](docs/ALGORITHMS.de.md#6-messwerte).
 
 ## Dokumentation
 

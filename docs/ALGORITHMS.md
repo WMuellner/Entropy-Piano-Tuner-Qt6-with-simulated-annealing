@@ -65,7 +65,7 @@ The error of the truncated series is below the numerical precision. The last dig
 
 ## 2. Human Tuner: simulated annealing
 
-Name in the program: *Human Tuner, with simulated annealing (B3-G5)*. Source code: `modules/algorithms/humantunersa`.
+Name in the program: *Human Tuner, with simulated annealing*. Source code: `modules/algorithms/humantunersa`.
 
 **Basic idea.** A method that accepts only improvements can get stuck in a local minimum. Simulated annealing therefore sometimes accepts a worse state at the beginning. How often it does so is determined by the *temperature*. It falls during the calculation until practically only improvements are accepted.
 
@@ -86,7 +86,7 @@ Name in the program: *Human Tuner, with simulated annealing (B3-G5)*. Source cod
 
 **Step 3, systematic search.** Starting from the best curve, all permitted pitches are tested for every key, from A4 outwards. This is repeated until nothing changes any more (50 passes at most).
 
-**What was removed compared with the older version:** the separate "centre first" stage, the joint shifts of whole key ranges and the two reheating phases. In the measurements, the new version was no worse without these steps (section 6). The suffix "(B3-G5)" in the name still dates from the old version.
+**What was removed compared with the older version:** the separate "centre first" stage, the joint shifts of whole key ranges and the two reheating phases. In the measurements, the new version was no worse without these steps (section 6).
 
 ### 2.2 Settings
 
@@ -125,8 +125,6 @@ The random search runs in three stages:
 1. **Temperament:** only B3 to G5 (A4 ± 10 keys), using only the spectra of these keys and no range shifts
 2. **Bass and treble:** all spectra count, the centre is locked
 3. **Fine tuning:** all keys are free again
-
-The older documentation gave the range as D4 to E5. In the current source code it is B3 to G5.
 
 ### 3.3 Systematic search (without random numbers)
 
@@ -227,7 +225,6 @@ In these measurements a lower entropy did **not** mean that fifths and octaves b
 
 ## 7. Known limitations
 
-- The name of *Human Tuner* still contains "(B3-G5)", and the description of the cooling speed still mentions "steps per temperature". Neither fits the present method.
 - *Reset to recording* appears as *Example algorithm* with a wrong description and two settings without effect.
 - The Chinese label of *Staged tuning* is wrong.
 - The hint "Press the button to start the calculation" never appears.

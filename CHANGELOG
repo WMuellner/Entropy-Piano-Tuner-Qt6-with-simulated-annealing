@@ -1,4 +1,4 @@
-entropypianotuner (unreleased)
+entropypianotuner (2.2.0) stable; urgency=medium
 
   * Algorithms are found and loaded with the functions of Qt (QDir, QLibrary);
     the libraries libuv and dirent are no longer needed
@@ -27,6 +27,15 @@ entropypianotuner (unreleased)
     recording, medium, seed 91): 6.4 s instead of 26.3 s, same entropy
   * Start calculation uses the values shown in the algorithm dialog, even
     without "Apply"; the settings are fixed during a calculation
+  * Simulated annealing: outdated key range removed from the name and the
+    description
+  * Simulated annealing: explanation of the cooling speed corrected (steps per
+    key instead of steps per temperature)
+  * Both entropy algorithms share one base class and one preprocessing in the
+    core instead of separate copies
+  * A failed internal check raises an exception instead of calling assert()
+
+ -- Walter Müllner (based on Haye Hinrichsen)  Tue, 29 Dec 2026
 
 entropypianotuner (2.1.0) stable; urgency=medium
 

@@ -65,7 +65,7 @@ Der Fehler der abgebrochenen Reihe liegt unter der Rechengenauigkeit. Die letzte
 
 ## 2. Klavierstimmer-Modus (Human Tuner): simulierte Abkühlung
 
-Name im Programm: *Klavierstimmer-Modus, mit simulierter Abkühlung (B3-G5)*, englisch „Human Tuner, with simulated annealing (B3-G5)“. Quelltext: `modules/algorithms/humantunersa`.
+Name im Programm: *Klavierstimmer-Modus, mit simulierter Abkühlung*, englisch „Human Tuner, with simulated annealing“. Quelltext: `modules/algorithms/humantunersa`.
 
 **Grundidee.** Ein Verfahren, das nur Verbesserungen annimmt, kann in einem lokalen Minimum stecken bleiben. Die simulierte Abkühlung (Simulated Annealing) nimmt deshalb anfangs manchmal auch eine Verschlechterung an. Wie oft, bestimmt die *Temperatur*. Sie sinkt während der Berechnung, bis praktisch nur noch Verbesserungen angenommen werden.
 
@@ -86,7 +86,7 @@ Name im Programm: *Klavierstimmer-Modus, mit simulierter Abkühlung (B3-G5)*, en
 
 **Schritt 3, systematische Suche.** Von der besten Kurve aus werden für jede Taste, von A4 nach außen, alle erlaubten Tonhöhen geprüft. Das wiederholt sich, bis sich nichts mehr ändert (höchstens 50 Durchläufe).
 
-**Was gegenüber der älteren Fassung entfallen ist:** die getrennte Stufe „Mitte zuerst“, die gemeinsamen Verschiebungen ganzer Tastenbereiche und das zweimalige Wiedererwärmen. In den Messungen war die neue Fassung auch ohne diese Schritte nicht schlechter (Abschnitt 6). Der Zusatz „(B3-G5)“ im Namen stammt noch aus der alten Fassung.
+**Was gegenüber der älteren Fassung entfallen ist:** die getrennte Stufe „Mitte zuerst“, die gemeinsamen Verschiebungen ganzer Tastenbereiche und das zweimalige Wiedererwärmen. In den Messungen war die neue Fassung auch ohne diese Schritte nicht schlechter (Abschnitt 6).
 
 ### 2.2 Einstellungen
 
@@ -125,8 +125,6 @@ Englisch „Staged tuning (temperament first)“. Die Zufallssuche läuft in dre
 1. **Temperierung:** nur B3 bis G5 (A4 ± 10 Tasten), nur mit den Spektren dieser Tasten und ohne Bereichsverschiebungen
 2. **Bass und Diskant:** alle Spektren zählen, die Mitte ist gesperrt
 3. **Feinschliff:** alle Tasten sind wieder frei
-
-In der älteren Dokumentation stand hier der Bereich D4 bis E5. Im aktuellen Quelltext ist es B3 bis G5.
 
 ### 3.3 Systematische Suche (ohne Zufall)
 
@@ -227,7 +225,6 @@ Eine kleinere Entropie bedeutete in diesen Messungen **nicht**, dass Quinten und
 
 ## 7. Bekannte Einschränkungen
 
-- Der Name des *Klavierstimmer-Modus* enthält noch „(B3-G5)“, und die Beschreibung der Abkühlungsgeschwindigkeit nennt noch „Schritte pro Temperaturstufe“. Beides passt nicht mehr zum heutigen Verfahren.
 - Der Algorithmus zum Zurücksetzen auf die Aufnahme erscheint als *Beispielalgorithmus* mit falscher Beschreibung und zwei wirkungslosen Einstellungen.
 - Die chinesische Beschriftung von *Mehrstufiges Stimmen* ist falsch.
 - Der Hinweis „Knopfdruck zum Starten der Berechnung“ (Press the button to start the calculation) erscheint nie.

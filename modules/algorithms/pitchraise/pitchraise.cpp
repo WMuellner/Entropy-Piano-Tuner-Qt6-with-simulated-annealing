@@ -23,6 +23,7 @@
 
 #include "pitchraise.h"
 
+#include "core/calculation/stretchcurve.h"
 #include "core/math/mathtools.h"
 #include "core/messages/messagehandler.h"
 #include "core/messages/messagecaluclationprogress.h"
@@ -98,7 +99,7 @@ void PitchRaise::updateTuningcurve ()
 /// regression is carried out. This allows one to define an approximated
 /// inharmonicity for all keys (implemented as a lambda function). With this
 /// data a tuning curve is computed by a mixed 4:2 6:3 ... tuning, similar
-/// to the initial condition in the entropy minimizer. The whole process
+/// to the initial condition in the entropy minimizer (see stretchcurve.h). The whole process
 /// is artificially slowed down (msleep) in order to show how the tuning
 /// curve grows.
 ///////////////////////////////////////////////////////////////////////////////
@@ -165,62 +166,40 @@ void PitchRaise::algorithmWorkerFunction()
         return exp(-minusLogB);
     };
 
-    // For the computation we need at least two octaves to both sides of A4:
-    if (mKeyNumberOfA4<=13 or mNumberOfKeys-mKeyNumberOfA4<=13) return;
+    // Compute the curve. It is empty if the keyboard is too small.
+    const std::vector<double> pitch = stretchcurve::compute
+            (mNumberOfKeys, mKeyNumberOfA4, estimatedInharmonicity);
+    if (pitch.empty()) return;
 
-    // Compute the expected stretch deviation of the n_th partial of a given key:
-    auto cents = [estimatedInharmonicity] (int keynumber, int n)
-    { return 600.0  / MathTools::LOG2 *
-                log((1+n*n*estimatedInharmonicity(keynumber)) /
-                    (1+estimatedInharmonicity(keynumber))); };
-
-    // Define a linear section of the curve in the middle
-    int numberA3 = mKeyNumberOfA4-12;
-    int numberA4 = mKeyNumberOfA4;
-    int numberA5 = mKeyNumberOfA4+12;
-    double pitchA5 = 0.5*cents(numberA4,3)+0.5*cents(numberA4,2);
-    double pitchA3 = cents(numberA4,2)-cents(numberA3,4);
+    // Show how the curve grows, starting in the middle
+    const int numberA3 = mKeyNumberOfA4-12;
+    const int numberA5 = mKeyNumberOfA4+12;
+    auto showKey = [this,&pitch] (int k, double progress)
+    {
+        mPitch[k] = pitch[k];
+        updateTuningcurve(k);
+        showCalculationProgress(progress);
+        msleep(30);
+    };
     for (int k=numberA3; k<mKeyNumberOfA4; ++k)
     {
         CHECK_CANCEL_THREAD;
-        mPitch[k] = pitchA3*(mKeyNumberOfA4-k)/12.0;
-        showCalculationProgress(0.25+(k-numberA3)*0.125/12);
-        updateTuningcurve(k);
-        msleep(30);
-
+        showKey(k, 0.25+(k-numberA3)*0.125/12);
     }
     for (int k=mKeyNumberOfA4+1; k<=numberA5; ++k)
     {
         CHECK_CANCEL_THREAD;
-        mPitch[k] = pitchA5*(k-mKeyNumberOfA4)/12.0;
-        showCalculationProgress(0.375+(k-mKeyNumberOfA4)*0.125/12);
-        updateTuningcurve(k);
-        msleep(30);
+        showKey(k, 0.375+(k-mKeyNumberOfA4)*0.125/12);
     }
-
-    // Extend curve to the right by iteration:
     for (int k=numberA5+1; k<mNumberOfKeys; k++)
     {
         CHECK_CANCEL_THREAD;
-        double pitch42 = mPitch[k-12] + cents(k-12,4) -cents(k,2);
-        double pitch21 = mPitch[k-12] + cents(k-12,2);
-        mPitch[k] = 0.3*pitch42 + 0.7*pitch21;
-        updateTuningcurve(k);
-        showCalculationProgress(0.5+(k-numberA5)*0.25/(mNumberOfKeys-numberA5));
-        msleep(30);
+        showKey(k, 0.5+(k-numberA5)*0.25/(mNumberOfKeys-numberA5));
     }
-
-    // Extend the curve to the left by iteration:
     for (int k=numberA3-1; k>=0; k--)
     {
         CHECK_CANCEL_THREAD;
-        double pitch42 = mPitch[k+12] + cents(k+12,2) -cents(k,4);
-        double pitch105 = mPitch[k+12] + cents(k+12,5) -cents(k,10);
-        double fraction = 1.0*k/numberA3;
-        mPitch[k] = pitch42*fraction+pitch105*(1-fraction);
-        updateTuningcurve(k);
-        msleep(30);
-        showCalculationProgress(0.75+(numberA3-k)*0.25/(numberA3));
+        showKey(k, 0.75+(numberA3-k)*0.25/(numberA3));
     }
 }
 

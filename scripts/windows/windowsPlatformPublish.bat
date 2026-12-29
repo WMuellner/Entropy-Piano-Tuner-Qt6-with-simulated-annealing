@@ -156,6 +156,7 @@ if %build%==1 (
 	mkdir %commonAlgsDataDir% || exit 1
 	mkdir %commonAlgsDataDir%\algorithms || exit 1
 	copy /Y %builddir%\bin\algorithms\entropyminimizer.dll %commonAlgsDataDir%\algorithms || exit 1
+	copy /Y %builddir%\bin\algorithms\standardtunings.dll %commonAlgsDataDir%\algorithms || exit 1
 	copy /Y %builddir%\bin\algorithms\pitchraise.dll %commonAlgsDataDir%\algorithms || exit 1
 	copy /Y %builddir%\bin\algorithms\resettorecording.dll %commonAlgsDataDir%\algorithms || exit 1
 	echo Copying common algorithms done.

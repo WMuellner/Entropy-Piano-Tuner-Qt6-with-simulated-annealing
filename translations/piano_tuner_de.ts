@@ -328,6 +328,11 @@
         <source>There are missing frequencies in the calculated tuning curve. Recalculate to fix this.</source>
         <translation>Einige Frequenzwerte fehlen in der berechneten Stimmkurve. Führen Sie die Berechnung erneut durch.</translation>
     </message>
+    <message>
+        <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="88"/>
+        <source>If the piano is far out of tune, use &quot;Measure pitch&quot; first.</source>
+        <translation>Wenn das Klavier stark verstimmt ist, verwenden Sie zuerst „Tonhöhe messen“.</translation>
+    </message>
 </context>
 <context>
     <name>EditPianoSheetDialog</name>
@@ -893,6 +898,110 @@
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="195"/>
         <source>All files</source>
         <translation>Alle Dateien</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.ui" line="170"/>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="252"/>
+        <source>Measure pitch</source>
+        <translation>Tonhöhe messen</translation>
+    </message>
+</context>
+<context>
+    <name>PitchDialog</name>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="63"/>
+        <source>Pitch of the piano</source>
+        <translation>Tonhöhe des Klaviers</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="80"/>
+        <source>Please strike the key A4 and let it ring.</source>
+        <translation>Bitte schlagen Sie die Taste A4 an und lassen Sie sie klingen.</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="113"/>
+        <source>The key could not be recognized. Please strike A4 again.</source>
+        <translation>Die Taste wurde nicht erkannt. Bitte schlagen Sie A4 noch einmal an.</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="131"/>
+        <source>A4 is at %1 Hz</source>
+        <translation>A4 liegt bei %1 Hz</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="143"/>
+        <source>To which frequency do you want to tune A4?</source>
+        <translation>Auf welche Frequenz möchten Sie A4 stimmen?</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="63"/>
+        <source>Pitch</source>
+        <translation>Tonhöhe</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="148"/>
+        <source>String tension</source>
+        <translation>Saitenspannung</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="157"/>
+        <source>440 Hz (usual today)</source>
+        <translation>440 Hz (heute üblich)</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="160"/>
+        <source>Other value:</source>
+        <translation>Anderer Wert:</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="164"/>
+        <source>Stay at the present pitch (%1 Hz)</source>
+        <translation>Bei der jetzigen Tonhöhe bleiben (%1 Hz)</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="178"/>
+        <source>Next step</source>
+        <translation>Nächster Schritt</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="181"/>
+        <source>Rough tuning with a typical tuning curve, without recordings</source>
+        <translation>Grob stimmen mit einer typischen Stimmkurve, ohne Aufnahmen</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="182"/>
+        <source>Record the keys first</source>
+        <translation>Zuerst die Tasten aufnehmen</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="196"/>
+        <source>The existing tuning curve and the tuning markers will be replaced.</source>
+        <translation>Die vorhandene Stimmkurve und die Markierungen vom Stimmen werden ersetzt.</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="206"/>
+        <source>While tuning, select each key by hand. A key that is a semitone flat sounds like its neighbor.</source>
+        <translation>Wählen Sie beim Stimmen jede Taste von Hand aus. Eine Taste, die einen Halbton zu tief ist, klingt wie ihre Nachbartaste.</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="209"/>
+        <source>A higher tension puts a strain on the strings and the frame. Old strings may break. If in doubt, raise the pitch in several steps and measure it again after each step.</source>
+        <translation>Eine höhere Spannung belastet die Saiten und den Rahmen. Alte Saiten können reißen. Erhöhen Sie die Tonhöhe im Zweifel in mehreren Schritten und messen Sie nach jedem Schritt neu.</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="289"/>
+        <source>%1 cents below %2 Hz (100 cents are a semitone)</source>
+        <translation>%1 Cent unter %2 Hz (100 Cent sind ein Halbton)</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="290"/>
+        <source>%1 cents above %2 Hz (100 cents are a semitone)</source>
+        <translation>%1 Cent über %2 Hz (100 Cent sind ein Halbton)</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="50"/>
+        <source>%1 cents</source>
+        <translation>%1 Cent</translation>
     </message>
 </context>
 <context>

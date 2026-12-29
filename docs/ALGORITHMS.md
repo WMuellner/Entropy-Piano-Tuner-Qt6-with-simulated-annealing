@@ -143,9 +143,67 @@ The same recording always gives the same result. *Calculation accuracy*, *Seed* 
 
 ## 4. Other algorithms
 
+**Standard tunings** computes classical tunings directly from the measured inharmonicity, without entropy and without random numbers. The same recording with the same settings always gives the same curve. Two settings define it:
+
+| **Stretch** | Which partials coincide without beats |
+|---|---|
+| **By register (6:3, 4:2, 2:1)**, default | 6:3 octaves in the bass (lower key up to A2), 4:2 in the middle (around A3 to A4), 2:1 in the treble (from A5), blended in between |
+| **2:1 octaves** | 2:1 everywhere, little stretch |
+| **4:2 octaves** | 4:2 everywhere, strong stretch in the treble |
+| **Pure twelfths (3:1)** | An octave plus a fifth is pure, slightly more stretch than 2:1 |
+
+- **A stays fixed:** The temperament does not change the note A. As with the other algorithms, the concert pitch is applied only while tuning.
+- **Not all keys are needed:** From the measured keys the program estimates the inharmonicity of all keys, separately for the bass and the treble bridge. For a straight line of its own each section needs at least six measured keys that together span at least twelve keys. With fewer keys the curve of a typical piano is shifted to fit.
+- **Keys with measured inharmonicity** and **Keys with estimated inharmonicity** together give the number of keys of the piano, for example 77 and 8 in the test recording with 85 keys. For notes above 2250 Hz, that is from D7 on, the program never measures the inharmonicity, even if the keys were recorded. If the first field is 0 after a calculation, the curve belongs to a typical piano, not to the recorded one.
+- **Figures:** Fifths, octaves and roughness (section 5) describe only the stretch here. The intended differences of the temperament are subtracted first.
+- **Files:** An `.ept` file saved with this algorithm selected cannot be loaded by version 2.2.0.
+
+#### Which temperament with which stretch?
+
+The two settings can be combined freely. The program computes them separately and adds them for each key. The temperament repeats in every octave, so the octaves stay as defined by the stretch.
+
+The column "Major thirds" shows by how many cents the major third above the given root is wider than the pure third (5:4). The smaller the number, the calmer the major triad sounds. In equal temperament it is 14 cents everywhere.
+
+| **Temperament** | Major thirds | Suitable for | Recommended stretch |
+|---|---|---|---|
+| **Equal**, default | 14 everywhere | Everything, all keys sound alike, usual today | *By register*. *3:1* fits as well, only here are all twelfths pure |
+| **Victorian (Moore, 1885)** | C, G: 10 <br>at most 16 | All keys, only slight differences. The smallest step away from equal | *By register*. *3:1* works too: at most 1.5 cents deviation |
+| **Young I (1799)** | C: 5 <br>F sharp: 22 | All keys, those with few accidentals are calmer. Kyle Gann keeps his own grand piano in this tuning ¹ | *By register* or *2:1* |
+| **Vallotti** | F, C, G: 6 <br>B, F sharp, C sharp: 22 | All keys, F, C and G equally calm | *By register* or *2:1* |
+| **Kirnberger III** | C: pure <br>C sharp, G sharp: 22 | All keys, C major especially calm | *By register* or *2:1* |
+| **Werckmeister III (1691)** | F, C: 4 <br>F sharp, C sharp, G sharp: 22 | All keys. According to Gann the kind of temperament Bach needed ¹ | *By register* or *2:1* |
+| **Tempérament ordinaire (d'Alembert, 1752)** | C: pure <br>G sharp: 29 | France, 18th century. Playable in all keys, remote ones very sharp | *By register* or *2:1* |
+| **Meantone (1/6 comma)** | E flat to E: 7 <br>B, F sharp, C sharp, G sharp: 27 | Pieces with few accidentals. According to Gann favoured by Mozart ¹ | *By register* or *2:1*, not *3:1* |
+| **Meantone (1/4 comma)** | E flat to E: pure <br>B, F sharp, C sharp, G sharp: 41 | Older music with few accidentals, widely used from the late 15th to the early 18th century ¹ | *By register* or *2:1*, not *3:1* |
+| **Pythagorean** | E flat to E: 22 <br>B, F sharp, C sharp, G sharp: −2 | Music in which fifths and fourths dominate, 13th and 14th centuries ¹ | *By register* or *2:1*, not *3:1* |
+
+"E flat to E" means the eight roots E flat, B flat, F, C, G, D, A and E. ¹ Source: Kyle Gann, [An Introduction to Historical Tunings](https://www.kylegann.com/histune.html). The cent values are calculated from the fifths in the source code, for ideal strings without stretch, and rounded.
+
+- **Unusable fifth:** In the two meantone tunings and the Pythagorean one there is a badly mistuned fifth between G sharp and E flat. It is too wide by 36 cents (1/4 comma) and 16 cents (1/6 comma), and too narrow by 23 cents in the Pythagorean tuning. Pieces that need it should not be played in these tunings.
+- **Why 3:1 fits completely only with equal:** A twelfth is an octave plus a fifth. Unequal temperaments change the fifths, so not all twelfths are pure any more. From Young to Tempérament ordinaire this amounts to 2 to 4 cents, at the unusable fifth to 18 to 38 cents.
+- **4:2 octaves** stretch the treble strongly. They are there for trying out and are not recommended for any temperament in the table.
+
+> **A recommendation, not a rule.** The stretch column is advice for this program and not a historically documented practice. If in doubt, use the defaults *By register* and *Equal*.
+
+#### Why the curve is jagged for historical tunings
+
+Example: Computed tuning curve (dark green) with stretch By register and temperament Meantone (1/4 comma). The manual (PDF) shows a picture of it in section 6.
+
+The jagged shape is not an error, it **is** the selected temperament. The zero line stands for equal temperament, and the meantone tuning deviates from it differently for each note:
+
+| Note | A | B flat | B | C | C sharp | D | E flat | E | F | F sharp | G | G sharp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Cents | 0 | +17.1 | −6.8 | +10.3 | −13.7 | +3.4 | +20.5 | −3.4 | +13.7 | −10.3 | +6.8 | −17.1 |
+
+This pattern repeats in every octave. The slight rise from bass to treble is the stretch. Each fifth is 5.4 cents narrower than pure here, so that eight major thirds become completely pure, for example C–E, F–A and G–B. With *Equal* there are no jags, and with *Victorian* no note is more than 3 cents away from equal temperament.
+
+**Why is the curve roughness small nevertheless?** For this curve the dialog showed only 0.6 cents, the same as for the equal temperament of the same piano. The picture shows stretch **and** temperament, but the figure covers only the stretch, which is smooth. The intended jags are subtracted first, because the figure is meant to show unintended jumps. Without this, the jags of the meantone tuning alone would give about 37 cents. For this algorithm the field is therefore called *Curve roughness without temperament*. The fifths are compared accordingly with the fifth of the selected temperament. A temperament does not change the octaves.
+
+#### Pitch raise and reset
+
 **Pitch Raise** produces an approximate tuning curve, as needed to raise a badly out-of-tune piano roughly at first. The inharmonicity in bass and treble is approximated separately by one straight line each (on a logarithmic scale). At least two recorded keys in each of the two sections are enough. There are no settings. Here, too, the target is not set by the algorithm but by the concert pitch in the piano data sheet. How far single keys have to be overpulled is shown in *Tune* mode, whichever algorithm was used, as soon as the piano deviates from the target by more than 5 cents on average. Enough keys have to be measured there, with no more than seven missing keys in a row.
 
-**Reset to recording** uses the recorded pitches as the tuning curve, converted to A4 = 440 Hz. In the selection list it currently appears, misleadingly, as *Example algorithm*. Its two settings have no effect (section 7).
+**Reset to recording** uses the recorded pitches as the tuning curve, converted to A4 = 440 Hz. Nothing is improved: the curve shows the state of the piano at the time of the recording. There are no settings. Up to version 2.2.0 the entry was misleadingly called *Example algorithm*.
 
 ## 5. Result fields and figures
 
@@ -156,10 +214,12 @@ After a calculation the algorithm dialog shows results. These fields cannot be e
 | **Entropy** | Current value of the entropy, updated continuously | both |
 | **Temperature** | Current temperature of the cooling | Human Tuner |
 | **Current Stage** | See 2.1 | Human Tuner |
+| **Keys with measured inharmonicity** | Keys whose measured value was used, see section 4 | Standard tunings |
+| **Keys with estimated inharmonicity** | All other keys | Standard tunings |
 | **Run time (s)** | Computing time in seconds, rounded to 0.1 s | both |
-| **Fifths: deviation (cents)** | Average deviation of the fifths from the **equal-tempered** fifth. The 3rd partial of the lower key is compared with the 2nd partial of the upper key. Smaller means more even fifths | both |
-| **Octaves: deviation (cents)** | Average deviation of the octaves from the **beatless** octave (2nd partial of the lower key equals 1st partial of the upper key) | both |
-| **Curve roughness (cents)** | How much the curve jumps from key to key. Smaller means smoother | both |
+| **Fifths: deviation (cents)** | Average deviation of the fifths from the **equal-tempered** fifth. The 3rd partial of the lower key is compared with the 2nd partial of the upper key. Smaller means more even fifths. For the standard tunings the comparison is with the fifth of the selected temperament | all three |
+| **Octaves: deviation (cents)** | Average deviation of the octaves from the **beatless** octave (2nd partial of the lower key equals 1st partial of the upper key) | all three |
+| **Curve roughness (cents)** | How much the curve jumps from key to key. Smaller means smoother. For the standard tunings the field is called *Curve roughness without temperament (cents)*, the steps of the temperament are subtracted | all three |
 
 "Average" means the root mean square. The three figures cover lower keys from A2 to A5 and are rounded to 0.1 cent.
 
@@ -225,10 +285,11 @@ In these measurements a lower entropy did **not** mean that fifths and octaves b
 
 ## 7. Known limitations
 
-- *Reset to recording* appears as *Example algorithm* with a wrong description and two settings without effect.
 - The Chinese label of *Staged tuning* is wrong.
 - The hint "Press the button to start the calculation" never appears.
 - In the CSV export the computed frequency always refers to A4 = 440 Hz, while the tuned frequency is given as measured. With a different concert pitch the two values in Hz can therefore not be compared directly.
+- *Measure pitch* has been tested only with artificial piano tones so far, not with a real piano that is far out of tune.
+- `.ept` files saved with the algorithm *Standard tunings* cannot be opened in version 2.2.0.
 - The new translations have not been checked by native speakers yet.
 - The spectrum is stored only up to about 10.5 kHz. Therefore only a few overtones of the highest keys are visible after the recording. That the live curve extends beyond this has not been checked with a real recording yet.
 - On very small display areas the numbers of the cent scale can overlap.

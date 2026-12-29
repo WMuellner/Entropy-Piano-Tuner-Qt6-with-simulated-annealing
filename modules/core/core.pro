@@ -53,6 +53,7 @@ CORE_MESSAGE_SYSTEM_HEADERS = \
     messages/messageprojectfile.h \
     messages/messagemidievent.h \
     messages/messagenewfftcalculated.h \
+    messages/messagepitchmeasurement.h \
     messages/messagepreliminarykey.h \
     messages/messagefinalkey.h \
     messages/messagesignalanalysis.h \
@@ -72,6 +73,7 @@ CORE_MESSAGE_SYSTEM_SOURCES = \
     messages/messageprojectfile.cpp \
     messages/messagemidievent.cpp \
     messages/messagenewfftcalculated.cpp \
+    messages/messagepitchmeasurement.cpp \
     messages/messagepreliminarykey.cpp \
     messages/messagefinalkey.cpp \
     messages/messagechangetuningcurve.cpp \
@@ -233,6 +235,7 @@ CORE_CALCULATION_HEADERS = \
     calculation/algorithminformationparser.h \
     calculation/entropyalgorithm.h \
     calculation/auditorypreprocessing.h \
+    calculation/stretchcurve.h \
 
 
 CORE_CALCULATION_SOURCES = \
@@ -246,6 +249,7 @@ CORE_CALCULATION_SOURCES = \
     calculation/algorithminformationparser.cpp \
     calculation/entropyalgorithm.cpp \
     calculation/auditorypreprocessing.cpp \
+    calculation/stretchcurve.cpp \
 
 #----------------- Core --------------------
 

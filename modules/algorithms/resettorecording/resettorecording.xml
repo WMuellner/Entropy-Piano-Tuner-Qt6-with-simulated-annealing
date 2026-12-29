@@ -1,103 +1,27 @@
 <?xml version="1.0"?>
 <algorithm year="2015" author="Christoph Wick">
     <name>
-        <string>Example algorithm</string>
-        <string lang="de">Beispielalgorithmus</string>
-        <string lang="es">Algoritmo de ejemplo</string>
-        <string lang="fr">Algorithme d'exemple</string>
-        <string lang="it">Algoritmo di esempio</string>
-        <string lang="ko">예제 알고리즘</string>
-        <string lang="pl">Przykładowy algorytm</string>
-        <string lang="pt">Algoritmo de exemplo</string>
-        <string lang="ru">Пример алгоритма</string>
-        <string lang="zh">示例算法</string>
+        <string>Reset to recording</string>
+        <string lang="de">Auf Aufnahme zurücksetzen</string>
+        <string lang="es">Restablecer a la grabación</string>
+        <string lang="fr">Revenir à l'enregistrement</string>
+        <string lang="it">Ripristina dalla registrazione</string>
+        <string lang="ko">녹음 상태로 되돌리기</string>
+        <string lang="pl">Przywróć z nagrania</string>
+        <string lang="pt">Redefinir para a gravação</string>
+        <string lang="ru">Вернуть к записи</string>
+        <string lang="zh">恢复为录音音高</string>
     </name>
     <description>
-        <string>This is just an example algorithm that will set the tuning curve to equal temprament.</string>
-        <string lang="de">Dies ist nur ein Beispielalgorithmus, der die Stimmkurve auf eine gleichtemperierte Stimmung bringt.</string>
-        <string lang="es">Este es solo un algoritmo de ejemplo que ajustará la curva de afinación al temperamento igual.</string>
-        <string lang="fr">Ceci est simplement un algorithme d'exemple qui réglera la courbe d'accordage sur le tempérament égal.</string>
-        <string lang="it">Questo è solo un algoritmo di esempio che imposta la curva di accordatura sul temperamento equabile.</string>
-        <string lang="ko">이것은 조율 곡선을 평균율로 설정하는 단순한 예제 알고리즘입니다.</string>
-        <string lang="pl">To tylko przykładowy algorytm, który ustawia krzywą strojenia na strój równomiernie temperowany.</string>
-        <string lang="pt">Este é apenas um algoritmo de exemplo que definirá a curva de afinação para o temperamento igual.</string>
-        <string lang="ru">Это всего лишь пример алгоритма, который устанавливает кривую настройки в равномерную темперацию.</string>
-        <string lang="zh">这只是一个将调音曲线设置为十二平均律的示例算法。</string>
+        <string>This algorithm takes over the recorded pitches as the tuning curve, shifted so that A4 matches the concert pitch. Nothing is improved. The curve shows the state of the piano at the time of the recording.</string>
+        <string lang="de">Dieser Algorithmus übernimmt die aufgenommenen Tonhöhen als Stimmkurve, so verschoben, dass A4 dem Kammerton entspricht. Es wird nichts verbessert. Die Kurve zeigt den Zustand des Klaviers bei der Aufnahme.</string>
+        <string lang="es">Este algoritmo adopta las alturas grabadas como curva de afinación, desplazadas de modo que A4 coincida con el tono de concierto. No se mejora nada. La curva muestra el estado del piano en el momento de la grabación.</string>
+        <string lang="fr">Cet algorithme reprend les hauteurs enregistrées comme courbe d'accordage, décalées pour que A4 corresponde au diapason. Rien n'est amélioré. La courbe montre l'état du piano au moment de l'enregistrement.</string>
+        <string lang="it">Questo algoritmo adotta le altezze registrate come curva di accordatura, spostate in modo che A4 corrisponda al diapason. Non viene migliorato nulla. La curva mostra lo stato del pianoforte al momento della registrazione.</string>
+        <string lang="ko">이 알고리즘은 녹음된 음높이를 A4가 표준 음고와 일치하도록 옮겨 조율 곡선으로 사용합니다. 개선되는 것은 없습니다. 곡선은 녹음 당시 피아노의 상태를 보여 줍니다.</string>
+        <string lang="pl">Ten algorytm przejmuje nagrane wysokości dźwięków jako krzywą strojenia, przesuniętą tak, aby A4 odpowiadało strojowi koncertowemu. Niczego nie poprawia. Krzywa pokazuje stan instrumentu w chwili nagrania.</string>
+        <string lang="pt">Este algoritmo adota as alturas gravadas como curva de afinação, deslocadas para que A4 corresponda ao diapasão. Nada é melhorado. A curva mostra o estado do piano no momento da gravação.</string>
+        <string lang="ru">Этот алгоритм принимает записанные высоты звуков как кривую настройки, сдвигая их так, чтобы A4 соответствовала камертону. Ничего не улучшается. Кривая показывает состояние инструмента во время записи.</string>
+        <string lang="zh">本算法将录音中的音高直接用作调律曲线，并整体移动使 A4 符合标准音高。不做任何改进。曲线显示录音时钢琴的状态。</string>
     </description>
-    <param id="concertPitch" type="double" min="430" max="450" default="440" precision="1">
-        <label>
-            <string>Concert pitch</string>
-            <string lang="de">Kammerton</string>
-            <string lang="es">Tono de concierto (La)</string>
-            <string lang="fr">Diapason</string>
-            <string lang="it">Diapason</string>
-            <string lang="ko">표준 음고</string>
-            <string lang="pl">Strój koncertowy</string>
-            <string lang="pt">Diapasão</string>
-            <string lang="ru">Камертон</string>
-            <string lang="zh">标准音高</string>
-        </label>
-        <description>
-            <string>The desired concert pitch.</string>
-            <string lang="de">Der gewünschte Kammerton.</string>
-            <string lang="es">El tono de concierto deseado.</string>
-            <string lang="fr">La fréquence du diapason souhaitée.</string>
-            <string lang="it">Il diapason desiderato.</string>
-            <string lang="ko">원하는 표준 음고입니다.</string>
-            <string lang="pl">Żądany strój koncertowy.</string>
-            <string lang="pt">O diapasão desejado.</string>
-            <string lang="ru">Желаемая частота камертона.</string>
-            <string lang="zh">所需的标准音高。</string>
-        </description>
-    </param>
-    <param id="dummyList" type="list" default="entry_2">
-        <label>
-            <string>Dummy list</string>
-            <string lang="de">Dummy-Liste</string>
-            <string lang="es">Lista de prueba</string>
-            <string lang="fr">Liste fictive</string>
-            <string lang="it">Elenco di prova</string>
-            <string lang="ko">더미 목록</string>
-            <string lang="pl">Lista testowa</string>
-            <string lang="pt">Lista de exemplo</string>
-            <string lang="ru">Тестовый список</string>
-            <string lang="zh">虚拟列表</string>
-        </label>
-        <description>
-            <string>Select any entry.</string>
-            <string lang="de">Wählen Sie einen beliebigen Eintrag.</string>
-            <string lang="es">Seleccione cualquier entrada.</string>
-            <string lang="fr">Sélectionnez n'importe quelle entrée.</string>
-            <string lang="it">Selezionare una voce qualsiasi.</string>
-            <string lang="ko">임의의 항목을 선택하십시오.</string>
-            <string lang="pl">Wybierz dowolny wpis.</string>
-            <string lang="pt">Selecione qualquer entrada.</string>
-            <string lang="ru">Выберите любую запись.</string>
-            <string lang="zh">选择任意条目。</string>
-        </description>
-        <entry value="entry_1">
-            <string>Entry 1</string>
-            <string lang="de">Eintrag 1</string>
-            <string lang="es">Entrada 1</string>
-            <string lang="fr">Entrée 1</string>
-            <string lang="it">Voce 1</string>
-            <string lang="ko">항목 1</string>
-            <string lang="pl">Wpis 1</string>
-            <string lang="pt">Entrada 1</string>
-            <string lang="ru">Запись 1</string>
-            <string lang="zh">条目 1</string>
-        </entry>
-        <entry value="entry_2">
-            <string>Entry 2</string>
-            <string lang="de">Eintrag 2</string>
-            <string lang="es">Entrada 2</string>
-            <string lang="fr">Entrée 2</string>
-            <string lang="it">Voce 2</string>
-            <string lang="ko">항목 2</string>
-            <string lang="pl">Wpis 2</string>
-            <string lang="pt">Entrada 2</string>
-            <string lang="ru">Запись 2</string>
-            <string lang="zh">条目 2</string>
-        </entry>
-    </param>
 </algorithm>

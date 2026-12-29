@@ -53,6 +53,10 @@ void PianoFileIOXml::write(QIODevice *device, const Piano &piano) const {
   writer.writeStartElement("piano");
 
   writer.writeAttribute("concertPitch", piano.getConcertPitch());
+  // only present if the piano is far away from the concert pitch
+  if (piano.hasPitchOffset()) {
+    writer.writeAttribute("measuredPitch", piano.getMeasuredPitch());
+  }
   writer.writeAttribute("type", piano.getPianoType());
 
   writer.writeTextElement("name", piano.getName());
@@ -227,6 +231,8 @@ void PianoFileIOXml::read(QIODevice *device, Piano &piano) {
       piano.setType(static_cast<piano::PianoType>(type));
 
       reader.queryRealAttributeRef("concertPitch", piano.getConcertPitch());
+      // missing in older files: no offset
+      piano.setMeasuredPitch(reader.queryRealAttribute("measuredPitch", 0));
 
       while (!reader.atEnd()) {
         reader.readNext();

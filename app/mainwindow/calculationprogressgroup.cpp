@@ -36,6 +36,7 @@
 #include "core/calculation/calculationmanager.h"
 #include "core/calculation/algorithmfactorydescription.h"
 #include "core/messages/messagecaluclationprogress.h"
+#include "core/messages/messageprojectfile.h"
 #include "core/piano/pianomanager.h"
 #include "core/system/log.h"
 
@@ -222,6 +223,14 @@ void CalculationProgressGroup::handleMessage(MessagePtr m)
             break;
         }
     } else if (m->getType() == Message::MSG_PROJECT_FILE) {
+        // An open algorithm dialog still shows the settings of the previous piano, and
+        // starting a calculation would apply them. Close it for a new or opened piano.
+        const auto type = std::static_pointer_cast<MessageProjectFile>(m)->getFileMessageType();
+        if (mAlgorithmDialog and (type == MessageProjectFile::FILE_CREATED
+                                  or type == MessageProjectFile::FILE_OPENED))
+        {
+            mAlgorithmDialog->close();
+        }
         updateTitle();
     }
 }

@@ -88,6 +88,8 @@ public:
     const std::shared_ptr<const AlgorithmInformation> getCurrentAlgorithmInformation();
     void setCurrentAlgorithmInformation(const std::shared_ptr<const AlgorithmInformation> ai) {mCurrentAlgorithmInformation = ai;}
     void setCurrentAlgorithmInformationById(const std::string &algorithmName) {mCurrentAlgorithmInformation = loadAlgorithmInformation(algorithmName);}
+    /// Forget the selected algorithm, so that the default is used (new or opened piano)
+    void selectDefaultAlgorithm() {mCurrentAlgorithmInformation.reset();}
 
 private:
 #ifdef EPT_SHARED_ALGORITHMS

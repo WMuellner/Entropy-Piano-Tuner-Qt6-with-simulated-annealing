@@ -70,7 +70,11 @@ public:
     void recognizeKey(bool forceRestart,                // Recognize a key:
                       const Piano *piano,               // This function is called by
                       FFTDataPointer fftPointer,        // the SignalAnalyzer
-                      int selectedKey, bool keyForced);
+                      int selectedKey, bool keyForced,
+                      double pitch, double targetPitch);
+
+    double estimateFrequency(const Piano *piano,        // Estimate the frequency without
+                             FFTDataPointer fftPointer); // knowing which key was hit
 
 private:
     void workerFunction() override final;               // Thread execution function
@@ -82,11 +86,14 @@ private:
     void defineKernel();                                // Define convolution kernel
     double estimateFrequency();                         // Frequency recognition
     int findNearestKey (double f);                      // Find nearest key, 0 if none
+    bool isPitchRaise() const;                          // Is the pitch being changed?
+    int checkSelectedKey (double f);                    // Selected key while the pitch is changed
 
 private:
     KeyRecognizerCallback *mCallback;                   ///< Pointer to the caller
     FFTDataPointer mFFTPtr;                             ///< Pointer to Fourier transform
     double mConcertPitch;                               ///< Actual frequency of the A-key
+    double mTargetPitch;                                ///< Frequency to which the A-key is tuned
     const Piano *mPiano;                                ///< Pointer to the piano data
     int mNumberOfKeys;                                  ///< Number of piano keys
     int mKeyNumberOfA;                                  ///< Index of the A-key

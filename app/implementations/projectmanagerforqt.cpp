@@ -32,6 +32,7 @@
 #include "core/system/log.h"
 #include "core/config.h"
 
+#include "dialogs/algorithmdialog/algorithmdialog.h"
 #include "dialogs/simplefiledialog.h"
 #include "implementations/settingsforqt.h"
 #include "mainwindow/mainwindow.h"
@@ -222,6 +223,11 @@ void ProjectManagerForQt::readPianoFile(const FileDialogResult &fileInfo, Piano 
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         EPT_EXCEPT(EptException::ERR_CANNOT_READ_FROM_FILE, QString("Could not open file '%1'").arg(QString::fromStdWString(fileInfo.path)).toStdString().c_str());
     }
+
+    // Reading and drawing take a while. An open algorithm dialog belongs to the previous
+    // piano, so close it now and not when the message FILE_OPENED arrives.
+    const auto algorithmDialogs = mMainWindow->findChildren<AlgorithmDialog*>();
+    for (AlgorithmDialog *dialog : algorithmDialogs) dialog->close();
 
     mPianoFileWriters[fileInfo.fileType]->read(&file, *piano);
 }

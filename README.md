@@ -13,6 +13,8 @@ This repository is a fork of [Entropy-Piano-Tuner-Qt6](https://github.com/smcopp
 **Calculation**
 - **Human Tuner (simulated annealing):** one cooling run over all keys followed by a systematic search, with adjustable cooling speed, start temperature and tolerance model
 - **Entropy minimizer:** two additional modes, *Staged tuning* (temperament first) and *Systematic search* (no random numbers, always the same result)
+- **Standard tunings:** classical tunings without entropy, with selectable stretch (6:3, 4:2, 2:1, 3:1) and ten temperaments
+- **Pianos far out of tune:** *Measure pitch* uses A4 to find out how far the piano is off. You can then choose a target and tune roughly without recordings
 - Limits around the initial curve that keep keys from settling a semitone away
 - Much shorter computing time for both algorithms: only the changed part of the entropy is computed, own fast logarithm, no artificial pauses. Examples are given under [Computing time](#computing-time)
 - Run time and three figures describing the tuning curve: fifths, octaves, roughness
@@ -66,9 +68,10 @@ For Windows (64 bit), the program is offered as a ZIP file under [Releases](http
 ## Quick start
 
 1. Enter the number of keys, concert pitch and piano type (F9).
-2. *Record*: play every key separately, with only one string per note sounding.
-3. *Calculate*: choose an algorithm and start.
-4. *Tune*: bring key after key to the computed pitch.
+2. **Only if the piano is far out of tune:** first choose *Tools → Measure pitch* (button with the tuning fork) and strike A4. Otherwise the keys are recognised wrongly or not at all.
+3. *Record*: play every key separately, with only one string per note sounding.
+4. *Calculate*: choose an algorithm and start.
+5. *Tune*: bring key after key to the computed pitch.
 
 Tuning a piano requires practice, and mistakes can damage strings and instrument. Use the program at your own risk.
 

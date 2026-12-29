@@ -53,6 +53,8 @@ FFTAnalyzer::FFTAnalyzer() :
 /// \param finalFFT Data of the final fourier transformation
 /// \param sampling rate the sampling rate
 /// \param finalKey the identified key
+/// \param pitch frequency of A4 to which the expected frequency of the key
+/// refers. Usually the concert pitch, see SignalAnalyzer::getExpectedPitch
 /// \returns Shared pointer of the detected key and idendified data
 ///
 /// This function controls the main tasks of the FFTAnalyzer and is
@@ -62,7 +64,8 @@ FFTAnalyzer::FFTAnalyzer() :
 std::pair<FFTAnalyzerErrorTypes, std::shared_ptr<Key> > FFTAnalyzer::analyse (
         const Piano *piano,
         FFTDataPointer finalFFT,
-        int finalKey)
+        int finalKey,
+        double pitch)
 {
     // consisty check
     EptAssert(piano, "Piano has to be set");
@@ -101,7 +104,7 @@ std::pair<FFTAnalyzerErrorTypes, std::shared_ptr<Key> > FFTAnalyzer::analyse (
 
     // First frequency estimate without inharmonicity
     double factor = pow(2.0,octaves(finalKey, piano->getKeyboard().getKeyNumberOfA4()));
-    double f1 = factor * estimateFrequency(finalKey, piano->getConcertPitch(), piano->getKeyboard().getKeyNumberOfA4());
+    double f1 = factor * estimateFrequency(finalKey, pitch, piano->getKeyboard().getKeyNumberOfA4());
     int m = Key::FrequencyToIndex(f1);
     double f = Key::IndexToFrequency(locatePeak(spectrum,m,40)) / factor;
 
@@ -162,10 +165,18 @@ std::pair<FFTAnalyzerErrorTypes, std::shared_ptr<Key> > FFTAnalyzer::analyse (
 
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief FFTAnalyzer::detectFrequencyOfKnownKey
+///
+/// The frequency is searched in a window of +/- 100 cents around the recorded
+/// frequency or, if the key has not been recorded, around the target. If the
+/// pitch of the piano is changed by a semitone or more, the string leaves this
+/// window. In this case the window is moved in steps of 50 cents to the rough
+/// frequency found by the key recognizer.
 /// \param finalFFT
 /// \param piano
 /// \param key
 /// \param keyIndex
+/// \param roughFrequency : frequency found by the key recognizer in Hz.
+/// 0 = do not move the window (default)
 /// \return
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -173,7 +184,8 @@ FrequencyDetectionResult FFTAnalyzer::detectFrequencyOfKnownKey (
         FFTDataPointer finalFFT,
         const Piano *piano,
         const Key &key,
-        int keyIndex)
+        int keyIndex,
+        double roughFrequency)
 {
     // consisty check
     EptAssert(piano, "Piano has to be set");
@@ -197,6 +209,18 @@ FrequencyDetectionResult FFTAnalyzer::detectFrequencyOfKnownKey (
     // Define the frequency which corresponds to the middle of the array
     double centerFrequency = key.getRecordedFrequency();
     if (centerFrequency<=10) centerFrequency = targetFrequency;
+
+    // Move the search window if the string is far away from its center
+    int shift = 0;
+    if (roughFrequency > 0)
+    {
+        const double distance = 1200*log2(roughFrequency/centerFrequency);
+        if (fabs(distance)>50 and fabs(distance)<600)
+        {
+            shift = 50*MathTools::roundToInteger(distance/50);
+            centerFrequency *= pow(2.0, shift/1200.0);
+        }
+    }
 
     // Map the final FFT to a logarithmically binned spectrum:
     SpectrumType spectrum(NumberOfBins);
@@ -251,7 +275,7 @@ FrequencyDetectionResult FFTAnalyzer::detectFrequencyOfKnownKey (
         }
 
         // compute the deviation
-        out = computeTuningDeviation(mCurrentKernel, spectrum, searchSize);
+        out = computeTuningDeviation(mCurrentKernel, spectrum, searchSize, shift);
     }
 
     int maxIndex = MathTools::findMaximum(out);
@@ -315,16 +339,17 @@ FFTAnalyzer::SpectrumType FFTAnalyzer::constructKernel(const SpectrumType &origi
 }
 
 TuningDeviationCurveType FFTAnalyzer::computeTuningDeviation(
-        const SpectrumType &kernel, const SpectrumType &signal, int searchSize)
+        const SpectrumType &kernel, const SpectrumType &signal, int searchSize, int shift)
 {
     const int searchOffset = searchSize / 2;
     TuningDeviationCurveType out(searchSize);
 
-    // in a range of 50 ct find the maximum when folding the kernel with the spectrum
+    // in a range of searchSize cents, moved by 'shift' cents, find the maximum
+    // when folding the kernel with the spectrum
     for (int j = -searchOffset; j < searchSize - searchOffset; j++) {
         out[j + searchOffset] = 0;
         for (int i = 0; i < NumberOfBins; i++) {
-            out[j + searchOffset] += kernel[(i - j + NumberOfBins) % NumberOfBins] * signal[i];
+            out[j + searchOffset] += kernel[(i - j - shift + 2*NumberOfBins) % NumberOfBins] * signal[i];
         }
     }
 

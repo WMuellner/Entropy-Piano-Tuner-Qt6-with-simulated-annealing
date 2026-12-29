@@ -32,6 +32,9 @@ const int    Piano::DEFAULT_NUMBER_OF_KEYS = 88;
 const int    Piano::DEFAULT_KEY_NUMBER_OF_A = 48;
 const int    Piano::DEFAULT_KEYS_ON_BASS_BRIDGE = 28;
 const double Piano::DEFAULT_CONCERT_PITCH = 440;
+const double Piano::MIN_CONCERT_PITCH = 400;
+const double Piano::MAX_CONCERT_PITCH = 452;
+const double Piano::MIN_PITCH_OFFSET = 30;
 
 
 //-----------------------------------------------------------------------------
@@ -51,6 +54,7 @@ Piano::Piano() :
     mTuningLocation(),
     mTuningTime(),
     mConcertPitch(DEFAULT_CONCERT_PITCH),
+    mMeasuredPitch(0),
     mKeyboard(DEFAULT_NUMBER_OF_KEYS)
 {
     setTuningTimeToCurrentTime(); // Set current time as tuning time
@@ -84,6 +88,36 @@ void Piano::setTuningTimeToCurrentTime()
     // convert std::string to std::wstring
     mTuningTime = std::wstring(str.length(), L' ');  // Make room
     std::copy(str.begin(), str.end(), mTuningTime.begin());
+}
+
+
+//-----------------------------------------------------------------------------
+//                  Pitch offset of a piano that is out of tune
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Tell whether the piano is far away from the concert pitch
+///
+/// The concert pitch is the target of the tuning, the measured pitch is the
+/// frequency at which A4 was found. Up to MIN_PITCH_OFFSET cents the keys are
+/// recognized without any correction, therefore small offsets are ignored.
+/// \return true if the key recognition has to take the offset into account
+///////////////////////////////////////////////////////////////////////////////
+
+bool Piano::hasPitchOffset() const
+{
+    if (mMeasuredPitch<=0 or mConcertPitch<=0) return false;
+    return fabs(1200*log2(mMeasuredPitch/mConcertPitch)) > MIN_PITCH_OFFSET;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Frequency of A4 on the piano as it is, before tuning
+/// \return Measured pitch if there is an offset, otherwise the concert pitch
+///////////////////////////////////////////////////////////////////////////////
+
+double Piano::getActualPitch() const
+{
+    return hasPitchOffset() ? mMeasuredPitch : mConcertPitch;
 }
 
 

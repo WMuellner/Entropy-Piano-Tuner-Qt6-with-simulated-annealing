@@ -62,6 +62,7 @@ public:
         MSG_MIDI_EVENT,                         ///< new event from MIDI keyboard received
         MSG_MODE_CHANGED,                       ///< Message that the operation mode has changed
         MSG_NEW_FFT_CALCULATED,                 ///< sent by SignalAnalyzer if FFT is ready
+        MSG_PITCH_MEASUREMENT,                  ///< measurement of the pitch of A4 (request, result)
         MSG_PRELIMINARY_KEY,                    ///< number of the key recognized during recording
         MSG_PROJECT_FILE,                       ///< Message that a change was made with the current project file
         MSG_RECORDER_ENERGY_CHANGED,            ///< recording input level has changed

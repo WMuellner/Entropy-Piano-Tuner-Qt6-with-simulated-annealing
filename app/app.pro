@@ -193,6 +193,7 @@ HEADERS  += \
     dialogs/algorithmdialog/algorithmdialogparameterupdatetimer.h \
     dialogs/editpianosheet/editpianosheetdialog.h \
     dialogs/log/logviewer.h \
+    dialogs/pitchdialog/pitchdialog.h \
     dialogs/plotsdialog/centralplotframe.h \
     dialogs/plotsdialog/keyindexscaledraw.h \
     dialogs/plotsdialog/keyindexscaleengine.h \
@@ -264,6 +265,7 @@ SOURCES +=  \
     dialogs/algorithmdialog/algorithmdialogparameterupdatetimer.cpp \
     dialogs/editpianosheet/editpianosheetdialog.cpp \
     dialogs/log/logviewer.cpp \
+    dialogs/pitchdialog/pitchdialog.cpp \
     dialogs/plotsdialog/plotsdialog.cpp \
     dialogs/plotsdialog/centralplotframe.cpp \
     dialogs/plotsdialog/keyindexscaleengine.cpp \

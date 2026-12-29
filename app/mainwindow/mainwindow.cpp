@@ -25,6 +25,7 @@
 #include "../core/messages/messagekeyselectionchanged.h"
 #include "../core/messages/messagemodechanged.h"
 #include "../core/messages/messagenewfftcalculated.h"
+#include "../core/messages/messagepitchmeasurement.h"
 #include "../core/messages/messageprojectfile.h"
 #include "../core/messages/messagerecorderenergychanged.h"
 #include "../core/messages/messagesignalanalysis.h"
@@ -48,6 +49,7 @@
 #include <QStatusBar>
 #include <QTextBrowser>
 #include <QTextEdit>
+#include <QTimer>
 #include <QToolButton>
 #include <QUrl>
 #include <QWhatsThis>
@@ -61,6 +63,7 @@
 #include "dialogs/donotshowagainmessagebox.h"
 #include "dialogs/editpianosheet/editpianosheetdialog.h"
 #include "dialogs/log/logviewer.h"
+#include "dialogs/pitchdialog/pitchdialog.h"
 #include "dialogs/plotsdialog/plotsdialog.h"
 #include "implementations/settingsforqt.h"
 #include "options/optionsdialog.h"
@@ -245,6 +248,8 @@ MainWindow::MainWindow(QWidget *parent)
   mFileToolBar->addAction(iconFromTheme("edit-piano-sheet"),
                           tr("Edit piano data sheet"), this,
                           SLOT(onEditPianoDataSheet()));
+  mFileToolBar->addAction(QIcon(":/media/icons/tuning-fork.png"),
+                          tr("Measure pitch"), this, SLOT(onMeasurePitch()));
   mFileToolBar->addAction(iconFromTheme("edit-clear"),
                           tr("Clear pitch markers"), this,
                           SLOT(onResetRecording()));
@@ -284,6 +289,7 @@ MainWindow::MainWindow(QWidget *parent)
   ui->actionSave_As->setIcon(iconFromTheme("document-save-as"));
   ui->actionExit->setIcon(iconFromTheme("application-exit"));
   ui->actionEdit_piano_data_sheet->setIcon(iconFromTheme("edit-piano-sheet"));
+  ui->actionMeasure_pitch->setIcon(QIcon(":/media/icons/tuning-fork.png"));
   ui->actionClear_pitches->setIcon(iconFromTheme("edit-clear"));
   ui->actionOptions->setIcon(iconFromTheme("preferences-system"));
   ui->actionTutorial->setIcon(iconFromTheme("help-contents"));
@@ -457,6 +463,7 @@ void MainWindow::handleMessage(MessagePtr m) {
       break;
     case MessageProjectFile::FILE_OPENED:
       statusBar()->showMessage(tr("File opened"));
+      mPitchOutdated = true; // the piano may have been tuned in the meantime
       break;
     case MessageProjectFile::FILE_SAVED:
       statusBar()->showMessage(tr("File saved"));
@@ -534,7 +541,8 @@ void MainWindow::handleMessage(MessagePtr m) {
       }
 
       // print the result of the check
-      if (missingKeyRecordings > 0 &&
+      // (recordings are not needed if the tuning curve is complete)
+      if (missingKeyRecordings > 0 && missingComputedFrequencies > 0 &&
           !DoNotShowAgainMessageBox::doNotShowAgain(
               DoNotShowAgainMessageBox::NOT_ALL_KEYS_RECORDED)) {
         // manually check if reshow, that we reach other else and if's
@@ -555,6 +563,17 @@ void MainWindow::handleMessage(MessagePtr m) {
     }
 
     updateFrequency(mKeyboardGraphicsView->getSelectedKey());
+
+    // After tuning a piano that was far away from the concert pitch, the old
+    // offset is no longer valid. Measure it again before recording the keys.
+    if (mmc->getMode() == MODE_TUNING) {
+      mPitchOutdated = true;
+    }
+    if (mmc->getMode() == MODE_RECORDING && mPitchOutdated &&
+        !mPitchDialogOpen &&
+        mCore->getPianoManager()->getPiano().hasPitchOffset()) {
+      QTimer::singleShot(0, this, SLOT(onMeasurePitch()));
+    }
     break;
   }
   case Message::MSG_RECORDING_STARTED:
@@ -613,7 +632,11 @@ void MainWindow::handleMessage(MessagePtr m) {
   case Message::MSG_FINAL_KEY: {
     auto message(std::static_pointer_cast<MessageFinalKey>(m));
     auto keyptr = message->getFinalKey(); // get shared pointer to the new key
-    updateFrequency(keyptr.get());
+    // While tuning, this message is also sent for other keys whose overpull has
+    // changed. Show only the frequency of the selected key.
+    if (message->getKeyNumber() == mKeyboardGraphicsView->getSelectedKeyIndex()) {
+      updateFrequency(keyptr.get());
+    }
     break;
   }
   case Message::MSG_CALCULATION_PROGRESS: {
@@ -771,6 +794,45 @@ void MainWindow::onResetRecording() {
                                      this) == QMessageBox::Yes) {
     mCore->getPianoManager()->resetPitches();
   }
+}
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Measure how far the piano is away from the concert pitch
+///
+/// The user strikes A4 and selects the target. Then the program either
+/// switches to the tuning mode with a typical tuning curve or stays in the
+/// recording mode, where the offset is used to recognize the keys.
+///////////////////////////////////////////////////////////////////////////////
+
+void MainWindow::onMeasurePitch() {
+  if (mPitchDialogOpen) {
+    return;
+  }
+  mPitchDialogOpen = true;
+
+  mModeToolButtons[MODE_RECORDING]->setChecked(true);
+  mVolumeControlGroup->setMicroMuted(false);
+  MessageHandler::send<MessagePitchMeasurement>(
+      MessagePitchMeasurement::Status::REQUESTED);
+
+  PianoManager *manager = mCore->getPianoManager();
+  PitchDialog dialog(manager->getPiano(), this);
+  if (dialog.exec() == QDialog::Accepted) {
+    mPitchOutdated = false;
+    manager->setPitch(dialog.getMeasuredPitch(), dialog.getTargetPitch());
+    if (dialog.isRoughTuningSelected() && manager->setTypicalTuningCurve()) {
+      mModeToolButtons[MODE_TUNING]->setChecked(true);
+    }
+  } else {
+    MessageHandler::send<MessagePitchMeasurement>(
+        MessagePitchMeasurement::Status::CANCELED);
+  }
+
+  // A4 was forced for the measurement, return to the normal selection
+  const int keyA4 = manager->getPiano().getKeyboard().getKeyNumberOfA4();
+  MessageHandler::send<MessageKeySelectionChanged>(
+      keyA4, manager->getPiano().getKeyPtr(keyA4));
+  mPitchDialogOpen = false;
 }
 
 void MainWindow::onOptions() {

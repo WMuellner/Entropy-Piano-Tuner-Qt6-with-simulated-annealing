@@ -143,9 +143,67 @@ Dieselbe Aufnahme ergibt immer dasselbe Ergebnis. *Berechnungsgenauigkeit*, *Sta
 
 ## 4. Weitere Algorithmen
 
+**Standard-Stimmungen (Standard tunings)** berechnet klassische Stimmungen direkt aus der gemessenen Inharmonizität, ohne Entropie und ohne Zufall. Dieselbe Aufnahme mit denselben Einstellungen ergibt immer dieselbe Kurve. Zwei Einstellungen legen sie fest:
+
+| **Streckung** (Stretch) | Welche Teiltöne schwebungsfrei zusammenfallen |
+|---|---|
+| **Nach Lage (6:3, 4:2, 2:1)** <br>By register, Vorgabe | 6:3-Oktaven im Bass (untere Taste bis A2), 4:2 in der Mitte (um A3 bis A4), 2:1 im Diskant (ab A5), dazwischen fließend |
+| **2:1-Oktaven** <br>2:1 octaves | Überall 2:1, geringe Streckung |
+| **4:2-Oktaven** <br>4:2 octaves | Überall 4:2, starke Streckung im Diskant |
+| **Reine Duodezimen (3:1)** <br>Pure twelfths | Oktave plus Quinte ist rein, etwas mehr Streckung als 2:1 |
+
+- **A bleibt fest:** Die Temperierung ändert den Ton A nicht. Den Kammerton rechnet das Programm wie bei den anderen Algorithmen erst beim Stimmen ein.
+- **Nicht alle Tasten nötig:** Aus den gemessenen Tasten schätzt das Programm die Inharmonizität aller Tasten, für Bass- und Diskantsteg getrennt. Für eine eigene Gerade braucht es je Bereich mindestens sechs gemessene Tasten, die zusammen mindestens zwölf Tasten überspannen. Bei weniger Tasten verschiebt es den Verlauf eines typischen Klaviers passend.
+- **Tasten mit gemessener Inharmonizität** und **Tasten mit geschätzter Inharmonizität** (Keys with measured / estimated inharmonicity) ergeben zusammen die Tastenzahl des Klaviers, in der Testaufnahme mit 85 Tasten zum Beispiel 77 und 8. Bei Tönen über 2250 Hz, also ab D7, misst das Programm die Inharmonizität nie, auch wenn die Tasten aufgenommen sind. Steht das erste Feld nach einer Berechnung auf 0, gehört die Kurve zu einem typischen Klavier, nicht zum aufgenommenen.
+- **Kennzahlen:** Quinten, Oktaven und Unruhe (Abschnitt 5) beschreiben hier nur die Streckung. Die gewollten Unterschiede der Temperierung werden vorher abgezogen.
+- **Dateien:** Eine `.ept`-Datei, die mit diesem Algorithmus als gewähltem gespeichert wurde, kann Version 2.2.0 nicht laden.
+
+#### Welche Temperierung mit welcher Streckung?
+
+Beide Einstellungen lassen sich beliebig kombinieren. Das Programm berechnet sie getrennt und zählt sie für jede Taste zusammen. Die Temperierung wiederholt sich in jeder Oktave, deshalb bleiben die Oktaven so, wie die Streckung sie vorgibt.
+
+Die Spalte „Große Terzen“ sagt, um wie viel Cent die große Terz über dem jeweiligen Grundton weiter ist als die reine Terz (5:4). Je kleiner die Zahl, desto ruhiger klingt der Durdreiklang. Bei gleichstufiger Stimmung sind es überall 14 Cent.
+
+| **Temperierung** (Temperament) | Große Terzen | Geeignet für | Empfohlene Streckung |
+|---|---|---|---|
+| **Gleichstufig** <br>Equal, Vorgabe | überall 14 | Alles, alle Tonarten klingen gleich, heute üblich | *Nach Lage*. Auch *3:1* passt, nur hier sind alle Duodezimen rein |
+| **Viktorianisch (Moore, 1885)** <br>Victorian | C, G: 10 <br>höchstens 16 | Alle Tonarten, nur leichte Unterschiede. Kleinster Schritt weg von gleichstufig | *Nach Lage*. *3:1* geht auch: höchstens 1,5 Cent Abweichung |
+| **Young I (1799)** | C: 5 <br>Fis: 22 | Alle Tonarten, die mit wenigen Vorzeichen sind ruhiger. Kyle Gann stimmt seinen eigenen Flügel so ¹ | *Nach Lage* oder *2:1* |
+| **Vallotti** | F, C, G: 6 <br>H, Fis, Cis: 22 | Alle Tonarten, F, C und G gleich ruhig | *Nach Lage* oder *2:1* |
+| **Kirnberger III** | C: rein <br>Cis, Gis: 22 | Alle Tonarten, C-Dur besonders ruhig | *Nach Lage* oder *2:1* |
+| **Werckmeister III (1691)** | F, C: 4 <br>Fis, Cis, Gis: 22 | Alle Tonarten. Nach Gann die Art von Stimmung, die Bach brauchte ¹ | *Nach Lage* oder *2:1* |
+| **Tempérament ordinaire (d'Alembert, 1752)** | C: rein <br>Gis: 29 | Frankreich, 18. Jahrhundert. Spielbar in allen Tonarten, entfernte sehr scharf | *Nach Lage* oder *2:1* |
+| **Mitteltönig (1/6 Komma)** <br>Meantone | Es bis E: 7 <br>H, Fis, Cis, Gis: 27 | Stücke mit wenigen Vorzeichen. Nach Gann von Mozart bevorzugt ¹ | *Nach Lage* oder *2:1*, nicht *3:1* |
+| **Mitteltönig (1/4 Komma)** <br>Meantone | Es bis E: rein <br>H, Fis, Cis, Gis: 41 | Ältere Musik mit wenigen Vorzeichen, verbreitet vom späten 15. bis zum frühen 18. Jahrhundert ¹ | *Nach Lage* oder *2:1*, nicht *3:1* |
+| **Pythagoreisch** <br>Pythagorean | Es bis E: 22 <br>H, Fis, Cis, Gis: −2 | Musik, in der Quinten und Quarten vorherrschen, 13. und 14. Jahrhundert ¹ | *Nach Lage* oder *2:1*, nicht *3:1* |
+
+„Es bis E“ meint die acht Grundtöne Es, B, F, C, G, D, A und E. Das Programm schreibt D# für Es, A# für B und B für H. ¹ Quelle: Kyle Gann, [An Introduction to Historical Tunings](https://www.kylegann.com/histune.html). Die Cent-Werte sind aus den Quinten im Quelltext gerechnet, für ideale Saiten ohne Streckung, und gerundet.
+
+- **Unbrauchbare Quinte:** Bei den beiden mitteltönigen Stimmungen und der pythagoreischen liegt zwischen Gis und Es eine deutlich verstimmte Quinte. Sie ist 36 (1/4 Komma) und 16 Cent (1/6 Komma) zu weit, pythagoreisch 23 Cent zu eng. Stücke, die sie brauchen, sollte man so nicht spielen.
+- **Warum 3:1 nur zu gleichstufig ganz passt:** Eine Duodezime ist eine Oktave plus eine Quinte. Ungleiche Temperierungen verändern die Quinten, also sind nicht mehr alle Duodezimen rein. Von Young bis Tempérament ordinaire macht das 2 bis 4 Cent aus, bei der unbrauchbaren Quinte 18 bis 38 Cent.
+- **4:2-Oktaven** strecken den Diskant stark. Sie sind zum Ausprobieren da und in der Tabelle für keine Temperierung empfohlen.
+
+> **Empfehlung, keine Regel.** Die Spalte zur Streckung ist ein Rat zu diesem Programm und keine historisch belegte Vorschrift. Wer unsicher ist, nimmt die Vorgaben *Nach Lage* und *Gleichstufig*.
+
+#### Warum die Kurve bei alten Stimmungen gezackt ist
+
+Beispiel: Berechnete Stimmkurve (dunkelgrün) mit Streckung Nach Lage und Temperierung Mitteltönig (1/4 Komma). Ein Bild dazu steht im Handbuch (PDF), Abschnitt 6.
+
+Die Zacken sind kein Fehler, sie **sind** die gewählte Temperierung. Die Nulllinie steht für die gleichstufige Stimmung, und davon weicht die mitteltönige Stimmung bei jedem Ton anders ab:
+
+| Ton | A | B | H | C | Cis | D | Es | E | F | Fis | G | Gis |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Cent | 0 | +17,1 | −6,8 | +10,3 | −13,7 | +3,4 | +20,5 | −3,4 | +13,7 | −10,3 | +6,8 | −17,1 |
+
+Dieses Muster wiederholt sich in jeder Oktave. Der leichte Anstieg vom Bass zum Diskant ist die Streckung. Jede Quinte ist hier 5,4 Cent enger als rein, damit acht große Terzen ganz rein werden, zum Beispiel C–E, F–A und G–H. Bei *Gleichstufig* gibt es keine Zacken, bei *Viktorianisch* liegt kein Ton mehr als 3 Cent neben gleichstufig.
+
+**Warum ist die Kurven-Unruhe trotzdem klein?** Bei dieser Kurve zeigte der Dialog nur 0,6 Cent, genauso viel wie bei der gleichstufigen Stimmung desselben Klaviers. Das Bild zeigt Streckung **und** Temperierung, die Kennzahl aber nur die Streckung, und die ist glatt. Die gewollten Zacken werden vorher abgezogen, denn die Kennzahl soll ungewollte Sprünge zeigen. Ohne diesen Abzug ergäben allein die Zacken der mitteltönigen Stimmung rund 37 Cent. Deshalb heißt das Feld bei diesem Algorithmus *Kurven-Unruhe ohne Temperierung* (Curve roughness without temperament). Die Quinten werden entsprechend mit der Quinte der gewählten Temperierung verglichen. Die Oktaven verändert eine Temperierung nicht.
+
+#### Frequenzanhebung und Auf Aufnahme zurücksetzen
+
 **Frequenzanhebung (Pitch Raise)** erzeugt eine ungefähre Stimmkurve, wie man sie braucht, um ein stark verstimmtes Klavier zunächst grob anzuheben. Dazu wird die Inharmonizität in Bass und Diskant getrennt durch je eine Gerade (im logarithmischen Maßstab) angenähert. Es genügen mindestens zwei aufgenommene Tasten in jedem der beiden Bereiche. Einstellungen gibt es nicht. Den Zielton legt auch hier nicht der Algorithmus fest, sondern der Kammerton im Klavierdatenblatt. Um wie viel man einzelne Tasten überziehen muss, zeigt das Programm unabhängig vom gewählten Algorithmus in der Betriebsart *Stimmen* an, sobald das Klavier im Mittel mehr als 5 Cent vom Ziel abweicht. Dafür müssen dort genügend Tasten gemessen sein, mit höchstens sieben fehlenden Tasten hintereinander.
 
-**Zurücksetzen auf die Aufnahme** (Quelltext: `modules/algorithms/resettorecording`) übernimmt die aufgenommenen Tonhöhen als Stimmkurve, umgerechnet auf A4 = 440 Hz. In der Auswahl erscheint er derzeit irreführend als *Beispielalgorithmus* (Example algorithm). Seine beiden Einstellungen haben keine Wirkung (Abschnitt 7).
+**Auf Aufnahme zurücksetzen (Reset to recording)** übernimmt die aufgenommenen Tonhöhen als Stimmkurve, umgerechnet auf A4 = 440 Hz. Verbessert wird dabei nichts: Die Kurve zeigt den Zustand des Klaviers bei der Aufnahme. Einstellungen gibt es nicht. Bis Version 2.2.0 hieß der Eintrag irreführend *Beispielalgorithmus* (Example algorithm).
 
 ## 5. Ergebnisfelder und Kennzahlen
 
@@ -156,10 +214,12 @@ Der Algorithmus-Dialog zeigt nach einer Berechnung Ergebnisse an. Diese Felder k
 | **Entropie** <br>Entropy | Aktueller Wert der Entropie, wird laufend angezeigt | beiden |
 | **Temperatur (SA)** <br>Temperature | Aktuelle Temperatur der Abkühlung | Klavierstimmer-Modus |
 | **Aktuelle Phase** <br>Current Stage | Siehe 2.1 | Klavierstimmer-Modus |
+| **Tasten mit gemessener Inharmonizität** <br>Keys with measured inharmonicity | Tasten, deren Messwert in die Rechnung einging, siehe Abschnitt 4 | Standard-Stimmungen |
+| **Tasten mit geschätzter Inharmonizität** <br>Keys with estimated inharmonicity | Alle übrigen Tasten | Standard-Stimmungen |
 | **Laufzeit (s)** <br>Run time (s) | Rechenzeit in Sekunden, auf 0,1 s gerundet | beiden |
-| **Quinten-Abweichung (Cent)** <br>Fifths: deviation (cents) | Mittlere Abweichung der Quinten von der **gleichstufigen** Quinte. Verglichen wird der 3. Teilton der unteren mit dem 2. Teilton der oberen Taste. Kleiner heißt gleichmäßigere Quinten | beiden |
-| **Oktaven-Abweichung (Cent)** <br>Octaves: deviation (cents) | Mittlere Abweichung der Oktaven von der **schwebungsfreien** Oktave (2. Teilton der unteren gleich 1. Teilton der oberen Taste) | beiden |
-| **Kurven-Unruhe (Cent)** <br>Curve roughness (cents) | Wie stark die Kurve von Taste zu Taste springt. Kleiner heißt glatter | beiden |
+| **Quinten-Abweichung (Cent)** <br>Fifths: deviation (cents) | Mittlere Abweichung der Quinten von der **gleichstufigen** Quinte. Verglichen wird der 3. Teilton der unteren mit dem 2. Teilton der oberen Taste. Kleiner heißt gleichmäßigere Quinten. Bei den Standard-Stimmungen wird mit der Quinte der gewählten Temperierung verglichen | allen drei |
+| **Oktaven-Abweichung (Cent)** <br>Octaves: deviation (cents) | Mittlere Abweichung der Oktaven von der **schwebungsfreien** Oktave (2. Teilton der unteren gleich 1. Teilton der oberen Taste) | allen drei |
+| **Kurven-Unruhe (Cent)** <br>Curve roughness (cents) | Wie stark die Kurve von Taste zu Taste springt. Kleiner heißt glatter. Bei den Standard-Stimmungen heißt das Feld *Kurven-Unruhe ohne Temperierung (Cent)*, die Stufen der Temperierung sind abgezogen | allen drei |
 
 „Mittel“ ist hier das quadratische Mittel. Die drei Kennzahlen gelten für untere Tasten von A2 bis A5 und sind auf 0,1 Cent gerundet.
 
@@ -225,10 +285,11 @@ Eine kleinere Entropie bedeutete in diesen Messungen **nicht**, dass Quinten und
 
 ## 7. Bekannte Einschränkungen
 
-- Der Algorithmus zum Zurücksetzen auf die Aufnahme erscheint als *Beispielalgorithmus* mit falscher Beschreibung und zwei wirkungslosen Einstellungen.
 - Die chinesische Beschriftung von *Mehrstufiges Stimmen* ist falsch.
 - Der Hinweis „Knopfdruck zum Starten der Berechnung“ (Press the button to start the calculation) erscheint nie.
 - Im CSV-Export ist die berechnete Frequenz immer auf A4 = 440 Hz bezogen, die gestimmte steht so darin, wie sie gemessen wurde. Bei einem anderen Kammerton lassen sich die beiden Hertz-Werte deshalb nicht direkt vergleichen.
+- *Tonhöhe messen* ist bisher nur mit künstlichen Klaviertönen geprüft, nicht mit einem echten, stark verstimmten Klavier.
+- `.ept`-Dateien, die mit dem Algorithmus *Standard-Stimmungen* gespeichert sind, lassen sich in Version 2.2.0 nicht öffnen.
 - Die neuen Übersetzungen hat noch kein Muttersprachler geprüft.
 - Gespeichert wird das Spektrum nur bis rund 10,5 kHz. In den höchsten Tasten sind deshalb nach der Aufnahme nur wenige Obertöne zu sehen. Dass die laufende Kurve darüber hinausgeht, ist noch nicht mit einer echten Aufnahme geprüft.
 - Auf sehr kleinen Anzeigeflächen können sich die Zahlen der Cent-Skala überlappen.

@@ -330,6 +330,11 @@
         <source>There are missing frequencies in the calculated tuning curve. Recalculate to fix this.</source>
         <translation>빠진 주기가 있습니다.다시 계산하세요.</translation>
     </message>
+    <message>
+        <location filename="../app/dialogs/donotshowagainmessagebox.cpp" line="88"/>
+        <source>If the piano is far out of tune, use &quot;Measure pitch&quot; first.</source>
+        <translation>피아노의 음이 많이 어긋난 경우 먼저 &quot;피치 측정&quot;을 사용하세요.</translation>
+    </message>
 </context>
 <context>
     <name>EditPianoSheetDialog</name>
@@ -891,6 +896,110 @@
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="195"/>
         <source>All files</source>
         <translation>모든 파일</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.ui" line="170"/>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="252"/>
+        <source>Measure pitch</source>
+        <translation>피치 측정</translation>
+    </message>
+</context>
+<context>
+    <name>PitchDialog</name>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="63"/>
+        <source>Pitch of the piano</source>
+        <translation>피아노의 피치</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="80"/>
+        <source>Please strike the key A4 and let it ring.</source>
+        <translation>A4 건반을 치고 소리가 울리도록 두세요.</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="113"/>
+        <source>The key could not be recognized. Please strike A4 again.</source>
+        <translation>건반이 인식되지 않았습니다. A4를 다시 치세요.</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="131"/>
+        <source>A4 is at %1 Hz</source>
+        <translation>A4는 현재 %1 Hz입니다</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="143"/>
+        <source>To which frequency do you want to tune A4?</source>
+        <translation>A4를 어떤 주파수로 조율하시겠습니까?</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="63"/>
+        <source>Pitch</source>
+        <translation>피치</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="148"/>
+        <source>String tension</source>
+        <translation>현의 장력</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="157"/>
+        <source>440 Hz (usual today)</source>
+        <translation>440 Hz (오늘날 일반적)</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="160"/>
+        <source>Other value:</source>
+        <translation>다른 값:</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="164"/>
+        <source>Stay at the present pitch (%1 Hz)</source>
+        <translation>현재 피치 유지 (%1 Hz)</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="178"/>
+        <source>Next step</source>
+        <translation>다음 단계</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="181"/>
+        <source>Rough tuning with a typical tuning curve, without recordings</source>
+        <translation>녹음 없이 일반적인 튜닝 곡선으로 대략 조율</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="182"/>
+        <source>Record the keys first</source>
+        <translation>먼저 건반 녹음</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="196"/>
+        <source>The existing tuning curve and the tuning markers will be replaced.</source>
+        <translation>기존 튜닝 곡선과 튜닝 마커가 대체됩니다.</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="206"/>
+        <source>While tuning, select each key by hand. A key that is a semitone flat sounds like its neighbor.</source>
+        <translation>조율할 때 각 건반을 직접 선택하세요. 반음 낮은 건반은 옆 건반처럼 들립니다.</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="209"/>
+        <source>A higher tension puts a strain on the strings and the frame. Old strings may break. If in doubt, raise the pitch in several steps and measure it again after each step.</source>
+        <translation>장력이 높아지면 현과 프레임에 부담이 됩니다. 오래된 현은 끊어질 수 있습니다. 확실하지 않으면 여러 단계로 나누어 피치를 올리고 각 단계 후에 다시 측정하세요.</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="289"/>
+        <source>%1 cents below %2 Hz (100 cents are a semitone)</source>
+        <translation>%2 Hz보다 %1센트 낮음 (100센트 = 반음)</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="290"/>
+        <source>%1 cents above %2 Hz (100 cents are a semitone)</source>
+        <translation>%2 Hz보다 %1센트 높음 (100센트 = 반음)</translation>
+    </message>
+    <message>
+        <location filename="../app/dialogs/pitchdialog/pitchdialog.cpp" line="50"/>
+        <source>%1 cents</source>
+        <translation>%1센트</translation>
     </message>
 </context>
 <context>

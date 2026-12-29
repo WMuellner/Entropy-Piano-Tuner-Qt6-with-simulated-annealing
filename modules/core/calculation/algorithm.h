@@ -21,6 +21,7 @@
 #define ALGORITHM_H
 
 #include <chrono>
+#include <vector>
 
 #include "../prerequisites.h"
 #include "../system/simplethreadhandler.h"
@@ -66,7 +67,7 @@ protected:
     void  showCalculationProgress   (const Key &key, double start=0, double range=1);
     void  showUnknownDuration       ();
     void  updateRunTime             ();
-    void  updateTuningMetrics       ();
+    void  updateTuningMetrics       (const std::vector<double> &temperament = {});
 
 
 protected:

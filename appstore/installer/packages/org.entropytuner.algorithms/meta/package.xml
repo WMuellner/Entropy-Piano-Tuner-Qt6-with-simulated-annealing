@@ -2,7 +2,7 @@
 <Package>
     <DisplayName>Entropy Piano Tuner Algorithms</DisplayName>
     <Description>Install the Entropy Pinano Tuner algorithms. Included is the standard entropy minimizer.</Description>
-    <Version>2.2.0</Version>
+    <Version>2.3.0</Version>
     <ReleaseDate>2026-12-29</ReleaseDate>
     <Name>org.entropytuner.algorithms</Name>
     <Translations>

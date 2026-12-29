@@ -26,6 +26,7 @@
 #include "../messages/messagekeyselectionchanged.h"
 #include "../messages/messagekeydatachanged.h"
 #include "../piano/key.h"
+#include "../piano/piano.h"
 
 #include "../messages/messagenewfftcalculated.h"
 #include "../messages/messagefinalkey.h"
@@ -36,6 +37,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include <iterator>
 
 
 
@@ -66,7 +68,10 @@ FourierSpectrumGraphDrawer::FourierSpectrumGraphDrawer(GraphicsViewAdapter *grap
       mOvertoneKeyIndex(-1),
       mOvertoneF1(0),
       mOvertoneMin(0),
-      mOvertoneMax(1)
+      mOvertoneMax(1),
+      mPiano(nullptr),
+      mLiveKeyIndex(-1),
+      mLiveF1(0)
 {
 }
 
@@ -106,6 +111,171 @@ void FourierSpectrumGraphDrawer::setOvertoneView(bool enabled)
     if (enabled == mOvertoneView) return;
     mOvertoneView = enabled;
     updateSpectrum();
+}
+
+
+//-----------------------------------------------------------------------------
+//         Estimate the fundamental of the key sounding right now
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Estimate the fundamental frequency from the live spectrum.
+///
+/// During the recording the exact frequency of the key is not known yet, it is
+/// measured after the key has been released. On a piano out of tune the
+/// expected frequency would shift all partials against the numbered lines.
+/// Therefore, this function moves a comb of the first partials over the live
+/// curve, up to 80 cents to both sides, and looks for the best match. Using
+/// several partials it works also for bass strings with a weak fundamental.
+///
+/// The result is used only for drawing the overtone axis.
+/// \param polygon : Live spectrum (frequency, intensity)
+/// \param fExpected : Expected fundamental frequency in Hz
+/// \param B : Expected inharmonicity
+/// \return Frequency in Hz and score. The score is 0 if no clear tone is found.
+///////////////////////////////////////////////////////////////////////////////
+
+std::pair<double, double> FourierSpectrumGraphDrawer::estimateFundamental(const FFTPolygon &polygon,
+                                                                          double fExpected, double B)
+{
+    const std::pair<double, double> nothing(fExpected, 0.0);
+    // Higher partials depend too much on B. For high keys the fundamental is the
+    // strongest partial while the others are weak and often doubled.
+    const int maxPartials = fExpected > 1000 ? 1 : 10;
+    const int range = 80;           // search range in +/- cents
+    const int noiseRange = 150;     // range for the noise level in +/- cents
+    const double minRatio = 10;     // a partial has to exceed the noise by this factor
+    const double maxScore = 7;      // limits the influence of a single strong partial
+    if (polygon.size() < 2 or fExpected <= 0) return nothing;
+
+    auto shifted = [](double f, double cents) { return f * pow(2.0, cents / 1200.0); };
+
+    // Logarithmic height above the noise as a function of the shift in cents
+    typedef std::vector<double> Heights;
+    std::vector<Heights> partials;
+    for (int n = 1; n <= maxPartials; ++n)
+    {
+        const double fn = fExpected * n * sqrt((1 + B * n * n) / (1 + B));
+        if (shifted(fn, noiseRange) > polygon.rbegin()->first) break;
+        const auto begin = polygon.lower_bound(shifted(fn, -noiseRange));
+        const auto end = polygon.upper_bound(shifted(fn, noiseRange));
+        std::vector<double> values;
+        for (auto it = begin; it != end; ++it) values.push_back(it->second);
+        if (values.size() < 5) continue;
+        // The median is insensitive to the peak itself
+        std::nth_element(values.begin(), values.begin() + values.size() / 2, values.end());
+        const double noise = std::max(values[values.size() / 2], 1E-12);
+
+        Heights heights;
+        for (int c = -range; c <= range; ++c)
+        {
+            // Linear interpolation between the points of the curve
+            const double f = shifted(fn, c);
+            const auto right = polygon.lower_bound(f);
+            if (right == polygon.begin() or right == polygon.end()) { heights.push_back(0); continue; }
+            const auto left = std::prev(right);
+            const double w = (f - left->first) / (right->first - left->first);
+            const double y = (1 - w) * left->second + w * right->second;
+            heights.push_back(y > noise ? log(y / noise) : 0);
+        }
+        partials.push_back(heights);
+    }
+
+    // Find the shift where the partials fit best
+    int best = 0;
+    double bestScore = 0;
+    for (int i = 0; i <= 2 * range; ++i)
+    {
+        double score = 0;
+        // The small second term leads to the top of peaks above the limit
+        for (const Heights &h : partials) score += std::min(maxScore, h[i]) + 0.1 * h[i];
+        if (score > bestScore) { bestScore = score; best = i; }
+    }
+
+    // Average over the exact positions of the clear peaks close to this shift.
+    // The higher partials are more sensitive to B, so they get less weight.
+    double sum = 0, weights = 0, clearScore = 0;
+    int clearPeaks = 0, clearLowPeaks = 0;
+    for (size_t n = 0; n < partials.size(); ++n)
+    {
+        const Heights &h = partials[n];
+        const auto first = h.begin() + std::max(0, best - 15);
+        const auto last = h.begin() + std::min(2 * range + 1, best + 16);
+        const auto top = std::max_element(first, last);
+        // A maximum at the edge of the window is the slope of something else
+        if (top == first or top == last - 1 or *top < log(minRatio)) continue;
+        const double height = std::min(maxScore, *top);
+        const double weight = height / (n + 1);
+        sum += weight * (static_cast<double>(top - h.begin()) - range);
+        weights += weight;
+        clearScore += height;
+        ++clearPeaks;
+        if (n < 2) ++clearLowPeaks;
+    }
+
+    // Some partials of another key may match by chance. Therefore, require at least
+    // a third of all partials or the first two of them. If only the fundamental is
+    // used, it has to be very strong.
+    const int required = (static_cast<int>(partials.size()) + 2) / 3;
+    if (clearPeaks == 0 or (clearPeaks < required and clearLowPeaks < 2)) return nothing;
+    if (clearPeaks == 1 and clearScore < log(100.0)) return nothing;
+    return std::make_pair(shifted(fExpected, sum / weights), clearScore);
+}
+
+
+//-----------------------------------------------------------------------------
+//             Update the fundamental of the key during recording
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Update the fundamental used for the overtone axis during recording.
+///
+/// The search starts at the places where the key is likely to be found: at its
+/// previous recording, otherwise at the deviation of the nearest recorded key
+/// (neighboring keys are usually out of tune by a similar amount), and at the
+/// pitch of the piano as a whole. If the live curve shows no clear tone, the
+/// last value for this key or the first of these places is used.
+///////////////////////////////////////////////////////////////////////////////
+
+void FourierSpectrumGraphDrawer::updateLiveFundamental()
+{
+    if (not mPiano or not mPolygon) return;
+    const int key = mOvertoneKeyIndex;
+    const int maxDistance = 12;     // do not use keys farther away than an octave
+
+    // Equal temperament, taking the measured pitch of the piano into account
+    std::vector<double> candidates;
+    candidates.push_back(mPiano->getEqualTempFrequency(key, 0, mPiano->getActualPitch()));
+
+    // Deviation of the nearest recorded key (distance 0 is the key itself)
+    for (int d = 0; d <= maxDistance and candidates.size() < 2; ++d)
+    {
+        for (int k : {key - d, key + d})
+        {
+            if (k < 0 or k >= mNumberOfKeys) continue;
+            const double recorded = mPiano->getKey(k).getRecordedFrequency();
+            if (not mPiano->getKey(k).isRecorded() or recorded <= 0) continue;
+            candidates.insert(candidates.begin(), recorded * pow(2.0, (key - k) / 12.0));
+            break;
+        }
+    }
+
+    if (key != mLiveKeyIndex)
+    {
+        mLiveKeyIndex = key;
+        mLiveF1 = candidates.front();
+    }
+
+    double bestF1 = 0, bestScore = 0;
+    for (double f : candidates)
+    {
+        const auto result = estimateFundamental(*mPolygon, f, mPiano->getExpectedInharmonicity(f));
+        if (result.second > bestScore) { bestF1 = result.first; bestScore = result.second; }
+    }
+
+    // Ignore tiny changes so that the picture does not tremble
+    const double minChange = 6;     // cents
+    if (bestF1 > 0 and fabs(1200.0 * log2(bestF1 / mLiveF1)) > minChange) mLiveF1 = bestF1;
 }
 
 
@@ -154,9 +324,17 @@ bool FourierSpectrumGraphDrawer::updateOvertoneAxis()
         }
         else if (fRec > 0 and mSelectedKey->isRecorded() and not mPolygon) mOvertoneF1 = fRec;
     }
+    // While a key is sounding in the recording mode, it is not measured yet
+    if (mPolygon and not finalKey and mCurrentOperationMode == MODE_RECORDING)
+    {
+        updateLiveFundamental();
+        if (mLiveKeyIndex == mOvertoneKeyIndex and mLiveF1 > 0) mOvertoneF1 = mLiveF1;
+    }
     if (mPolygon and not mPolygon->empty()) fmax = mPolygon->rbegin()->first;
 
-    // At least the fundamental and its neighborhood should be visible
+    // At least the fundamental and its neighborhood should be visible. The left edge
+    // follows from the condition that the fundamental is located at x = margin:
+    // (1 - min) / (max - min) = margin, solved for min.
     mOvertoneMax = std::max(1.5, std::min(maxPartials, fmax / mOvertoneF1));
     mOvertoneMin = std::max(0.5, 1.0 - margin * (mOvertoneMax - 1.0) / (1.0 - margin));
     return true;
@@ -358,13 +536,19 @@ std::vector<int> FourierSpectrumGraphDrawer::findPartials(const Key &key)
 //-----------------------------------------------------------------------------
 
 ///////////////////////////////////////////////////////////////////////////////
-/// \brief Function for updating the red curve showing the spectrum.
+/// \brief Function for updating the grid, the curves and the peak markers.
 ///
-/// This function actually draws the spectrum. It puts graphic items which
-/// are defined by different roles (global,chart,peak). First the old elements
-/// are removed (one chart, many peaks). The data used for plotting is held by
-/// the shared pointers mKey and mPolygon. Then the peaks are placed and finally
-/// the red line is plotted as a polygon.
+/// The function puts graphic items which are defined by different roles
+/// (global, chart, peak). First all old elements are removed, then the grid of
+/// the axis in use (keyboard or overtones) is drawn. There are two cases:
+///
+/// 1. While a key is recorded or tuned, the live spectrum held by mPolygon is
+///    drawn as a red curve. The markers appear as soon as the recorded key is
+///    known (mKey).
+/// 2. Otherwise the stored spectrum of the selected key is drawn. The red curve
+///    is shifted to the computed pitch and carries the markers, the blue curve
+///    shows the original recording. Without a computed pitch there is only the
+///    red curve, located at the recorded pitch.
 ////////////////////////////////////////////////////////////////////////////////
 
 void FourierSpectrumGraphDrawer::updateSpectrum()
@@ -548,6 +732,8 @@ void FourierSpectrumGraphDrawer::handleMessage(MessagePtr m)
     case Message::MSG_PROJECT_FILE:
     {
         auto mpf(std::static_pointer_cast<MessageProjectFile>(m));
+        mPiano = &mpf->getPiano();
+        mLiveKeyIndex = -1;
         mConcertPitch = mpf->getPiano().getConcertPitch();
         mNumberOfKeys = mpf->getPiano().getKeyboard().getNumberOfKeys();
         mKeyNumberOfA4 = mpf->getPiano().getKeyboard().getKeyNumberOfA4();
@@ -629,6 +815,7 @@ void FourierSpectrumGraphDrawer::handleMessage(MessagePtr m)
         // Update mKey
         auto mnfc(std::static_pointer_cast<MessageFinalKey>(m));
         mKey = mnfc->getFinalKey();
+        mLiveKeyIndex = -1;     // the next recording starts from the new value
         mFinalKeyIndex = mnfc->getKeyNumber();
         if (requestRedraw(true)) updateSpectrum();
         break;

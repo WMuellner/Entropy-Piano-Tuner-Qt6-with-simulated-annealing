@@ -13,6 +13,8 @@ Dieses Repository ist ein Fork von [Entropy-Piano-Tuner-Qt6](https://github.com/
 **Berechnung**
 - **Klavierstimmer-Modus** (Human Tuner, simulierte Abkühlung): eine Abkühlung über alle Tasten und danach eine systematische Suche, mit einstellbarer Abkühlungsgeschwindigkeit, Starttemperatur und Toleranz
 - **Entropieminimierer** (Entropy minimizer): zwei zusätzliche Betriebsweisen, *Mehrstufiges Stimmen* (Staged tuning, zuerst die Temperierung) und *Systematische Suche* (Systematic search, ohne Zufall, immer dasselbe Ergebnis)
+- **Standard-Stimmungen** (Standard tunings): klassische Stimmungen ohne Entropie, mit wählbarer Streckung (6:3, 4:2, 2:1, 3:1) und zehn Temperierungen
+- **Stark verstimmte Klaviere:** *Tonhöhe messen* (Measure pitch) bestimmt mit A4, wie weit das Klavier danebenliegt. Danach kann man ein Ziel wählen und ohne Aufnahmen grob stimmen
 - Grenzen um die Startkurve, damit keine Taste einen Halbton daneben einrastet
 - Deutlich kürzere Rechenzeit bei beiden Algorithmen: Die Entropie wird nur im geänderten Teil berechnet, eigener schneller Logarithmus, keine künstlichen Pausen. Beispiele stehen unter [Rechenzeit](#rechenzeit)
 - Laufzeit und drei Kennzahlen der Stimmkurve: Quinten, Oktaven, Unruhe
@@ -66,9 +68,10 @@ Für Windows (64 Bit) gibt es das Programm als ZIP-Datei unter [Releases](https:
 ## Kurzanleitung
 
 1. Tastenzahl, Kammerton und Klaviertyp eintragen (F9).
-2. *Aufnahme* (Record): jede Taste einzeln anschlagen, je Ton nur eine Saite klingen lassen.
-3. *Berechnen* (Calculate): Algorithmus wählen und starten.
-4. *Stimmen* (Tune): Taste für Taste an die berechnete Tonhöhe heranführen.
+2. **Nur bei stark verstimmtem Klavier:** zuerst *Werkzeuge → Tonhöhe messen* (Tools → Measure pitch, Knopf mit der Stimmgabel) und A4 anschlagen. Sonst werden die Tasten falsch oder gar nicht erkannt.
+3. *Aufnahme* (Record): jede Taste einzeln anschlagen, je Ton nur eine Saite klingen lassen.
+4. *Berechnen* (Calculate): Algorithmus wählen und starten.
+5. *Stimmen* (Tune): Taste für Taste an die berechnete Tonhöhe heranführen.
 
 Klavierstimmen erfordert Übung, und falsches Vorgehen kann Saiten und Instrument beschädigen. Die Benutzung geschieht auf eigene Gefahr.
 

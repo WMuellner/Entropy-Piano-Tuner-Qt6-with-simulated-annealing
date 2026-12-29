@@ -22,6 +22,7 @@
 //=============================================================================
 
 #include "keyrecognizer.h"
+#include "fftanalyzer.h"
 
 #include <iostream>
 #include <fstream>
@@ -52,7 +53,8 @@ const double KeyRecognizer::logfmax = log(fmax);
 KeyRecognizer::KeyRecognizer(KeyRecognizerCallback *callback) :
     mCallback(callback),                // Pointer to the caller
     mFFTPtr(nullptr),                   // Pointer to the Fourier transform
-    mConcertPitch(0),                   // Concert pitch in Hz (normally 440)
+    mConcertPitch(0),                   // Pitch of the piano in Hz (normally 440)
+    mTargetPitch(0),                    // Pitch after tuning in Hz (normally the same)
     mPiano(nullptr),                    // Pointer to the piano data
     mNumberOfKeys(0),                   // Number of piano keys (normally 88)
     mKeyNumberOfA(0),                   // Index of the A-key (normally 48)
@@ -106,6 +108,10 @@ void KeyRecognizer::init(bool optimize)
 /// \param fftPointer : pointer to the actual FFT
 /// \param selectedKey : Number of the selected key (-1 if none)
 /// \param keyForced : Boolean flag saying whether the selected key is forced
+/// \param pitch : Frequency of A4 on the piano as it is. This is the concert
+/// pitch, unless the piano is far out of tune (see Piano::getActualPitch)
+/// \param targetPitch : Frequency to which A4 is being tuned. If it differs
+/// from 'pitch', the string may be anywhere between the two.
 ///////////////////////////////////////////////////////////////////////////////
 
 void KeyRecognizer::recognizeKey (
@@ -113,7 +119,9 @@ void KeyRecognizer::recognizeKey (
         const Piano *piano,
         FFTDataPointer fftPointer,
         int selectedKey,
-        bool keyForced)
+        bool keyForced,
+        double pitch,
+        double targetPitch)
 {
     EptAssert(piano, "The piano has to be set.");
     EptAssert(fftPointer, "The fft data has to exist.");
@@ -124,7 +132,8 @@ void KeyRecognizer::recognizeKey (
 
     // copy data from the piano
     mPiano = piano;
-    mConcertPitch = piano->getConcertPitch();
+    mConcertPitch = pitch;
+    mTargetPitch = targetPitch;
     mNumberOfKeys = piano->getKeyboard().getNumberOfKeys();
     mKeyNumberOfA = piano->getKeyboard().getKeyNumberOfA4();
     mFFTPtr = fftPointer;           // save pointer to the Fourier transform
@@ -151,7 +160,7 @@ void KeyRecognizer::workerFunction()
     EptAssert(mCallback, "Callback class has to exist");
 
     double f=0;
-    if (mKeyForced and mSelectedKey>=0) f = detectForcedFrequency();
+    if (mKeyForced and mSelectedKey>=0 and not isPitchRaise()) f = detectForcedFrequency();
     else f = detectFrequencyInTreble();
     CHECK_CANCEL_THREAD;
 
@@ -167,9 +176,42 @@ void KeyRecognizer::workerFunction()
         CHECK_CANCEL_THREAD;
     }
 
-    int keynumber = findNearestKey(f);      // determine keynumber
+    // determine keynumber
+    int keynumber = (isPitchRaise() and mSelectedKey>=0) ? checkSelectedKey(f)
+                                                         : findNearestKey(f);
 
     mCallback->keyRecognized(keynumber, f); // notify callback
+}
+
+
+//-----------------------------------------------------------------------------
+//                Estimate the frequency without knowing the key
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Estimate the frequency of a keystroke, whatever key it is
+///
+/// Used to find out how far the piano is out of tune. The method is the same
+/// as in the key recognition, but nothing is assumed about the pitch and no
+/// thread is started. The key recognition thread must not be running.
+/// \param piano : pointer to the piano data
+/// \param fftPointer : pointer to the final FFT of the recording
+/// \return Estimated frequency in Hz (accuracy about 10 cents)
+///////////////////////////////////////////////////////////////////////////////
+
+double KeyRecognizer::estimateFrequency (const Piano *piano, FFTDataPointer fftPointer)
+{
+    EptAssert(piano, "The piano has to be set.");
+    EptAssert(fftPointer and fftPointer->isValid(), "Invalid fft data");
+    EptAssert(not isThreadRunning(), "The key recognition is still running.");
+
+    mPiano = piano;
+    mFFTPtr = fftPointer;
+    mSelectedKey = -1;      // no key is preferred
+    mKeyForced = false;
+    constructLogSpec();
+    signalPreprocessing();
+    return estimateFrequency();
 }
 
 
@@ -193,7 +235,7 @@ double KeyRecognizer::detectForcedFrequency()
     const int sr = mFFTPtr->samplingRate;
     auto ftoq = [n,sr] (double f) { return MathTools::roundToInteger(2*n*f/sr); };
     auto qtof = [n,sr] (double q) { return sr*q/(2*n); };
-    double f = mPiano->getEqualTempFrequency(mSelectedKey);
+    double f = mPiano->getEqualTempFrequency(mSelectedKey,0,mConcertPitch);
     const int q1 = std::max(0,ftoq(f/1.04));
     const int q2 = std::min(ftoq(f*1.04),n);
     double max=0;
@@ -360,8 +402,11 @@ void KeyRecognizer::signalPreprocessing()
     // and slightly increase the main spectral line.
     if (mSelectedKey>=0 and not mKeyForced)
     {
-        int m1=ftom(mPiano->getEqualTempFrequency(mSelectedKey)*0.93);
-        int m2=ftom(mPiano->getEqualTempFrequency(mSelectedKey)*1.07);
+        // While the pitch is changed the string may be anywhere in between
+        const double lowPitch  = std::min(mConcertPitch,mTargetPitch);
+        const double highPitch = std::max(mConcertPitch,mTargetPitch);
+        int m1=ftom(mPiano->getEqualTempFrequency(mSelectedKey,0,lowPitch)*0.93);
+        int m2=ftom(mPiano->getEqualTempFrequency(mSelectedKey,0,highPitch)*1.07);
         if (m1>=0 and m1<=m2 and m2<=M)
         {
             for (int k=0; k<m1; ++k)  mFlatSpectrum[k] *= 0.75;
@@ -470,7 +515,8 @@ double KeyRecognizer::estimateFrequency ()
 
 int KeyRecognizer::findNearestKey (double f)
 {
-    if (mConcertPitch<=390 or mConcertPitch>500) return -1;
+    // Wide limits, since pianos may be several semitones flat
+    if (mConcertPitch<=300 or mConcertPitch>600) return -1;
     // Approximate distance in keys from A-440:
     double d = 17.3123*log(f/mConcertPitch);
     // Average stretch polynomial, giving the expected deviation in cents
@@ -478,6 +524,44 @@ int KeyRecognizer::findNearestKey (double f)
              + 0.000450934*d*d*d + 0.000003724*d*d*d*d;
     int k=-1; k = static_cast<int>(mKeyNumberOfA+d-c/100+0.5);
     return (k>=0 and k<mNumberOfKeys ? k : -1);
+}
+
+
+//-----------------------------------------------------------------------------
+//             Recognition of a key while the pitch is changed
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Tell whether the pitch of the piano is being changed
+/// \return true if the actual pitch and the target pitch are different
+///////////////////////////////////////////////////////////////////////////////
+
+bool KeyRecognizer::isPitchRaise() const
+{ return fabs(mTargetPitch-mConcertPitch) > 1E-6; }
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Check whether a frequency may belong to the selected key
+///
+/// A string that is a semitone flat sounds like the neighboring key, so the
+/// frequency does not tell which key was hit. While the pitch is changed we
+/// therefore rely on the selection of the user and only check whether the
+/// frequency is between the old and the new pitch. The margin is larger at
+/// the old pitch because old pianos are often out of tune unevenly.
+/// \param f : Frequency in Hz
+/// \return Number of the selected key or -1 if the frequency does not fit
+///////////////////////////////////////////////////////////////////////////////
+
+int KeyRecognizer::checkSelectedKey (double f)
+{
+    if (f<=0) return -1;
+    auto cents = [this,f] (double pitch)
+    { return 1200*log2(f/FFTAnalyzer::estimateFrequency(mSelectedKey,pitch,mKeyNumberOfA)); };
+    const double fromOld = cents(mConcertPitch), fromTarget = cents(mTargetPitch);
+    const bool raise = (mTargetPitch > mConcertPitch);
+    const bool fits = raise ? (fromOld > -100 and fromTarget < 50)
+                            : (fromOld < 100 and fromTarget > -50);
+    return fits ? mSelectedKey : -1;
 }
 
 

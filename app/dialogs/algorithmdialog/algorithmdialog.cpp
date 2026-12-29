@@ -35,6 +35,7 @@
 #include <QScrollBar>
 #include <QScroller>
 #include <QVBoxLayout>
+#include <algorithm>
 #include <cmath>
 
 #include "core/calculation/algorithmfactorydescription.h"
@@ -49,6 +50,18 @@
 #include "widgets/doubleslider.h"
 
 AlgorithmDialog::AlgorithmIdList AlgorithmDialog::mAlgorithmNames;
+
+// Position of an algorithm in the selection list. The algorithms are found in
+// alphabetical order of their identifiers. Algorithms that are not listed here
+// follow at the end and keep that order. This only concerns the display, the
+// default algorithm is defined in the CalculationManager.
+static int positionInList(const QString &algorithmId) {
+  static const QStringList order = {
+      QStringLiteral("humantunersa"), QStringLiteral("entropyminimizer"),
+      QStringLiteral("standardtunings"), QStringLiteral("pitchraise")};
+  const int index = static_cast<int>(order.indexOf(algorithmId));
+  return index >= 0 ? index : static_cast<int>(order.size());
+}
 
 // Let a read-only field look like a result, not like an input field
 static void showAsResult(QLineEdit *le, bool readOnly) {
@@ -93,6 +106,11 @@ AlgorithmDialog::AlgorithmDialog(
              name.c_str());
       }
     }
+    std::stable_sort(mAlgorithmNames.begin(), mAlgorithmNames.end(),
+                     [](const QPair<QString, QString> &a,
+                        const QPair<QString, QString> &b) {
+                       return positionInList(a.first) < positionInList(b.first);
+                     });
   }
 
   // create default layout,

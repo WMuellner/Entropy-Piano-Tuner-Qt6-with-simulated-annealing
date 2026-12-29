@@ -1,3 +1,33 @@
+entropypianotuner (2.3.0) stable; urgency=medium
+
+  * Pianos far out of tune: new function "Measure pitch" (menu Tools and
+    toolbar button with the tuning fork). Strike A4 before recording; the
+    program measures the offset, uses it to recognize the keys and stores it
+    in the .ept file. Offsets up to 30 cents are ignored
+  * The dialog shows the change of the string tension for the possible targets
+    (440, 435, 430 Hz, other value, present pitch). Rough tuning is possible
+    with a typical tuning curve, without recordings
+  * After tuning such a piano, or after opening its file, the program asks for
+    A4 again when the recording mode is selected
+  * New algorithm "Standard tunings": classical tunings computed from the
+    measured inharmonicity, with selectable stretch (6:3/4:2/2:1 by register,
+    2:1, 4:2, 3:1) and ten temperaments. Files saved with this algorithm
+    cannot be opened with version 2.2.0
+  * Fixed: while tuning, the display in Hz could show the value of another key
+  * Fixed: red markers of keys not tuned yet rose with every measurement,
+    because the overpull was compared with a value limited to 25 cents
+  * Overtone view: while recording, the grid follows the fundamental estimated
+    from the live spectrum instead of the nominal frequency of the key
+  * "Example algorithm" renamed to "Reset to recording", which is what it does;
+    description corrected, two settings without effect removed
+  * Order of the algorithms in the dialog: simulated annealing, entropy
+    minimizer, standard tunings, pitch raise, reset to recording. For a
+    new piano simulated annealing is preselected instead of the entropy
+    minimizer; opened files keep the stored selection. An open algorithm
+    dialog is closed when a piano is created or opened
+
+ -- Walter Müllner (based on Haye Hinrichsen)  Tue, 29 Dec 2026
+
 entropypianotuner (2.2.0) stable; urgency=medium
 
   * Algorithms are found and loaded with the functions of Qt (QDir, QLibrary);

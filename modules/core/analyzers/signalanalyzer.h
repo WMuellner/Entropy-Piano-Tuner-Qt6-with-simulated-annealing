@@ -92,6 +92,11 @@ private:
     void recordPostprocessing();                                    // processing after recording finished
     void updateOverpull();
 
+    // Pianos that are far away from the concert pitch
+    void measurePitch();                                            // Measure the pitch of A4
+    double getExpectedPitch(int keynumber);                         // Pitch in the vicinity of a key
+    void clearRecordedPitches();
+
     double signalPreprocessing(FFTWVector &signal);                 // Preprocessing of incoming signal
     void signalProcessing(FFTWVector &signal, int samplingrate);    // processing of the current data
     bool detectClipping(FFTWVector signal);                         // Clipping detector, not yet implemented
@@ -128,6 +133,12 @@ private:
     int mInvalidRecoringCounter = 0;        ///< Number of recordings that failed in the current key
 
     std::atomic<AnalyzerRole> mAnalyzerRole;
+
+    std::atomic<bool> mPitchMeasurement;    ///< The next keystroke is used to measure the pitch of A4
+    std::atomic<double> mRoughFrequency;    ///< Last frequency reported by the KeyRecognizer
+    std::vector<double> mUnlimitedOverpull; ///< Overpull of the keys in cents without the limit in class Key
+    std::map<int,double> mRecordedPitches;  ///< Pitch (converted to A4) of the keys recorded so far
+    std::mutex mRecordedPitchesMutex;       ///< Corresponding mutex
 };
 
 #endif // SIGNALANALYZER_H

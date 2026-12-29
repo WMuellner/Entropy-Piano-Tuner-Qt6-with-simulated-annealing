@@ -1,0 +1,384 @@
+<?xml version="1.0"?>
+<algorithm year="2026" author="Walter Müllner">
+    <name>
+        <string>Standard tunings</string>
+        <string lang="de">Standard-Stimmungen</string>
+        <string lang="es">Afinaciones estándar</string>
+        <string lang="fr">Accords standard</string>
+        <string lang="it">Accordature standard</string>
+        <string lang="ko">표준 조율</string>
+        <string lang="pl">Standardowe stroje</string>
+        <string lang="pt">Afinações padrão</string>
+        <string lang="ru">Стандартные настройки</string>
+        <string lang="zh">标准调律</string>
+    </name>
+    <description>
+        <string>This algorithm computes classical tunings directly from the measured inharmonicity, without entropy and without random numbers. Choose how far the octaves are stretched and how the twelve notes are distributed within the octave (temperament). Keys that were not recorded are estimated.</string>
+        <string lang="de">Dieser Algorithmus berechnet klassische Stimmungen direkt aus der gemessenen Inharmonizität, ohne Entropie und ohne Zufall. Wählen Sie, wie weit die Oktaven gespreizt und wie die zwölf Töne innerhalb der Oktave verteilt werden (Temperierung). Nicht aufgenommene Tasten werden geschätzt.</string>
+        <string lang="es">Este algoritmo calcula afinaciones clásicas directamente a partir de la inarmonicidad medida, sin entropía y sin números aleatorios. Elija cuánto se ensanchan las octavas y cómo se reparten las doce notas dentro de la octava (temperamento). Las teclas no grabadas se estiman.</string>
+        <string lang="fr">Cet algorithme calcule des accords classiques directement à partir de l'inharmonicité mesurée, sans entropie et sans nombres aléatoires. Choisissez l'élargissement des octaves et la répartition des douze notes dans l'octave (tempérament). Les touches non enregistrées sont estimées.</string>
+        <string lang="it">Questo algoritmo calcola accordature classiche direttamente dall'inarmonicità misurata, senza entropia e senza numeri casuali. Scegliere quanto allargare le ottave e come distribuire le dodici note nell'ottava (temperamento). I tasti non registrati vengono stimati.</string>
+        <string lang="ko">이 알고리즘은 엔트로피나 난수를 사용하지 않고 측정된 비조화성에서 고전적인 조율을 직접 계산합니다. 옥타브를 얼마나 넓힐지와 옥타브 안에서 열두 음을 어떻게 배분할지(음률)를 선택하십시오. 녹음하지 않은 건반은 추정합니다.</string>
+        <string lang="pl">Ten algorytm oblicza klasyczne stroje bezpośrednio ze zmierzonej nieharmoniczności, bez entropii i bez liczb losowych. Wybierz, jak bardzo rozciągnąć oktawy i jak rozłożyć dwanaście dźwięków w oktawie (temperacja). Nienagrane klawisze są szacowane.</string>
+        <string lang="pt">Este algoritmo calcula afinações clássicas diretamente a partir da inarmonicidade medida, sem entropia e sem números aleatórios. Escolha quanto as oitavas são alargadas e como as doze notas são distribuídas dentro da oitava (temperamento). As teclas não gravadas são estimadas.</string>
+        <string lang="ru">Этот алгоритм вычисляет классические настройки непосредственно по измеренной негармоничности, без энтропии и без случайных чисел. Выберите, насколько расширять октавы и как распределить двенадцать звуков внутри октавы (темперация). Незаписанные клавиши оцениваются.</string>
+        <string lang="zh">本算法直接根据测得的非谐性计算经典调律，不使用熵，也不使用随机数。请选择八度的伸展程度以及十二个音在八度内的分布方式（律制）。未录音的琴键采用估算值。</string>
+    </description>
+    <param id="stretch" type="list" default="register">
+        <label>
+            <string>Stretch</string>
+            <string lang="de">Streckung</string>
+            <string lang="es">Ensanchamiento</string>
+            <string lang="fr">Élargissement</string>
+            <string lang="it">Allargamento</string>
+            <string lang="ko">스트레치</string>
+            <string lang="pl">Rozciągnięcie</string>
+            <string lang="pt">Alargamento</string>
+            <string lang="ru">Растяжка</string>
+            <string lang="zh">伸展</string>
+        </label>
+        <description>
+            <string>Defines which partials of two keys coincide without beats. By register: 6:3 octaves in the bass, 4:2 in the middle, 2:1 in the treble, a common practice of piano tuners. 2:1 octaves: little stretch. 4:2 octaves: strong stretch in the treble. Pure twelfths (octave plus fifth, 3:1): slightly more stretch than 2:1.</string>
+            <string lang="de">Legt fest, welche Teiltöne zweier Tasten schwebungsfrei zusammenfallen. Nach Lage: 6:3-Oktaven im Bass, 4:2 in der Mitte, 2:1 im Diskant, wie bei Klavierstimmern verbreitet. 2:1-Oktaven: geringe Streckung. 4:2-Oktaven: starke Streckung im Diskant. Reine Duodezimen (Oktave plus Quinte, 3:1): etwas mehr Streckung als 2:1.</string>
+            <string lang="es">Define qué parciales de dos teclas coinciden sin batidos. Según el registro: octavas 6:3 en los graves, 4:2 en el centro y 2:1 en los agudos, como suelen hacer los afinadores. Octavas 2:1: poco ensanchamiento. Octavas 4:2: gran ensanchamiento en los agudos. Duodécimas puras (octava más quinta, 3:1): algo más de ensanchamiento que 2:1.</string>
+            <string lang="fr">Définit quels partiels de deux touches coïncident sans battements. Selon le registre : octaves 6:3 dans le grave, 4:2 dans le médium, 2:1 dans l'aigu, comme le font habituellement les accordeurs. Octaves 2:1 : faible élargissement. Octaves 4:2 : fort élargissement dans l'aigu. Douzièmes pures (octave plus quinte, 3:1) : un peu plus d'élargissement que 2:1.</string>
+            <string lang="it">Stabilisce quali parziali di due tasti coincidono senza battimenti. Secondo il registro: ottave 6:3 nei bassi, 4:2 al centro, 2:1 negli acuti, come fanno di solito gli accordatori. Ottave 2:1: poco allargamento. Ottave 4:2: forte allargamento negli acuti. Dodicesime pure (ottava più quinta, 3:1): allargamento un po' maggiore di 2:1.</string>
+            <string lang="ko">두 건반의 어떤 부분음이 맥놀이 없이 일치하는지를 정합니다. 음역별: 피아노 조율사가 보통 하는 것처럼 저음은 6:3, 중음은 4:2, 고음은 2:1 옥타브. 2:1 옥타브: 스트레치가 작음. 4:2 옥타브: 고음에서 스트레치가 큼. 순정 12도(옥타브+5도, 3:1): 2:1보다 스트레치가 약간 큼.</string>
+            <string lang="pl">Określa, które składowe dwóch klawiszy pokrywają się bez dudnień. Według rejestru: oktawy 6:3 w basie, 4:2 w środku, 2:1 w wiolinie, jak zwykle robią stroiciele. Oktawy 2:1: małe rozciągnięcie. Oktawy 4:2: duże rozciągnięcie w wiolinie. Czyste duodecymy (oktawa plus kwinta, 3:1): nieco większe rozciągnięcie niż 2:1.</string>
+            <string lang="pt">Define quais parciais de duas teclas coincidem sem batimentos. Conforme o registro: oitavas 6:3 nos graves, 4:2 no centro e 2:1 nos agudos, como os afinadores costumam fazer. Oitavas 2:1: pouco alargamento. Oitavas 4:2: grande alargamento nos agudos. Décimas segundas puras (oitava mais quinta, 3:1): alargamento um pouco maior que 2:1.</string>
+            <string lang="ru">Определяет, какие частичные тоны двух клавиш совпадают без биений. По регистрам: октавы 6:3 в басу, 4:2 в середине, 2:1 в дисканте, как обычно делают настройщики. Октавы 2:1: малая растяжка. Октавы 4:2: сильная растяжка в дисканте. Чистые дуодецимы (октава плюс квинта, 3:1): растяжка немного больше, чем при 2:1.</string>
+            <string lang="zh">决定两个琴键的哪些分音无拍音地重合。按音区：低音区 6:3 八度，中音区 4:2，高音区 2:1，这是调律师的通常做法。2:1 八度：伸展较小。4:2 八度：高音区伸展较大。纯十二度（八度加五度，3:1）：伸展略大于 2:1。</string>
+        </description>
+        <entry value="register">
+            <string>By register (6:3, 4:2, 2:1)</string>
+            <string lang="de">Nach Lage (6:3, 4:2, 2:1)</string>
+            <string lang="es">Según el registro (6:3, 4:2, 2:1)</string>
+            <string lang="fr">Selon le registre (6:3, 4:2, 2:1)</string>
+            <string lang="it">Secondo il registro (6:3, 4:2, 2:1)</string>
+            <string lang="ko">음역별 (6:3, 4:2, 2:1)</string>
+            <string lang="pl">Według rejestru (6:3, 4:2, 2:1)</string>
+            <string lang="pt">Conforme o registro (6:3, 4:2, 2:1)</string>
+            <string lang="ru">По регистрам (6:3, 4:2, 2:1)</string>
+            <string lang="zh">按音区（6:3、4:2、2:1）</string>
+        </entry>
+        <entry value="octave21">
+            <string>2:1 octaves</string>
+            <string lang="de">2:1-Oktaven</string>
+            <string lang="es">Octavas 2:1</string>
+            <string lang="fr">Octaves 2:1</string>
+            <string lang="it">Ottave 2:1</string>
+            <string lang="ko">2:1 옥타브</string>
+            <string lang="pl">Oktawy 2:1</string>
+            <string lang="pt">Oitavas 2:1</string>
+            <string lang="ru">Октавы 2:1</string>
+            <string lang="zh">2:1 八度</string>
+        </entry>
+        <entry value="octave42">
+            <string>4:2 octaves</string>
+            <string lang="de">4:2-Oktaven</string>
+            <string lang="es">Octavas 4:2</string>
+            <string lang="fr">Octaves 4:2</string>
+            <string lang="it">Ottave 4:2</string>
+            <string lang="ko">4:2 옥타브</string>
+            <string lang="pl">Oktawy 4:2</string>
+            <string lang="pt">Oitavas 4:2</string>
+            <string lang="ru">Октавы 4:2</string>
+            <string lang="zh">4:2 八度</string>
+        </entry>
+        <entry value="twelfth31">
+            <string>Pure twelfths (3:1)</string>
+            <string lang="de">Reine Duodezimen (3:1)</string>
+            <string lang="es">Duodécimas puras (3:1)</string>
+            <string lang="fr">Douzièmes pures (3:1)</string>
+            <string lang="it">Dodicesime pure (3:1)</string>
+            <string lang="ko">순정 12도 (3:1)</string>
+            <string lang="pl">Czyste duodecymy (3:1)</string>
+            <string lang="pt">Décimas segundas puras (3:1)</string>
+            <string lang="ru">Чистые дуодецимы (3:1)</string>
+            <string lang="zh">纯十二度（3:1）</string>
+        </entry>
+    </param>
+
+    <param id="temperament" type="list" default="equal">
+        <label>
+            <string>Temperament</string>
+            <string lang="de">Temperierung</string>
+            <string lang="es">Temperamento</string>
+            <string lang="fr">Tempérament</string>
+            <string lang="it">Temperamento</string>
+            <string lang="ko">음률</string>
+            <string lang="pl">Temperacja</string>
+            <string lang="pt">Temperamento</string>
+            <string lang="ru">Темперация</string>
+            <string lang="zh">律制</string>
+        </label>
+        <description>
+            <string>Distribution of the twelve notes within the octave. Equal: all keys sound alike, usual today. Young, Vallotti, Kirnberger III, Werckmeister III: all keys are playable, those with few accidentals sound calmer. Meantone: eight pure major thirds; only the major keys from E flat to E along the circle of fifths are usable, the fifth G sharp to E flat howls. Pythagorean: eleven pure fifths, sharp thirds, the fifth G sharp to E flat is unusable. Meantone 1/6 comma: like 1/4 comma, but milder. Tempérament ordinaire: France, 18th century, all keys playable, remote ones very sharp. Victorian: 19th century, close to equal. The note A always stays unchanged.</string>
+            <string lang="de">Verteilung der zwölf Töne innerhalb der Oktave. Gleichstufig: alle Tonarten klingen gleich, heute üblich. Young, Vallotti, Kirnberger III, Werckmeister III: alle Tonarten sind spielbar, die mit wenigen Vorzeichen klingen ruhiger. Mitteltönig: acht reine große Terzen; brauchbar sind nur die Durdreiklänge von Es bis E im Quintenzirkel, die Quinte Gis-Es heult. Pythagoreisch: elf reine Quinten, scharfe Terzen, die Quinte Gis-Es ist unbrauchbar. Mitteltönig 1/6 Komma: wie 1/4 Komma, aber milder. Tempérament ordinaire: Frankreich, 18. Jahrhundert, alle Tonarten spielbar, entfernte sehr scharf. Viktorianisch: 19. Jahrhundert, nahe an gleichstufig. Der Ton A bleibt immer unverändert.</string>
+            <string lang="es">Distribución de las doce notas dentro de la octava. Igual: todas las tonalidades suenan igual, lo habitual hoy. Young, Vallotti, Kirnberger III, Werckmeister III: todas las tonalidades son utilizables y las que tienen pocas alteraciones suenan más tranquilas. Mesotónico: ocho terceras mayores puras; solo son utilizables los acordes mayores de mi bemol a mi en el círculo de quintas, la quinta sol sostenido-mi bemol aúlla. Pitagórico: once quintas puras, terceras duras, la quinta sol sostenido-mi bemol es inutilizable. Mesotónico 1/6 de coma: como 1/4 de coma, pero más suave. Tempérament ordinaire: Francia, siglo XVIII, todas las tonalidades utilizables, las lejanas muy duras. Victoriano: siglo XIX, cercano al igual. La nota la no cambia nunca.</string>
+            <string lang="fr">Répartition des douze notes dans l'octave. Égal : toutes les tonalités sonnent de la même façon, usuel aujourd'hui. Young, Vallotti, Kirnberger III, Werckmeister III : toutes les tonalités sont jouables, celles qui ont peu d'altérations sonnent plus calmement. Mésotonique : huit tierces majeures pures ; seuls les accords majeurs de mi bémol à mi dans le cycle des quintes sont utilisables, la quinte sol dièse-mi bémol hurle. Pythagoricien : onze quintes pures, tierces dures, la quinte sol dièse-mi bémol est inutilisable. Mésotonique 1/6 de comma : comme 1/4 de comma, mais plus doux. Tempérament ordinaire : France, XVIIIe siècle, toutes les tonalités jouables, les éloignées très dures. Victorien : XIXe siècle, proche de l'égal. La note la reste toujours inchangée.</string>
+            <string lang="it">Distribuzione delle dodici note nell'ottava. Equabile: tutte le tonalità suonano allo stesso modo, oggi consueto. Young, Vallotti, Kirnberger III, Werckmeister III: tutte le tonalità sono suonabili, quelle con poche alterazioni suonano più calme. Mesotonico: otto terze maggiori pure; sono utilizzabili solo gli accordi maggiori da mi bemolle a mi nel circolo delle quinte, la quinta sol diesis-mi bemolle ulula. Pitagorico: undici quinte pure, terze aspre, la quinta sol diesis-mi bemolle è inutilizzabile. Mesotonico 1/6 di comma: come 1/4 di comma, ma più dolce. Tempérament ordinaire: Francia, XVIII secolo, tutte le tonalità suonabili, quelle lontane molto aspre. Vittoriano: XIX secolo, vicino all'equabile. La nota la resta sempre invariata.</string>
+            <string lang="ko">옥타브 안에서 열두 음을 배분하는 방식입니다. 평균율: 모든 조가 똑같이 들리며 오늘날 일반적입니다. Young, Vallotti, Kirnberger III, Werckmeister III: 모든 조를 연주할 수 있고 조표가 적은 조가 더 차분하게 들립니다. 중전음률: 순정 장3도가 여덟 개이며, 5도권에서 E♭부터 E까지의 장3화음만 쓸 수 있고 G♯-E♭ 5도는 심하게 울립니다. 피타고라스: 순정 5도가 열한 개이고 3도가 날카로우며 G♯-E♭ 5도는 쓸 수 없습니다. 1/6 콤마 중전음률: 1/4 콤마와 비슷하지만 더 온화합니다. Tempérament ordinaire: 18세기 프랑스, 모든 조를 연주할 수 있으나 먼 조는 매우 날카롭습니다. 빅토리아: 19세기, 평균율에 가깝습니다. A음은 항상 변하지 않습니다.</string>
+            <string lang="pl">Rozkład dwunastu dźwięków w oktawie. Równomierna: wszystkie tonacje brzmią jednakowo, dziś powszechna. Young, Vallotti, Kirnberger III, Werckmeister III: wszystkie tonacje są grywalne, a te z małą liczbą znaków brzmią spokojniej. Średniotonowa: osiem czystych tercji wielkich; użyteczne są tylko trójdźwięki durowe od Es do E w kole kwintowym, kwinta gis-es wyje. Pitagorejska: jedenaście czystych kwint, ostre tercje, kwinta gis-es jest nieużyteczna. Średniotonowa 1/6 komatu: jak 1/4 komatu, lecz łagodniejsza. Tempérament ordinaire: Francja, XVIII wiek, wszystkie tonacje grywalne, odległe bardzo ostre. Wiktoriańska: XIX wiek, bliska równomiernej. Dźwięk A zawsze pozostaje bez zmian.</string>
+            <string lang="pt">Distribuição das doze notas dentro da oitava. Igual: todas as tonalidades soam iguais, usual hoje. Young, Vallotti, Kirnberger III, Werckmeister III: todas as tonalidades são utilizáveis, e as que têm poucos acidentes soam mais calmas. Mesotônico: oito terças maiores puras; só são utilizáveis os acordes maiores de mi bemol a mi no ciclo das quintas, a quinta sol sustenido-mi bemol uiva. Pitagórico: onze quintas puras, terças ásperas, a quinta sol sustenido-mi bemol é inutilizável. Mesotônico 1/6 de coma: como 1/4 de coma, porém mais suave. Tempérament ordinaire: França, século XVIII, todas as tonalidades utilizáveis, as distantes muito ásperas. Vitoriano: século XIX, próximo do igual. A nota lá permanece sempre inalterada.</string>
+            <string lang="ru">Распределение двенадцати звуков внутри октавы. Равномерная: все тональности звучат одинаково, обычна сегодня. Young, Vallotti, Kirnberger III, Werckmeister III: все тональности пригодны для игры, а тональности с малым числом знаков звучат спокойнее. Среднетоновая: восемь чистых больших терций; пригодны только мажорные трезвучия от ми-бемоль до ми по квинтовому кругу, квинта соль-диез - ми-бемоль «воет». Пифагорейская: одиннадцать чистых квинт, резкие терции, квинта соль-диез - ми-бемоль непригодна. Среднетоновая 1/6 коммы: как 1/4 коммы, но мягче. Tempérament ordinaire: Франция, XVIII век, все тональности пригодны, далёкие очень резкие. Викторианская: XIX век, близка к равномерной. Звук ля всегда остаётся неизменным.</string>
+            <string lang="zh">十二个音在八度内的分布方式。十二平均律：所有调听起来相同，为当今通用。Young、Vallotti、Kirnberger III、Werckmeister III：所有调均可演奏，升降号少的调听起来更平稳。中庸全音律：有八个纯大三度；只有五度圈上从降E到E的大三和弦可用，升G至降E的五度有刺耳的狼音。毕达哥拉斯律：十一个纯五度，三度尖锐，升G至降E的五度不可用。1/6 音差中庸全音律：类似 1/4 音差，但较温和。Tempérament ordinaire：18 世纪法国，所有调均可演奏，远关系调非常尖锐。维多利亚律：19 世纪，接近十二平均律。A 音始终不变。</string>
+        </description>
+        <entry value="equal">
+            <string>Equal</string>
+            <string lang="de">Gleichstufig</string>
+            <string lang="es">Igual</string>
+            <string lang="fr">Égal</string>
+            <string lang="it">Equabile</string>
+            <string lang="ko">평균율</string>
+            <string lang="pl">Równomierna</string>
+            <string lang="pt">Igual</string>
+            <string lang="ru">Равномерная</string>
+            <string lang="zh">十二平均律</string>
+        </entry>
+        <entry value="pythagorean">
+            <string>Pythagorean</string>
+            <string lang="de">Pythagoreisch</string>
+            <string lang="es">Pitagórico</string>
+            <string lang="fr">Pythagoricien</string>
+            <string lang="it">Pitagorico</string>
+            <string lang="ko">피타고라스 음률</string>
+            <string lang="pl">Pitagorejska</string>
+            <string lang="pt">Pitagórico</string>
+            <string lang="ru">Пифагорейская</string>
+            <string lang="zh">毕达哥拉斯律</string>
+        </entry>
+        <entry value="meantone">
+            <string>Meantone (1/4 comma)</string>
+            <string lang="de">Mitteltönig (1/4 Komma)</string>
+            <string lang="es">Mesotónico (1/4 de coma)</string>
+            <string lang="fr">Mésotonique (1/4 de comma)</string>
+            <string lang="it">Mesotonico (1/4 di comma)</string>
+            <string lang="ko">중전음률 (1/4 콤마)</string>
+            <string lang="pl">Średniotonowa (1/4 komatu)</string>
+            <string lang="pt">Mesotônico (1/4 de coma)</string>
+            <string lang="ru">Среднетоновая (1/4 коммы)</string>
+            <string lang="zh">中庸全音律（1/4 音差）</string>
+        </entry>
+        <entry value="meantone6">
+            <string>Meantone (1/6 comma)</string>
+            <string lang="de">Mitteltönig (1/6 Komma)</string>
+            <string lang="es">Mesotónico (1/6 de coma)</string>
+            <string lang="fr">Mésotonique (1/6 de comma)</string>
+            <string lang="it">Mesotonico (1/6 di comma)</string>
+            <string lang="ko">중전음률 (1/6 콤마)</string>
+            <string lang="pl">Średniotonowa (1/6 komatu)</string>
+            <string lang="pt">Mesotônico (1/6 de coma)</string>
+            <string lang="ru">Среднетоновая (1/6 коммы)</string>
+            <string lang="zh">中庸全音律（1/6 音差）</string>
+        </entry>
+        <entry value="werckmeister3">
+            <string>Werckmeister III (1691)</string>
+            <string lang="de">Werckmeister III (1691)</string>
+            <string lang="es">Werckmeister III (1691)</string>
+            <string lang="fr">Werckmeister III (1691)</string>
+            <string lang="it">Werckmeister III (1691)</string>
+            <string lang="ko">Werckmeister III (1691)</string>
+            <string lang="pl">Werckmeister III (1691)</string>
+            <string lang="pt">Werckmeister III (1691)</string>
+            <string lang="ru">Werckmeister III (1691)</string>
+            <string lang="zh">Werckmeister III (1691)</string>
+        </entry>
+        <entry value="ordinaire">
+            <string>Tempérament ordinaire (d'Alembert, 1752)</string>
+            <string lang="de">Tempérament ordinaire (d'Alembert, 1752)</string>
+            <string lang="es">Tempérament ordinaire (d'Alembert, 1752)</string>
+            <string lang="fr">Tempérament ordinaire (d'Alembert, 1752)</string>
+            <string lang="it">Tempérament ordinaire (d'Alembert, 1752)</string>
+            <string lang="ko">Tempérament ordinaire (d'Alembert, 1752)</string>
+            <string lang="pl">Tempérament ordinaire (d'Alembert, 1752)</string>
+            <string lang="pt">Tempérament ordinaire (d'Alembert, 1752)</string>
+            <string lang="ru">Tempérament ordinaire (d'Alembert, 1752)</string>
+            <string lang="zh">Tempérament ordinaire (d'Alembert, 1752)</string>
+        </entry>
+        <entry value="vallotti">
+            <string>Vallotti</string>
+            <string lang="de">Vallotti</string>
+            <string lang="es">Vallotti</string>
+            <string lang="fr">Vallotti</string>
+            <string lang="it">Vallotti</string>
+            <string lang="ko">Vallotti</string>
+            <string lang="pl">Vallotti</string>
+            <string lang="pt">Vallotti</string>
+            <string lang="ru">Vallotti</string>
+            <string lang="zh">Vallotti</string>
+        </entry>
+        <entry value="kirnberger3">
+            <string>Kirnberger III</string>
+            <string lang="de">Kirnberger III</string>
+            <string lang="es">Kirnberger III</string>
+            <string lang="fr">Kirnberger III</string>
+            <string lang="it">Kirnberger III</string>
+            <string lang="ko">Kirnberger III</string>
+            <string lang="pl">Kirnberger III</string>
+            <string lang="pt">Kirnberger III</string>
+            <string lang="ru">Kirnberger III</string>
+            <string lang="zh">Kirnberger III</string>
+        </entry>
+        <entry value="young1">
+            <string>Young I (1799)</string>
+            <string lang="de">Young I (1799)</string>
+            <string lang="es">Young I (1799)</string>
+            <string lang="fr">Young I (1799)</string>
+            <string lang="it">Young I (1799)</string>
+            <string lang="ko">Young I (1799)</string>
+            <string lang="pl">Young I (1799)</string>
+            <string lang="pt">Young I (1799)</string>
+            <string lang="ru">Young I (1799)</string>
+            <string lang="zh">Young I (1799)</string>
+        </entry>
+        <entry value="victorian">
+            <string>Victorian (Moore, 1885)</string>
+            <string lang="de">Viktorianisch (Moore, 1885)</string>
+            <string lang="es">Victoriano (Moore, 1885)</string>
+            <string lang="fr">Victorien (Moore, 1885)</string>
+            <string lang="it">Vittoriano (Moore, 1885)</string>
+            <string lang="ko">빅토리아 (Moore, 1885)</string>
+            <string lang="pl">Wiktoriańska (Moore, 1885)</string>
+            <string lang="pt">Vitoriano (Moore, 1885)</string>
+            <string lang="ru">Викторианская (Moore, 1885)</string>
+            <string lang="zh">维多利亚律（Moore，1885）</string>
+        </entry>
+    </param>
+
+    <param id="measuredKeys" type="int" default="0" min="0" max="999" slider="false" spinBox="false" lineEdit="true" readOnly="true" updateInterval="500">
+        <label>
+            <string>Keys with measured inharmonicity</string>
+            <string lang="de">Tasten mit gemessener Inharmonizität</string>
+            <string lang="es">Teclas con inarmonicidad medida</string>
+            <string lang="fr">Touches à inharmonicité mesurée</string>
+            <string lang="it">Tasti con inarmonicità misurata</string>
+            <string lang="ko">비조화성이 측정된 건반</string>
+            <string lang="pl">Klawisze ze zmierzoną nieharmonicznością</string>
+            <string lang="pt">Teclas com inarmonicidade medida</string>
+            <string lang="ru">Клавиши с измеренной негармоничностью</string>
+            <string lang="zh">已测得非谐性的琴键</string>
+        </label>
+        <description>
+            <string>Number of keys whose inharmonicity was measured in the recording and used in the last calculation. In the highest keys (from about D7) it is never measured because it would be unreliable there, even if they were recorded. With 0 the curve belongs to a typical upright piano, not to yours.</string>
+            <string lang="de">Anzahl der Tasten, deren Inharmonizität in der Aufnahme gemessen und bei der letzten Berechnung verwendet wurde. Bei den höchsten Tasten (etwa ab D7) wird sie nie gemessen, weil sie dort unzuverlässig wäre, auch wenn die Tasten aufgenommen sind. Bei 0 gehört die Kurve zu einem typischen Klavier, nicht zu Ihrem.</string>
+            <string lang="es">Número de teclas cuya inarmonicidad se midió en la grabación y se usó en el último cálculo. En las teclas más agudas (aproximadamente desde D7) nunca se mide porque allí no sería fiable, aunque estén grabadas. Con 0, la curva corresponde a un piano vertical típico, no al suyo.</string>
+            <string lang="fr">Nombre de touches dont l'inharmonicité a été mesurée dans l'enregistrement et utilisée lors du dernier calcul. Pour les touches les plus aiguës (à partir de D7 environ), elle n'est jamais mesurée car elle y serait peu fiable, même si elles sont enregistrées. Avec 0, la courbe est celle d'un piano droit typique, pas du vôtre.</string>
+            <string lang="it">Numero di tasti la cui inarmonicità è stata misurata nella registrazione e usata nell'ultimo calcolo. Nei tasti più acuti (circa da D7) non viene mai misurata perché lì sarebbe inaffidabile, anche se sono registrati. Con 0 la curva è quella di un tipico pianoforte verticale, non del vostro.</string>
+            <string lang="ko">녹음에서 비조화성이 측정되어 마지막 계산에 사용된 건반 수입니다. 가장 높은 건반(대략 D7부터)은 녹음되었더라도 값이 불확실하므로 측정하지 않습니다. 0이면 곡선은 사용자의 피아노가 아니라 일반적인 업라이트 피아노의 것입니다.</string>
+            <string lang="pl">Liczba klawiszy, których nieharmoniczność zmierzono w nagraniu i użyto w ostatnim obliczeniu. Dla najwyższych klawiszy (mniej więcej od D7) nigdy się jej nie mierzy, bo byłaby tam niepewna, nawet jeśli je nagrano. Przy 0 krzywa odpowiada typowemu pianinu, a nie Twojemu.</string>
+            <string lang="pt">Número de teclas cuja inarmonicidade foi medida na gravação e usada no último cálculo. Nas teclas mais agudas (aproximadamente a partir de D7) ela nunca é medida, pois ali não seria confiável, mesmo que tenham sido gravadas. Com 0, a curva corresponde a um piano vertical típico, não ao seu.</string>
+            <string lang="ru">Число клавиш, негармоничность которых измерена в записи и использована в последнем расчёте. Для самых высоких клавиш (примерно от D7) она никогда не измеряется, так как там ненадёжна, даже если они записаны. При 0 кривая относится к типичному пианино, а не к вашему.</string>
+            <string lang="zh">录音中测得非谐性并用于上次计算的琴键数。最高的琴键（约从 D7 起）即使已录音也不测量，因为那里的数值不可靠。为 0 时，曲线对应的是典型的立式钢琴，而不是您的钢琴。</string>
+        </description>
+    </param>
+
+    <param id="estimatedKeys" type="int" default="0" min="0" max="999" slider="false" spinBox="false" lineEdit="true" readOnly="true" updateInterval="500">
+        <label>
+            <string>Keys with estimated inharmonicity</string>
+            <string lang="de">Tasten mit geschätzter Inharmonizität</string>
+            <string lang="es">Teclas con inarmonicidad estimada</string>
+            <string lang="fr">Touches à inharmonicité estimée</string>
+            <string lang="it">Tasti con inarmonicità stimata</string>
+            <string lang="ko">비조화성이 추정된 건반</string>
+            <string lang="pl">Klawisze z oszacowaną nieharmonicznością</string>
+            <string lang="pt">Teclas com inarmonicidade estimada</string>
+            <string lang="ru">Клавиши с оценённой негармоничностью</string>
+            <string lang="zh">估算非谐性的琴键</string>
+        </label>
+        <description>
+            <string>The remaining keys. Their inharmonicity is estimated from the measured keys. Both numbers together give the number of keys of the piano.</string>
+            <string lang="de">Die übrigen Tasten. Ihre Inharmonizität wird aus den gemessenen Tasten geschätzt. Beide Zahlen zusammen ergeben die Tastenzahl des Klaviers.</string>
+            <string lang="es">Las teclas restantes. Su inarmonicidad se estima a partir de las teclas medidas. La suma de ambos números es el número de teclas del piano.</string>
+            <string lang="fr">Les touches restantes. Leur inharmonicité est estimée à partir des touches mesurées. La somme des deux nombres est le nombre de touches du piano.</string>
+            <string lang="it">I tasti rimanenti. La loro inarmonicità viene stimata dai tasti misurati. La somma dei due numeri è il numero di tasti del pianoforte.</string>
+            <string lang="ko">나머지 건반입니다. 비조화성은 측정된 건반으로부터 추정합니다. 두 수를 더하면 피아노의 전체 건반 수가 됩니다.</string>
+            <string lang="pl">Pozostałe klawisze. Ich nieharmoniczność jest szacowana na podstawie zmierzonych klawiszy. Suma obu liczb to liczba klawiszy instrumentu.</string>
+            <string lang="pt">As teclas restantes. Sua inarmonicidade é estimada a partir das teclas medidas. A soma dos dois números é o número de teclas do piano.</string>
+            <string lang="ru">Остальные клавиши. Их негармоничность оценивается по измеренным. Сумма обоих чисел равна числу клавиш инструмента.</string>
+            <string lang="zh">其余琴键。其非谐性根据已测量的琴键估算。两个数字之和即为钢琴的琴键总数。</string>
+        </description>
+    </param>
+
+    <param id="fifthDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+        <label>
+            <string>Fifths: deviation (cents)</string>
+            <string lang="de">Quinten-Abweichung (Cent)</string>
+            <string lang="es">Quintas: desviación (cents)</string>
+            <string lang="fr">Quintes : écart (cents)</string>
+            <string lang="it">Quinte: deviazione (cent)</string>
+            <string lang="ko">5도 편차 (센트)</string>
+            <string lang="pl">Odchylenie kwint (centy)</string>
+            <string lang="pt">Quintas: desvio (cents)</string>
+            <string lang="ru">Отклонение квинт (центы)</string>
+            <string lang="zh">五度偏差（音分）</string>
+        </label>
+        <description>
+            <string>Average deviation (root mean square) of the fifths from the fifth of the chosen temperament, lower key A2 to A5. Smaller means more even fifths. Computed from the tuning curve and the inharmonicity measured in the recording, so it is uncertain for poor recordings and does not rate the sound. 0 means no result yet.</string>
+            <string lang="de">Mittlere Abweichung (quadratisches Mittel) der Quinten von der Quinte der gewählten Temperierung, untere Taste A2 bis A5. Kleiner heißt gleichmäßigere Quinten. Berechnet aus der Stimmkurve und der in der Aufnahme gemessenen Inharmonizität, daher bei schlechter Aufnahme unsicher und kein Urteil über den Klang. 0 bedeutet: noch kein Ergebnis.</string>
+            <string lang="es">Desviación media (cuadrática) de las quintas respecto a la quinta del temperamento elegido, tecla inferior de A2 a A5. Un valor menor indica quintas más uniformes. Se calcula a partir de la curva de afinación y de la inarmonicidad medida en la grabación; por eso es incierto con grabaciones deficientes y no valora el sonido. 0 significa que aún no hay resultado.</string>
+            <string lang="fr">Écart moyen (quadratique) des quintes par rapport à la quinte du tempérament choisi, touche inférieure de A2 à A5. Plus petit signifie des quintes plus régulières. Calculé à partir de la courbe d'accordage et de l'inharmonicité mesurée dans l'enregistrement, donc incertain si l'enregistrement est mauvais ; ne juge pas la sonorité. 0 signifie : pas encore de résultat.</string>
+            <string lang="it">Deviazione media (quadratica) delle quinte rispetto alla quinta del temperamento scelto, tasto inferiore da A2 ad A5. Un valore minore indica quinte più uniformi. Calcolato dalla curva di accordatura e dall'inarmonicità misurata nella registrazione, quindi è incerto con registrazioni scadenti e non valuta il suono. 0 significa che non c'è ancora un risultato.</string>
+            <string lang="ko">아래 건반 A2~A5 범위에서 5도가 선택한 음률의 5도에서 벗어난 평균 편차(제곱평균제곱근)입니다. 작을수록 5도가 더 고릅니다. 조율 곡선과 녹음에서 측정한 비조화성으로 계산하므로 녹음 품질이 나쁘면 불확실하며, 소리의 좋고 나쁨을 평가하지 않습니다. 0은 아직 결과가 없음을 뜻합니다.</string>
+            <string lang="pl">Średnie odchylenie (średnia kwadratowa) kwint od kwinty wybranej temperacji, dolny klawisz od A2 do A5. Mniejsza wartość oznacza równiejsze kwinty. Obliczane z krzywej strojenia i nieharmoniczności zmierzonej w nagraniu, dlatego przy słabym nagraniu jest niepewne i nie ocenia brzmienia. 0 oznacza brak wyniku.</string>
+            <string lang="pt">Desvio médio (quadrático) das quintas em relação à quinta do temperamento escolhido, tecla inferior de A2 a A5. Menor significa quintas mais uniformes. Calculado a partir da curva de afinação e da inarmonicidade medida na gravação; por isso é incerto em gravações ruins e não avalia o som. 0 significa que ainda não há resultado.</string>
+            <string lang="ru">Среднее (квадратичное) отклонение квинт от квинты выбранной темперации, нижняя клавиша от A2 до A5. Чем меньше, тем ровнее квинты. Вычисляется по кривой настройки и негармоничности, измеренной в записи, поэтому при плохой записи значение ненадёжно и не оценивает звучание. 0 означает, что результата ещё нет.</string>
+            <string lang="zh">以 A2 至 A5 为低音键，五度音程相对于所选律制五度的平均偏差（均方根）。数值越小，五度越均匀。根据调律曲线和录音中测得的非谐性计算，因此录音质量差时不可靠，也不评价音色。0 表示尚无结果。</string>
+        </description>
+    </param>
+
+    <param id="octaveDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+        <label>
+            <string>Octaves: deviation (cents)</string>
+            <string lang="de">Oktaven-Abweichung (Cent)</string>
+            <string lang="es">Octavas: desviación (cents)</string>
+            <string lang="fr">Octaves : écart (cents)</string>
+            <string lang="it">Ottave: deviazione (cent)</string>
+            <string lang="ko">옥타브 편차 (센트)</string>
+            <string lang="pl">Odchylenie oktaw (centy)</string>
+            <string lang="pt">Oitavas: desvio (cents)</string>
+            <string lang="ru">Отклонение октав (центы)</string>
+            <string lang="zh">八度偏差（音分）</string>
+        </label>
+        <description>
+            <string>Average deviation (root mean square) of the octaves from the beatless octave (2nd partial of the lower key equals 1st partial of the upper key), lower key A2 to A5. Smaller means closer to beatless. Computed from the tuning curve and the inharmonicity measured in the recording, so it is uncertain for poor recordings and does not rate the sound. 0 means no result yet.</string>
+            <string lang="de">Mittlere Abweichung (quadratisches Mittel) der Oktaven von der schwebungsfreien Oktave (2. Teilton der unteren gleich 1. Teilton der oberen Taste), untere Taste A2 bis A5. Kleiner heißt näher an schwebungsfrei. Berechnet aus der Stimmkurve und der in der Aufnahme gemessenen Inharmonizität, daher bei schlechter Aufnahme unsicher und kein Urteil über den Klang. 0 bedeutet: noch kein Ergebnis.</string>
+            <string lang="es">Desviación media (cuadrática) de las octavas respecto a la octava sin batidos (2.º parcial de la tecla inferior igual al 1.er parcial de la superior), tecla inferior de A2 a A5. Un valor menor está más cerca de no tener batidos. Se calcula a partir de la curva de afinación y de la inarmonicidad medida en la grabación; por eso es incierto con grabaciones deficientes y no valora el sonido. 0 significa que aún no hay resultado.</string>
+            <string lang="fr">Écart moyen (quadratique) des octaves par rapport à l'octave sans battements (2e partiel de la touche inférieure égal au 1er partiel de la touche supérieure), touche inférieure de A2 à A5. Plus petit signifie plus proche de l'absence de battements. Calculé à partir de la courbe d'accordage et de l'inharmonicité mesurée dans l'enregistrement, donc incertain si l'enregistrement est mauvais ; ne juge pas la sonorité. 0 signifie : pas encore de résultat.</string>
+            <string lang="it">Deviazione media (quadratica) delle ottave rispetto all'ottava senza battimenti (2° parziale del tasto inferiore uguale al 1° parziale di quello superiore), tasto inferiore da A2 ad A5. Un valore minore indica ottave più vicine all'assenza di battimenti. Calcolato dalla curva di accordatura e dall'inarmonicità misurata nella registrazione, quindi è incerto con registrazioni scadenti e non valuta il suono. 0 significa che non c'è ancora un risultato.</string>
+            <string lang="ko">아래 건반 A2~A5 범위에서 옥타브가 맥놀이 없는 옥타브(아래 건반의 제2부분음 = 위 건반의 제1부분음)에서 벗어난 평균 편차(제곱평균제곱근)입니다. 작을수록 맥놀이 없는 상태에 가깝습니다. 조율 곡선과 녹음에서 측정한 비조화성으로 계산하므로 녹음 품질이 나쁘면 불확실하며, 소리의 좋고 나쁨을 평가하지 않습니다. 0은 아직 결과가 없음을 뜻합니다.</string>
+            <string lang="pl">Średnie odchylenie (średnia kwadratowa) oktaw od oktawy bez dudnień (2. składowa dolnego klawisza równa 1. składowej górnego), dolny klawisz od A2 do A5. Mniejsza wartość jest bliższa braku dudnień. Obliczane z krzywej strojenia i nieharmoniczności zmierzonej w nagraniu, dlatego przy słabym nagraniu jest niepewne i nie ocenia brzmienia. 0 oznacza brak wyniku.</string>
+            <string lang="pt">Desvio médio (quadrático) das oitavas em relação à oitava sem batimentos (2.º parcial da tecla inferior igual ao 1.º parcial da superior), tecla inferior de A2 a A5. Menor significa mais próximo de não ter batimentos. Calculado a partir da curva de afinação e da inarmonicidade medida na gravação; por isso é incerto em gravações ruins e não avalia o som. 0 significa que ainda não há resultado.</string>
+            <string lang="ru">Среднее (квадратичное) отклонение октав от октавы без биений (2-й частичный тон нижней клавиши равен 1-му верхней), нижняя клавиша от A2 до A5. Чем меньше, тем ближе к отсутствию биений. Вычисляется по кривой настройки и негармоничности, измеренной в записи, поэтому при плохой записи значение ненадёжно и не оценивает звучание. 0 означает, что результата ещё нет.</string>
+            <string lang="zh">以 A2 至 A5 为低音键，八度音程相对于无拍音八度（低音键第 2 分音等于高音键第 1 分音）的平均偏差（均方根）。数值越小，越接近无拍音。根据调律曲线和录音中测得的非谐性计算，因此录音质量差时不可靠，也不评价音色。0 表示尚无结果。</string>
+        </description>
+    </param>
+
+    <param id="curveRoughness" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+        <label>
+            <string>Curve roughness without temperament (cents)</string>
+            <string lang="de">Kurven-Unruhe ohne Temperierung (Cent)</string>
+            <string lang="es">Irregularidad de la curva sin temperamento (cents)</string>
+            <string lang="fr">Irrégularité de la courbe sans le tempérament (cents)</string>
+            <string lang="it">Irregolarità della curva senza temperamento (cent)</string>
+            <string lang="ko">음률을 제외한 곡선 거칠기 (센트)</string>
+            <string lang="pl">Nierówność krzywej bez temperacji (centy)</string>
+            <string lang="pt">Irregularidade da curva sem o temperamento (cents)</string>
+            <string lang="ru">Неровность кривой без темперации (центы)</string>
+            <string lang="zh">不含律制的曲线起伏（音分）</string>
+        </label>
+        <description>
+            <string>Shows how much the tuning curve jumps from key to key between A2 and A5. The intended steps of the chosen temperament are subtracted first. The value can therefore be small although the curve looks jagged. Smaller means smoother. Some roughness can come from the piano itself. Computed from the tuning curve and the inharmonicity measured in the recording, so it is uncertain for poor recordings and does not rate the sound. 0 means no result yet.</string>
+            <string lang="de">Zeigt, wie stark die Stimmkurve zwischen A2 und A5 von Taste zu Taste springt. Die gewollten Stufen der gewählten Temperierung werden vorher abgezogen. Der Wert kann deshalb klein sein, obwohl die Kurve gezackt aussieht. Kleiner heißt glatter. Eine gewisse Unruhe kann vom Klavier selbst kommen. Berechnet aus der Stimmkurve und der in der Aufnahme gemessenen Inharmonizität, daher bei schlechter Aufnahme unsicher und kein Urteil über den Klang. 0 bedeutet: noch kein Ergebnis.</string>
+            <string lang="es">Muestra cuánto salta la curva de afinación de una tecla a otra entre A2 y A5. Antes se restan los escalones intencionados del temperamento elegido. Por eso el valor puede ser pequeño aunque la curva se vea dentada. Un valor menor indica una curva más suave. Cierta irregularidad puede deberse al propio piano. Se calcula a partir de la curva de afinación y de la inarmonicidad medida en la grabación; por eso es incierto con grabaciones deficientes y no valora el sonido. 0 significa que aún no hay resultado.</string>
+            <string lang="fr">Indique à quel point la courbe d'accordage saute d'une touche à l'autre entre A2 et A5. Les écarts voulus du tempérament choisi sont d'abord soustraits. La valeur peut donc être faible même si la courbe paraît en dents de scie. Plus petit signifie plus lisse. Une certaine irrégularité peut venir du piano lui-même. Calculé à partir de la courbe d'accordage et de l'inharmonicité mesurée dans l'enregistrement, donc incertain si l'enregistrement est mauvais ; ne juge pas la sonorité. 0 signifie : pas encore de résultat.</string>
+            <string lang="it">Mostra di quanto la curva di accordatura salta da un tasto all'altro tra A2 e A5. Prima vengono sottratti gli scarti voluti del temperamento scelto. Il valore può quindi essere piccolo anche se la curva appare frastagliata. Un valore minore indica una curva più regolare. Una certa irregolarità può dipendere dal pianoforte stesso. Calcolato dalla curva di accordatura e dall'inarmonicità misurata nella registrazione, quindi è incerto con registrazioni scadenti e non valuta il suono. 0 significa che non c'è ancora un risultato.</string>
+            <string lang="ko">A2와 A5 사이에서 조율 곡선이 건반마다 얼마나 크게 튀는지 보여 줍니다. 선택한 음률이 의도한 음높이 차이는 먼저 뺍니다. 따라서 곡선이 들쭉날쭉해 보여도 값이 작을 수 있습니다. 작을수록 매끄럽습니다. 어느 정도의 거칠기는 피아노 자체에서 올 수 있습니다. 조율 곡선과 녹음에서 측정한 비조화성으로 계산하므로 녹음 품질이 나쁘면 불확실하며, 소리의 좋고 나쁨을 평가하지 않습니다. 0은 아직 결과가 없음을 뜻합니다.</string>
+            <string lang="pl">Pokazuje, jak bardzo krzywa strojenia skacze między sąsiednimi klawiszami od A2 do A5. Zamierzone różnice wybranej temperacji są najpierw odejmowane. Dlatego wartość może być mała, choć krzywa wygląda na poszarpaną. Mniejsza wartość oznacza gładszą krzywą. Pewna nierówność może wynikać z samego fortepianu lub pianina. Obliczane z krzywej strojenia i nieharmoniczności zmierzonej w nagraniu, dlatego przy słabym nagraniu jest niepewne i nie ocenia brzmienia. 0 oznacza brak wyniku.</string>
+            <string lang="pt">Mostra o quanto a curva de afinação salta de tecla para tecla entre A2 e A5. Os degraus intencionais do temperamento escolhido são subtraídos antes. Por isso o valor pode ser pequeno embora a curva pareça serrilhada. Menor significa mais suave. Certa irregularidade pode vir do próprio piano. Calculado a partir da curva de afinação e da inarmonicidade medida na gravação; por isso é incerto em gravações ruins e não avalia o som. 0 significa que ainda não há resultado.</string>
+            <string lang="ru">Показывает, насколько кривая настройки скачет от клавиши к клавише между A2 и A5. Намеренные отклонения выбранной темперации предварительно вычитаются. Поэтому значение может быть малым, хотя кривая выглядит зубчатой. Чем меньше, тем глаже. Некоторая неровность может быть свойством самого инструмента. Вычисляется по кривой настройки и негармоничности, измеренной в записи, поэтому при плохой записи значение ненадёжно и не оценивает звучание. 0 означает, что результата ещё нет.</string>
+            <string lang="zh">显示 A2 至 A5 之间调律曲线在相邻琴键间的跳动程度。计算前先减去所选律制本身的音高偏差，因此即使曲线看起来呈锯齿状，数值也可能很小。数值越小越平滑。一定的起伏可能来自钢琴本身。根据调律曲线和录音中测得的非谐性计算，因此录音质量差时不可靠，也不评价音色。0 表示尚无结果。</string>
+        </description>
+    </param>
+
+</algorithm>

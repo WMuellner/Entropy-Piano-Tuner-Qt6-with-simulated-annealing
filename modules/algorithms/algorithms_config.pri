@@ -1,4 +1,4 @@
-PUBLISH_ALGORITHMS += humantunersa entropyminimizer pitchraise resettorecording
+PUBLISH_ALGORITHMS += humantunersa entropyminimizer standardtunings pitchraise resettorecording
 TEST_ALGORITHMS += examplealgorithm
 
 ALGORITHM_NAMES += $$PUBLISH_ALGORITHMS

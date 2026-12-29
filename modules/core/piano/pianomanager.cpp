@@ -33,6 +33,8 @@
 #include "../messages/messagechangetuningcurve.h"
 #include "../messages/messageprojectfile.h"
 #include "../messages/messagekeydatachanged.h"
+#include "../messages/messagepitchmeasurement.h"
+#include "../calculation/stretchcurve.h"
 #include "../adapters/modeselectoradapter.h"
 #include "../piano/key.h"
 
@@ -95,6 +97,64 @@ void PianoManager::resetPitches()
 
 
 //-----------------------------------------------------------------------------
+//                 Pianos that are far away from the concert pitch
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Set the pitch at which the piano was found and the new concert pitch
+/// \param measuredPitch : Measured frequency of A4 in Hz
+/// \param concertPitch : Frequency in Hz to which A4 shall be tuned
+///////////////////////////////////////////////////////////////////////////////
+
+void PianoManager::setPitch (double measuredPitch, double concertPitch)
+{
+    mPiano.setConcertPitch(concertPitch);
+    mPiano.setMeasuredPitch(measuredPitch);
+    // small offsets do not matter, do not store them
+    if (not mPiano.hasPitchOffset()) mPiano.setMeasuredPitch(0);
+    MessageHandler::send<MessageProjectFile>(MessageProjectFile::FILE_EDITED, mPiano);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Set a typical tuning curve that does not need any recordings
+///
+/// The curve is computed with the inharmonicity of an average upright piano
+/// (Piano::getExpectedInharmonicity). It is not accurate enough for the final
+/// tuning, but good enough for a rough tuning, after which the strings give
+/// way anyway.
+///
+/// If the piano is far away from the concert pitch, all keys are marked as
+/// being off by the offset that was measured with A4. This is an assumption,
+/// but it allows to estimate the overpull right from the start. Each marker is
+/// replaced by the measured value as soon as the key is tuned.
+/// \return false if the keyboard is too small for the computation
+///////////////////////////////////////////////////////////////////////////////
+
+bool PianoManager::setTypicalTuningCurve ()
+{
+    const int K = mPiano.getKeyboard().getNumberOfKeys();
+    auto inharmonicity = [this] (int k)
+    { return mPiano.getExpectedInharmonicity(mPiano.getEqualTempFrequency(k,0,440)); };
+    const std::vector<double> pitch = stretchcurve::compute
+            (K, mPiano.getKeyboard().getKeyNumberOfA4(), inharmonicity);
+    if (pitch.empty()) return false;
+
+    for (int k=0; k<K; ++k)
+    {
+        // Computed frequencies always refer to A4 = 440 Hz
+        const double f = mPiano.getDefiningTempFrequency(k, pitch[k], 440);
+        Key &key = mPiano.getKey(k);
+        key.setComputedFrequency(f);
+        key.setTunedFrequency(mPiano.hasPitchOffset() ? f*mPiano.getActualPitch()/440.0 : 0);
+        key.setOverpull(0);
+        MessageHandler::send<MessageKeyDataChanged>(k, mPiano.getKeyPtr(k));
+    }
+    return true;
+}
+
+
+//-----------------------------------------------------------------------------
 //			            Message listener and dispatcher
 //-----------------------------------------------------------------------------
 
@@ -132,6 +192,18 @@ void PianoManager::handleMessage(MessagePtr m)
         {
             int nextkey = findNextKey(-1);
             MessageHandler::send<MessageKeySelectionChanged>(nextkey, mPiano.getKeyPtr(nextkey));
+        }
+    }
+    break;
+    case Message::MSG_PITCH_MEASUREMENT:
+    {
+        // Select A4. This is done here because on entering the recording mode
+        // the next unrecorded key is selected, see above.
+        auto message(std::static_pointer_cast<MessagePitchMeasurement>(m));
+        if (message->getStatus() == MessagePitchMeasurement::Status::REQUESTED)
+        {
+            const int keyA4 = mPiano.getKeyboard().getKeyNumberOfA4();
+            MessageHandler::send<MessageKeySelectionChanged>(keyA4, mPiano.getKeyPtr(keyA4), piano::STATE_FORCED);
         }
     }
     break;

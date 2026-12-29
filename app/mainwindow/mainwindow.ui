@@ -89,6 +89,7 @@
      <string>&amp;Tools</string>
     </property>
     <addaction name="actionEdit_piano_data_sheet"/>
+    <addaction name="actionMeasure_pitch"/>
     <addaction name="actionClear_pitches"/>
     <addaction name="separator"/>
     <addaction name="actionOptions"/>
@@ -162,6 +163,11 @@
   <action name="actionEdit_piano_data_sheet">
    <property name="text">
     <string>&amp;Edit piano data sheet</string>
+   </property>
+  </action>
+  <action name="actionMeasure_pitch">
+   <property name="text">
+    <string>Measure pitch</string>
    </property>
   </action>
   <action name="actionShare">
@@ -335,6 +341,22 @@
    </hints>
   </connection>
   <connection>
+   <sender>actionMeasure_pitch</sender>
+   <signal>triggered()</signal>
+   <receiver>MainWindow</receiver>
+   <slot>onMeasurePitch()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>407</x>
+     <y>295</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
    <sender>actionEdit_piano_data_sheet</sender>
    <signal>triggered()</signal>
    <receiver>MainWindow</receiver>
@@ -463,6 +485,7 @@
   <slot>onResetRecording()</slot>
   <slot>onResetNoiseLevel()</slot>
   <slot>onManual()</slot>
+  <slot>onMeasurePitch()</slot>
   <slot>onToggleMute(bool)</slot>
   <slot>onTutorial()</slot>
   <slot>onOpenSoundControl()</slot>

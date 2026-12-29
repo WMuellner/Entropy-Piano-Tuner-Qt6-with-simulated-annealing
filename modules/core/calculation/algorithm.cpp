@@ -212,15 +212,25 @@ void Algorithm::setResultParameter (const std::string &id, double value)
 /// inharmonicity values have been extrapolated. Intervals without a valid
 /// inharmonicity are skipped. Algorithms without these parameters are not
 /// affected.
+///
+/// The fifths and the roughness only make sense for equal temperament. If an
+/// algorithm uses another temperament on purpose, its deviation from equal
+/// temperament is subtracted first, so that the metrics describe the stretch.
+/// \param temperament : Deviation of each key from equal temperament in cents.
+/// Leave it empty for equal temperament.
 ///////////////////////////////////////////////////////////////////////////////
 
-void Algorithm::updateTuningMetrics ()
+void Algorithm::updateTuningMetrics (const std::vector<double> &temperament)
 {
     auto cents = [] (double ratio) { return 1200.0 * std::log(ratio) / std::log(2.0); };
 
-    // Deviation of the computed pitch from equal temperament
-    auto pitch = [this,cents] (int k)
-    { return cents(mKeyboard[k].getComputedFrequency() / 440.0) - 100.0*(k-mKeyNumberOfA4); };
+    // Deviation of the computed pitch from the temperament
+    auto pitch = [this,cents,&temperament] (int k)
+    {
+        const double offset = temperament.empty() ? 0.0 : temperament.at(k);
+        return cents(mKeyboard[k].getComputedFrequency() / 440.0)
+               - 100.0*(k-mKeyNumberOfA4) - offset;
+    };
 
     // Stretch of the n-th partial caused by the inharmonicity
     auto stretch = [this,cents] (int k, int n)

@@ -28,6 +28,7 @@
 #include "../core.h"
 #include "../system/eptexception.h"
 #include "../system/log.h"
+#include "../calculation/calculationmanager.h"
 #include "../messages/messagehandler.h"
 #include "../messages/messageprojectfile.h"
 
@@ -125,6 +126,9 @@ ProjectManagerAdapter::Results ProjectManagerAdapter::onNewFile()
     mCurrentFilePath.clear();
     mCore->getPianoManager()->getPiano() = Piano();
     fillNew(mCore->getPianoManager()->getPiano());
+
+    // An empty piano starts with the default algorithm, not with the last selection
+    CalculationManager::getSingleton().selectDefaultAlgorithm();
 
     setChangesInFile(true);
     MessageHandler::send<MessageProjectFile>(MessageProjectFile::FILE_CREATED,
@@ -467,8 +471,14 @@ ProjectManagerAdapter::Results ProjectManagerAdapter::saveFile(const FileDialogR
 
 ProjectManagerAdapter::Results ProjectManagerAdapter::openFile(const FileDialogResult &fileInfo, bool cached)
 {
+    CalculationManager &calculationManager = CalculationManager::getSingleton();
+    const auto previousAlgorithm = calculationManager.getCurrentAlgorithmInformation();
+
     try
     {
+        // The file selects its own algorithm while it is read. If it does not contain
+        // a selection, use the default and not the selection of the previous piano.
+        calculationManager.selectDefaultAlgorithm();
         readPianoFile(fileInfo, &mCore->getPianoManager()->getPiano());
 
         LogI("File opened!");
@@ -488,6 +498,7 @@ ProjectManagerAdapter::Results ProjectManagerAdapter::openFile(const FileDialogR
     catch (const EptException &e)
     {
         LogW("Exception during opening a file: %s", e.what());
+        calculationManager.setCurrentAlgorithmInformation(previousAlgorithm);
         // show message box, that there is an error
         showOpenError();
         return R_CANCELED;

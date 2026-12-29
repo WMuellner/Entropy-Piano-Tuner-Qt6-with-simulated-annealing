@@ -36,6 +36,7 @@
 #include "../messages/messagekeyselectionchanged.h"
 #include "../messages/messagetuningdeviation.h"
 #include "../messages/messagesignalanalysis.h"
+#include "../messages/messagepitchmeasurement.h"
 #include "../audio/recorder/audiorecorder.h"
 #include "../math/mathtools.h"
 
@@ -62,7 +63,9 @@ SignalAnalyzer::SignalAnalyzer(AudioRecorder *recorder) :
     mKeyRecognizer(this),
     mSelectedKey(-1),
     mKeyForced(false),
-    mAnalyzerRole(ROLE_IDLE)
+    mAnalyzerRole(ROLE_IDLE),
+    mPitchMeasurement(false),
+    mRoughFrequency(0)
 {}
 
 
@@ -121,6 +124,8 @@ void SignalAnalyzer::handleMessage(MessagePtr m)
         this->stop();
         auto mpf(std::static_pointer_cast<MessageProjectFile>(m));
         mPiano = &mpf->getPiano();
+        // new piano or new pitch: forget the old measurements
+        if (mpf->getFileMessageType() != MessageProjectFile::FILE_SAVED) clearRecordedPitches();
         updateOverpull();
         break;
     }
@@ -135,9 +140,20 @@ void SignalAnalyzer::handleMessage(MessagePtr m)
         auto mfkr(std::static_pointer_cast<MessageKeySelectionChanged>(m));
         mSelectedKey = mfkr->getKeyNumber();
         mKeyForced = mfkr->isForced();
+        mRoughFrequency = 0;    // belongs to the previous key
         updateDataBufferSize();
         break;
     }
+    case Message::MSG_PITCH_MEASUREMENT:
+    {
+        auto mpm(std::static_pointer_cast<MessagePitchMeasurement>(m));
+        if (mpm->getStatus() == MessagePitchMeasurement::Status::REQUESTED) mPitchMeasurement = true;
+        else if (mpm->getStatus() == MessagePitchMeasurement::Status::CANCELED) mPitchMeasurement = false;
+        break;
+    }
+    case Message::MSG_CLEAR_RECORDING:
+        clearRecordedPitches();
+        break;
     case Message::MSG_MODE_CHANGED:
     {
         auto mmc(std::static_pointer_cast<MessageModeChanged>(m));
@@ -370,6 +386,13 @@ void SignalAnalyzer::analyzeSignal()
 {
     CHECK_CANCEL_THREAD;
 
+    // The recording may be intended to measure the pitch only
+    if (mPitchMeasurement and mAnalyzerRole == ROLE_RECORD_KEYSTROKE)
+    {
+        measurePitch();
+        return;
+    }
+
     //  and determine key from the key statistics
     int keynumber = identifySelectedKey();
     LogI("Detected key: %d", keynumber);
@@ -404,12 +427,21 @@ void SignalAnalyzer::analyzeSignal()
     if (mAnalyzerRole == ROLE_RECORD_KEYSTROKE)
     {
         // returns a pair consisting of error code and key-shared-ptr
-        auto result = mFFTAnalyser.analyse(mPiano, mPowerspectrum, keynumber);
+        auto result = mFFTAnalyser.analyse(mPiano, mPowerspectrum, keynumber, getExpectedPitch(keynumber));
 
         if (result.first != FFTAnalyzerErrorTypes::ERR_NONE) // if error
             MessageHandler::send<MessageNewFFTCalculated>(result.first);
         else
         {
+            // remember how much this key is out of tune
+            if (mPiano->hasPitchOffset())
+            {
+                const int keyNumberOfA4 = mPiano->getKeyboard().getKeyNumberOfA4();
+                std::lock_guard<std::mutex> lock(mRecordedPitchesMutex);
+                mRecordedPitches[keynumber] = result.second->getRecordedFrequency() /
+                        FFTAnalyzer::estimateFrequency(keynumber, 1.0, keyNumberOfA4);
+            }
+
             // send the result
             MessageHandler::send<MessageFinalKey>(keynumber, result.second);
             MessageHandler::send<MessagePreliminaryKey>(-1,0);
@@ -418,7 +450,10 @@ void SignalAnalyzer::analyzeSignal()
     else if (mAnalyzerRole == ROLE_ROLLING_FFT)
     {
         std::shared_ptr<Key> key = std::make_shared<Key>(mPiano->getKey(keynumber));
-        FrequencyDetectionResult result = mFFTAnalyser.detectFrequencyOfKnownKey(mPowerspectrum, mPiano, *key, keynumber);
+        // If the pitch is changed, the string may be far away from its target
+        const double roughFrequency = mPiano->hasPitchOffset() ? mRoughFrequency.load() : 0;
+        FrequencyDetectionResult result = mFFTAnalyser.detectFrequencyOfKnownKey(
+                    mPowerspectrum, mPiano, *key, keynumber, roughFrequency);
 
         if (result->error != FFTAnalyzerErrorTypes::ERR_NONE) // if error
             MessageHandler::send<MessageNewFFTCalculated>(result->error);
@@ -431,6 +466,95 @@ void SignalAnalyzer::analyzeSignal()
         MessageHandler::send<MessageTuningDeviation>(result);
     }
 }
+
+//-----------------------------------------------------------------------------
+//             Pianos that are far away from the concert pitch
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Measure the pitch of A4 in the final signal
+///
+/// Used if the piano may be far out of tune. The sound alone does not tell
+/// which key was hit, since an A4 that is a semitone flat sounds like a G#4.
+/// The user is therefore asked to strike A4. The frequency is first estimated
+/// without any assumption about the pitch, then it is determined accurately
+/// in the vicinity of the estimate. The result is sent by a message, the key
+/// itself is not stored.
+///////////////////////////////////////////////////////////////////////////////
+
+void SignalAnalyzer::measurePitch()
+{
+    const double maxOffset = 400;   // plausible distance from the concert pitch in cents
+
+    double frequency = 0;
+    if (mPowerspectrum and mPowerspectrum->isValid())
+    {
+        const double estimate = mKeyRecognizer.estimateFrequency(mPiano, mPowerspectrum);
+        if (estimate>0 and fabs(1200*log2(estimate/mPiano->getConcertPitch())) < maxOffset)
+        {
+            auto result = mFFTAnalyser.analyse(mPiano, mPowerspectrum,
+                                               mPiano->getKeyboard().getKeyNumberOfA4(), estimate);
+            if (result.first == FFTAnalyzerErrorTypes::ERR_NONE)
+                frequency = result.second->getRecordedFrequency();
+        }
+        LogI("Pitch measurement: estimate %f Hz, result %f Hz", estimate, frequency);
+    }
+
+    if (frequency > 0)
+    {
+        mPitchMeasurement = false;
+        MessageHandler::send<MessagePitchMeasurement>(MessagePitchMeasurement::Status::FINISHED, frequency);
+    }
+    // otherwise wait for the next keystroke
+    else MessageHandler::send<MessagePitchMeasurement>(MessagePitchMeasurement::Status::FAILED);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Pitch that is expected for a certain key while recording
+///
+/// Old pianos are often out of tune unevenly, for example the treble more
+/// than the bass. The pitch measured with A4 is therefore only the starting
+/// point. As soon as three keys have been recorded, the median of the (up to
+/// five) nearest ones is used. The median is not affected by a single wrong
+/// recording.
+/// \param keynumber : Number of the key, -1 if unknown
+/// \return Frequency of A4 in Hz to which the key refers. If the piano is not
+/// far out of tune, this is the concert pitch.
+///////////////////////////////////////////////////////////////////////////////
+
+double SignalAnalyzer::getExpectedPitch (int keynumber)
+{
+    if (not mPiano->hasPitchOffset() or keynumber < 0) return mPiano->getActualPitch();
+
+    // sort the other recorded keys by their distance
+    std::vector<std::pair<int,double>> neighbors;
+    {
+        std::lock_guard<std::mutex> lock(mRecordedPitchesMutex);
+        for (auto &p : mRecordedPitches) if (p.first != keynumber)
+            neighbors.push_back({std::abs(p.first-keynumber), p.second});
+    }
+    if (neighbors.size() < 3) return mPiano->getActualPitch();
+    std::sort(neighbors.begin(), neighbors.end());
+    if (neighbors.size() > 5) neighbors.resize(5);
+
+    std::vector<double> pitches;
+    for (auto &n : neighbors) pitches.push_back(n.second);
+    std::sort(pitches.begin(), pitches.end());
+    return pitches[pitches.size()/2];
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Forget how much the recorded keys were out of tune
+///////////////////////////////////////////////////////////////////////////////
+
+void SignalAnalyzer::clearRecordedPitches()
+{
+    std::lock_guard<std::mutex> lock(mRecordedPitchesMutex);
+    mRecordedPitches.clear();
+}
+
 
 //-----------------------------------------------------------------------------
 //               process the signal after recording has finished
@@ -480,11 +604,18 @@ void SignalAnalyzer::recordPostprocessing()
 /// This function calls the overpull module to compute a new overpull value.
 /// If the new value is different from the old one the new value is stored
 /// and a message is sent to the GUI to update the corresponding marker.
+///
+/// The red marker of a key is moved by the change of its overpull because the
+/// string gives way when other strings are tightened. The class Key limits the
+/// overpull to 25 cents. The change must not be computed from the limited value:
+/// otherwise the marker would rise with each measurement, although nobody has
+/// touched the string. Therefore, the unlimited values are stored here.
 ///////////////////////////////////////////////////////////////////////////////
 
 void SignalAnalyzer::updateOverpull ()
 {
     int K = mPiano->getKeyboard().getNumberOfKeys();
+    if (static_cast<int>(mUnlimitedOverpull.size()) != K) mUnlimitedOverpull.assign(K,0);
     for (int keynumber=0; keynumber<K; ++keynumber)
     {
         // Compute the new overpull value depending on the current tune
@@ -492,12 +623,16 @@ void SignalAnalyzer::updateOverpull ()
 
         // Get the currently displayed overpull value and compute the change
         double currentoverpull = mPiano->getKey(keynumber).getOverpull();
-        double change = overpull-currentoverpull;
+        const double limit = 25;    // see Key::setOverpull
+        const double previous = (fabs(currentoverpull) >= limit)
+                ? mUnlimitedOverpull[keynumber] : currentoverpull;
+        double change = overpull-previous;
 
         // If more change than 1/10 cents then
         if (fabs(change) >= 0.1 or (currentoverpull!=0 and overpull==0))
         {
             // set new overpull value
+            mUnlimitedOverpull[keynumber] = overpull;
             std::shared_ptr<Key> key = std::make_shared<Key>(mPiano->getKey(keynumber));
             double existingtune = key->getTunedFrequency();
             if (existingtune>20 and currentoverpull!=0)
@@ -637,7 +772,14 @@ void SignalAnalyzer::signalProcessing(FFTWVector &signal, int samplingrate) {
              mPowerspectrum, polygon);
 
     // recognize key
-    mKeyRecognizer.recognizeKey(false, mPiano, mPowerspectrum, mSelectedKey, mKeyForced);
+    // While recording, the strings are where they were found. While tuning, they
+    // are anywhere between the pitch found and the concert pitch. Without an
+    // offset all these values are equal to the concert pitch.
+    const bool tuning = (mAnalyzerRole == ROLE_ROLLING_FFT);
+    const double pitch = tuning ? mPiano->getActualPitch() : getExpectedPitch(mSelectedKey);
+    const double targetPitch = tuning ? mPiano->getConcertPitch() : pitch;
+    mKeyRecognizer.recognizeKey(false, mPiano, mPowerspectrum, mSelectedKey, mKeyForced,
+                                pitch, targetPitch);
 
     if (mAnalyzerRole == ROLE_ROLLING_FFT) {
         analyzeSignal();
@@ -821,6 +963,9 @@ int SignalAnalyzer::identifySelectedKey()
 void SignalAnalyzer::keyRecognized(int keyIndex, double frequency)
 {
     EptAssert(mPiano, "Piano has to be set.");
+
+    // the final analysis uses it only if the frequency fits to the selected key
+    mRoughFrequency = (keyIndex >= 0 ? frequency : 0);
 
     if (mAnalyzerRole == ROLE_RECORD_KEYSTROKE)
     {

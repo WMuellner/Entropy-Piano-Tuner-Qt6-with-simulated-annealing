@@ -82,6 +82,17 @@ public:
     const double &getConcertPitch() const {return mConcertPitch;}
     double &getConcertPitch() {return mConcertPitch;}
 
+    // The concert pitch is the target. The measured pitch tells where A4 was
+    // found before tuning (0 = not measured or already close to the target).
+    static const double MIN_CONCERT_PITCH;        ///< lowest concert pitch that can be selected
+    static const double MAX_CONCERT_PITCH;        ///< highest concert pitch that can be selected
+    static const double MIN_PITCH_OFFSET;         ///< smaller offsets (in cents) are ignored
+
+    void setMeasuredPitch(double pitch) {mMeasuredPitch = pitch;}
+    double getMeasuredPitch() const {return mMeasuredPitch;}
+    bool hasPitchOffset() const;
+    double getActualPitch() const;
+
     const Keyboard &getKeyboard() const {return mKeyboard;}
     Keyboard &getKeyboard() {return mKeyboard;}
 
@@ -121,6 +132,8 @@ private:
     std::wstring mTuningTime;
     /// concert pitch (default 440 Hz)
     double mConcertPitch;
+    /// frequency of A4 before tuning in Hz, 0 if not measured
+    double mMeasuredPitch;
 
     /// the keyboard
     Keyboard mKeyboard;

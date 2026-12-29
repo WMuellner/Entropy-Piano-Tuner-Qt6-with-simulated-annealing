@@ -386,8 +386,12 @@ double TuningCurveGraphDrawer::getMarkerPosition(int keyindex, RoleType role)
     {
         if (mOperationMode == MODE_RECORDING or mOperationMode == MODE_IDLE)
         {
+            // While recording a piano far out of tune, refer to the pitch at
+            // which it was found. Otherwise the markers would be off the scale.
+            const double pitch = (mOperationMode == MODE_RECORDING ?
+                                  mPiano->getActualPitch() : mPiano->getConcertPitch());
             double ratio = key.getRecordedFrequency() /
-                           mPiano->getEqualTempFrequency(keyindex);
+                           mPiano->getEqualTempFrequency(keyindex,0,pitch);
             if (ratio > 0) return convertCentsToY(ratioToCents(ratio));
         }
         else if (mOperationMode == MODE_CALCULATION)

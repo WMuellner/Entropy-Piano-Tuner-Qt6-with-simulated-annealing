@@ -52,6 +52,9 @@ public:
 
     void resetPitches ();
 
+    void setPitch (double measuredPitch, double concertPitch);
+    bool setTypicalTuningCurve ();
+
 protected:
     void handleMessage(MessagePtr m) override final;
 

@@ -280,8 +280,11 @@ bool CalculationManager::hasAlgorithm(const std::string &id) const {
 }
 
 std::string CalculationManager::getDefaultAlgorithmId() const {
-    EptAssert(hasAlgorithm("entropyminimizer"), "Default algorithm does not exits.");
-    return "entropyminimizer";
+    // Used for an empty piano, as long as neither the user nor an opened file has
+    // selected an algorithm.
+    // Keep it in line with the first entry of the list in the algorithm dialog.
+    EptAssert(hasAlgorithm("humantunersa"), "Default algorithm does not exits.");
+    return "humantunersa";
 }
 
 const AlgorithmFactoryDescription &CalculationManager::getAlgorithmFactoryDescriptionById(const std::string &id) const {

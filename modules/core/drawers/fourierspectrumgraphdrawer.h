@@ -31,13 +31,17 @@
 #include "../analyzers/signalanalyzer.h"
 
 #include <string>
+#include <utility>
 #include <vector>
 
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief The FourierSpectrumGraphDrawer class
 ///
-/// This class is drawing the spectrum (the red line) and if available the
-/// peak markers on top of it.
+/// This class is drawing the spectrum (the red curve) and if available the
+/// peak markers on top of it. If a pitch has been computed for the selected key,
+/// the red curve is shifted to this pitch, and a blue curve shows the original
+/// recording. There are two different axes: the keyboard axis is aligned with
+/// the keyboard below, the overtone axis shows the partials of a single key.
 ///
 /// The FourierSpectrumGraphDrawer is completely driven by messages.
 ///////////////////////////////////////////////////////////////////////////////
@@ -71,6 +75,9 @@ protected:
     virtual void overtoneAxisChanged(bool active) { (void)active; }
 
 private:
+    void updateLiveFundamental();           // Follow the fundamental while recording
+    static std::pair<double, double> estimateFundamental(const FFTPolygon &polygon,
+                                                         double fExpected, double B);
     static std::vector<int> findPartials(const Key &key);  // Locate the partials for the markers
     void drawKeyboardGrid();                // Grid lines of the keyboard axis
     void drawOvertoneGrid();                // Numbered lines of the overtone axis
@@ -95,6 +102,9 @@ private:
     double mOvertoneF1;                     ///< Fundamental frequency of this key in Hz
     double mOvertoneMin;                    ///< Left edge in multiples of the fundamental
     double mOvertoneMax;                    ///< Right edge in multiples of the fundamental
+    const Piano *mPiano;                    ///< Pointer to the piano (nullptr if none)
+    int mLiveKeyIndex;                      ///< Key belonging to mLiveF1 (-1 if none)
+    double mLiveF1;                         ///< Fundamental of the key sounding right now in Hz
 };
 
 #endif // FOURIERSPECTRUMGRAPHDRAWER_H

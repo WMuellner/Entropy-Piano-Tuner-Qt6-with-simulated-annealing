@@ -157,6 +157,13 @@ private:
     /// Set to true if a close event was accepted
     bool mClosing = false;
 
+    /// Set to true while the dialog for measuring the pitch is open
+    bool mPitchDialogOpen = false;
+
+    /// Set to true if the piano may have been tuned since the last measurement
+    /// of its pitch. Only relevant if the piano has a pitch offset.
+    bool mPitchOutdated = false;
+
     /// The icon postfix set to @2x on devices with a higher pixeldensity of the display
     /// e.g. on iPad iwth retina displays
     const QString mIconPostfix;
@@ -260,6 +267,12 @@ public slots:
     ///
     ///////////////////////////////////////////////////////////////////////////////
     void onEditPianoDataSheet();
+
+    ///////////////////////////////////////////////////////////////////////////////
+    /// \brief Slot to measure the pitch of A4 and to select its target.
+    ///
+    ///////////////////////////////////////////////////////////////////////////////
+    void onMeasurePitch();
 
     ///////////////////////////////////////////////////////////////////////////////
     /// \brief Slot to reset the recording.

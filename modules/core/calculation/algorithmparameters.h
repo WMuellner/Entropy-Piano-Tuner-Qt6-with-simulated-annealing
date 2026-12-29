@@ -24,40 +24,48 @@
 #include <string>
 #include <map>
 #include <memory>
+#include <mutex>
 
 #include "prerequisites.h"
 
+/// Settings and results of one algorithm, identified by name.
+///
+/// The algorithm writes its results here while the user interface reads and
+/// changes the values in another thread. Therefore every access is locked and
+/// all values are returned as copies.
 class EPT_EXTERN SingleAlgorithmParameters
 {
 public:
     SingleAlgorithmParameters(const std::string &algorithmName);
+    SingleAlgorithmParameters(const SingleAlgorithmParameters &other);
 
     const std::string &getAlgorithmName() const {return mAlgorithmName;}
 
     void loadDefaultParams();
 
-    void setDoubleParameter(const std::string &s, double p) {mDoubleParameters[s] = p;}
-    bool hasDoubleParameter(const std::string &s) const {return mDoubleParameters.count(s) > 0;}
+    void setDoubleParameter(const std::string &s, double p) {std::lock_guard<std::mutex> lock(mMutex); mDoubleParameters[s] = p;}
+    bool hasDoubleParameter(const std::string &s) const {std::lock_guard<std::mutex> lock(mMutex); return mDoubleParameters.count(s) > 0;}
     double getDoubleParameter(const std::string &s) const;
-    const std::map<std::string, double> &getDoubleParameters() const {return mDoubleParameters;}
+    std::map<std::string, double> getDoubleParameters() const {std::lock_guard<std::mutex> lock(mMutex); return mDoubleParameters;}
 
-    void setIntParameter(const std::string &s, int i) {mIntParamters[s] = i;}
-    bool hasIntParameter(const std::string &s) const {return mIntParamters.count(s) > 0;}
+    void setIntParameter(const std::string &s, int i) {std::lock_guard<std::mutex> lock(mMutex); mIntParamters[s] = i;}
+    bool hasIntParameter(const std::string &s) const {std::lock_guard<std::mutex> lock(mMutex); return mIntParamters.count(s) > 0;}
     int getIntParameter(const std::string &s) const;
-    const std::map<std::string, int> &getIntParameters() const {return mIntParamters;}
+    std::map<std::string, int> getIntParameters() const {std::lock_guard<std::mutex> lock(mMutex); return mIntParamters;}
 
-    void setStringParameter(const std::string &id, const std::string &s) {mStringParameters[id] = s;}
-    bool hasStringParameter(const std::string &id) const {return mStringParameters.count(id) > 0;}
-    const std::string &getStringParameter(const std::string &id) const;
-    const std::map<std::string, std::string> &getStringParameters() const {return mStringParameters;}
+    void setStringParameter(const std::string &id, const std::string &s) {std::lock_guard<std::mutex> lock(mMutex); mStringParameters[id] = s;}
+    bool hasStringParameter(const std::string &id) const {std::lock_guard<std::mutex> lock(mMutex); return mStringParameters.count(id) > 0;}
+    std::string getStringParameter(const std::string &id) const;
+    std::map<std::string, std::string> getStringParameters() const {std::lock_guard<std::mutex> lock(mMutex); return mStringParameters;}
 
-    void setBoolParameter(const std::string &id, bool b) {mBoolParameters[id] = b;}
-    bool hasBoolParameter(const std::string &id) const {return mBoolParameters.count(id) > 0;}
+    void setBoolParameter(const std::string &id, bool b) {std::lock_guard<std::mutex> lock(mMutex); mBoolParameters[id] = b;}
+    bool hasBoolParameter(const std::string &id) const {std::lock_guard<std::mutex> lock(mMutex); return mBoolParameters.count(id) > 0;}
     bool getBoolParameter(const std::string &id) const;
-    const std::map<std::string, bool> &getBoolParameters() const {return mBoolParameters;}
+    std::map<std::string, bool> getBoolParameters() const {std::lock_guard<std::mutex> lock(mMutex); return mBoolParameters;}
 
 private:
     const std::string mAlgorithmName;
+    mutable std::mutex mMutex;      ///< Protects the values below
 
     std::map<std::string, double> mDoubleParameters;
     std::map<std::string, int> mIntParamters;

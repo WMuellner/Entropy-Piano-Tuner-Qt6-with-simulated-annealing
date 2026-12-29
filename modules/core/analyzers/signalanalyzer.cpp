@@ -739,13 +739,15 @@ bool SignalAnalyzer::detectClipping(FFTWVector signal)
 void SignalAnalyzer::createPolygon (const FFTWVector &powerspec, FFTPolygon &poly) const
 {
     const double fmin = 25;
-    const double fmax = 6000;
     const double cents = 10;
     const double factor = pow(2.0,cents/2400);
 
     size_t fftsize = powerspec.size();
     EptAssert(fftsize>0,"powerspectum has to be non-empty");
     int samplingrate = mAudioRecorder->getSampleRate();
+    // Show the partials of the high keys as well. The upper limit is 20 kHz, but
+    // always slightly below half of the sampling rate where the FFT ends.
+    const double fmax = std::min(20000.0, 0.48 * samplingrate);
     auto q = [fftsize,samplingrate] (double f) { return 2*fftsize*f/samplingrate; };
 
     double qs1 = q(fmin/factor);

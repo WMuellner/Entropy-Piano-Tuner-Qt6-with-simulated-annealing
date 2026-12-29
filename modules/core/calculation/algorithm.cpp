@@ -38,6 +38,7 @@ Algorithm::Algorithm(const Piano &piano, const AlgorithmFactoryDescription &desc
     mPiano(piano),
     mFactoryDescription(description),
     mParameters(piano.getAlgorithmParameters().getPreparedParameters(description.getAlgorithmName())),
+    mSettings(*mParameters),
     mKeyboard(mPiano.getKeyboard()),
     mKeys(mKeyboard.getKeys()),
     mNumberOfKeys(mKeyboard.getNumberOfKeys()),

@@ -30,6 +30,9 @@
 #include "../messages/messagelistener.h"
 #include "../analyzers/signalanalyzer.h"
 
+#include <string>
+#include <vector>
+
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief The FourierSpectrumGraphDrawer class
 ///
@@ -55,13 +58,26 @@ public:
     FourierSpectrumGraphDrawer(GraphicsViewAdapter *graphics);
     ~FourierSpectrumGraphDrawer() {}        ///< Empty destructor
 
+    void setOvertoneView(bool enabled);     // Switch between keyboard and overtone axis
+
 protected:
     virtual void draw() override final;
     virtual void clear() override final;
     virtual void handleMessage(MessagePtr m) override;
     void updateSpectrum();
 
+    /// \brief Called whenever the axis changes between keyboard and overtones
+    /// \param active : true if the overtone axis is used
+    virtual void overtoneAxisChanged(bool active) { (void)active; }
+
 private:
+    static std::vector<int> findPartials(const Key &key);  // Locate the partials for the markers
+    void drawKeyboardGrid();                // Grid lines of the keyboard axis
+    void drawOvertoneGrid();                // Numbered lines of the overtone axis
+    bool updateOvertoneAxis();              // Determine the section to be shown
+    double getXPosition(double f) const;    // Map frequency to x coordinate
+    double getYPosition(double v) const;    // Map normalized intensity to y coordinate
+
     double mConcertPitch;                   ///< Target freuqency of A4
     int mKeyNumberOfA4;                     ///< Index of A4 key
     int mNumberOfKeys;                      ///< Total number of keys
@@ -71,6 +87,14 @@ private:
     std::shared_ptr<Key> mKey;              ///< Shared pointer to selected key, holding the peaks
     const Key *mSelectedKey;                ///< Pointer to currently selected key on keyboard
     int mSelectedKeyIndex;                  ///< Index of currently selected key (-1 if none)
+    int mFinalKeyIndex;                     ///< Index of the key held by mKey (-1 if none)
+    bool mOvertoneView;                     ///< Overtone view switched on by the user
+    bool mOvertoneAxis;                     ///< Overtone axis in use (requires a known key)
+    int mOvertoneKeyIndex;                  ///< Key shown on the overtone axis
+    std::vector<std::string> mNoteNames;    ///< Names of all keys
+    double mOvertoneF1;                     ///< Fundamental frequency of this key in Hz
+    double mOvertoneMin;                    ///< Left edge in multiples of the fundamental
+    double mOvertoneMax;                    ///< Right edge in multiples of the fundamental
 };
 
 #endif // FOURIERSPECTRUMGRAPHDRAWER_H

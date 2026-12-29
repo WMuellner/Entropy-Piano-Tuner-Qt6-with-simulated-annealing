@@ -119,7 +119,6 @@ if %updateDependencies%==1 (
 	
 	copy /Y "%builddir%\bin\fftw3.dll" %depsDataDir% || exit 1
 	copy /Y "%builddir%\bin\qwt.dll" %depsDataDir% || exit 1
-	copy /Y "%builddir%\bin\uv.dll" %depsDataDir% || exit 1
 	
 	:: Additional Qt dlls due to bug in windeployqt
 	copy /Y "%QTDIR%\bin\Qt5OpenGL.dll" %depsDataDir% || exit 1

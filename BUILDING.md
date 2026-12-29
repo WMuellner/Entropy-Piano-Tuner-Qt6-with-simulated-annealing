@@ -11,11 +11,10 @@
 ## Windows, Qt Creator
 
 1. **Set the environment variable `QTDIR`** to the Qt kit, e.g. `C:\Qt\6.12.1\mingw_64`. The build copies a Qt library from `%QTDIR%\bin`.
-2. **Fetch the libraries** by running these three scripts in the project folder. Each script first deletes the existing folder of its library.
+2. **Fetch the libraries** by running these two scripts in the project folder. Each script first deletes the existing folder of its library.
 
    | Script | Library | Source | Target folder |
    |---|---|---|---|
-   | `setup_libuv_libuv.bat` | libuv 1.10.0 | github.com/libuv/libuv | `thirdparty/libuv/libuv` |
    | `setup_opencor_qwt.bat` | Qwt 6.2.0 | github.com/opencor/qwt | `thirdparty/qwt-lib` |
    | `setup_tp3_qtmidi.bat` | qtmidi | gitlab.com/tp3/qtmidi | `qtmidi` |
 
@@ -34,9 +33,8 @@ The `.bat` files run under Windows only. Under Linux and macOS, `sh setup_depend
 There is no confirmed build of this fork for Linux, macOS or Android yet. Known obstacles:
 
 - Outside Windows, the build looks for Qwt in `thirdparty/qwt-lib` of the build folder, but Qwt 6.2.0 places its library in the subfolder `lib`.
-- Under Linux, Qwt, FFTW and libuv installed on the system are used if they are found.
+- Under Linux, Qwt and FFTW installed on the system are used if they are found.
 - Under macOS and iOS, building qtmidi stops with "Midi not supported". The version fetched (3ac5ac2) includes MIDI for Windows, Linux and Android only.
-- Under Linux, note that file names are case-sensitive: `modules/algorithms/humantunersa` contains `humanTunerSA.pro`, but `humantunersa.pro` is expected.
 
 ## Translations
 

@@ -94,13 +94,7 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
                           "href=\"https://gitlab.com/tp3/qtmidi\">QtMidi</a>, "
                           "<a href=\"http://qwt.sf.net\">Qwt</a>, <a "
                           "href=\"https://www.fftw.org\">fftw3</a>");
-#ifdef EPT_SHARED_ALGORITHMS
-  dependenciesText.append(", <a href=\"https://libuv.org\">libuv</a>");
-#endif
-#if defined(Q_OS_WIN)
-  dependenciesText.append(
-      ", <a href=\"https://github.com/tronkko/dirent\">dirent</a>");
-#elif defined(Q_OS_ANDROID)
+#if defined(Q_OS_ANDROID)
   dependenciesText.append(
       ", <a "
       "href=\"https://github.com/kshoji/USB-MIDI-Driver\">USB-Midi-Driver</a>");

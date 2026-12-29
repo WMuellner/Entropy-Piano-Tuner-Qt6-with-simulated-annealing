@@ -25,9 +25,7 @@
 #define ENTROPYMINIMIZER_H
 
 #include "core/calculation/algorithmplugin.h"
-#include <functional>
-#include <map>
-#include <mutex>
+#include "core/calculation/entropyalgorithm.h"
 #include <random>
 
 /// Namespace for all entropy minimizer components
@@ -36,55 +34,25 @@ ALGORITHM_H_START(entropyminimizer)
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief Iterative entropy minimization algorithm
 ///
-/// This class is at the center of the entropy piano tuner, i.e. it carries
-/// out the actual tuning procedure.
-///
-/// The most important member variable is the mAccumulator, where the spectra
-/// are added up. The purpose of the accumulator is to save time. Instead of
-/// computing the sum of all spectra after each Monte Carlo step again, we
-/// simply subtract the previous and add the new spectrum of the modified
-/// key alone.
+/// Random or systematic search which only accepts changes lowering the
+/// entropy. Preprocessing, initial curve and limits: see EntropyAlgorithm.
 ///////////////////////////////////////////////////////////////////////////////
 
 
-class EntropyMinimizer : public Algorithm, public MessageListener
+class EntropyMinimizer : public EntropyAlgorithm
 {
 public:
-    EntropyMinimizer(const Piano &piano, const AlgorithmFactoryDescription &desciption);
+    EntropyMinimizer(const Piano &piano, const AlgorithmFactoryDescription &description);
     ~EntropyMinimizer(){};
 
 protected:
-    virtual void handleMessage(MessagePtr m) override final;
-    void algorithmWorkerFunction() override final;
+    void minimizeEntropy () override final;
+    int getTolerance (int keynumber) override final;
 
 private:
-    bool performAuditoryPreprocessing();
+    void setActiveSpectralComponents(int minKey, int maxKey);
 
-    void ComputeInitialTuningCurve ();
-    void minimizeEntropy ();
-
-    using SpectrumType = Key::SpectrumType;
-    using Keys = Keyboard::Keys;
-    const int NumberOfBins = Key::NumberOfBins;
-
-
-private:
-
-    /// Convert frequency to array index in cent spacing
-    static double ftom (double f) { return Key::FrequencyToRealIndex(f); }
-    /// Convert array index in cent spacing to frequency in Hz
-    static double mtof (int m)    { return Key::IndexToFrequency(m); }
-
-    void updateTuningcurve (int keynumber);
-    void updateTuningcurve ();
-    void clear();
-    double getElement(SpectrumType &spectrum, int m);
-    void addToAccumulator (SpectrumType &spectrum, int shift, double intensity);
-    void modifySpectralComponent (int key, int pitch);
-    void setAllSpectralComponents();
-    void setActiveSpectralComponents(int minKey, int maxKey); // NEW
-
-    void runZeroTempStage(int minActiveKey,                   // NEW
+    void runZeroTempStage(int minActiveKey,
                           int maxActiveKey,
                           int lockMinKey,
                           int lockMaxKey,
@@ -92,35 +60,6 @@ private:
                           std::mt19937 &generator,
                           int stepsToFinish,
                           double initialMethodRatio);
-    void runSystematicSearch();                               ///< Deterministic search, key by key
-
-    void addReferenceSpectrum (double intensity);
-
-    int    getTolerance (int keynumber);
-    double getMaxDeviationFromET(int keynumber);
-    bool   isPitchWithinBounds(int keynumber, int pitch);
-
-    double computeEntropy();
-
-private:
-    SpectrumType mAccumulator;          ///< Accumulator holding the sum of all spectra
-    std::vector<int> mPitch;            ///< Vector of pitches (in cents)
-    std::vector<double>mInitialPitch;   ///< Vector of initial pitches
-    int mLowerCutoff;                   ///< Lower cutoff for fluctuations
-    int mUpperCutoff;                   ///< Upper cutoff for fluctuations
-    std::mutex mManualChangesMutex;     ///< Protects mManualChanges (GUI thread writes, worker thread reads)
-    std::map<int,double> mManualChanges;///< Pending manual changes by the user: key number -> frequency
-
-    bool applyManualChanges(const std::function<bool(int)> &isKeyEditable); ///< Apply pending manual changes
-
-    double getRecordedPitchET440(int keynumber);               ///< Get recorded pitch
-    int    getRecordedPitchET440AsInt(int keynumber);          ///< Get recorded pitch
-    int getPitchET440(int keynumber, double f);                ///< Get pitch from frequ
-
-protected:
-    // only for development:
-    void writeAccumulator(std::string filename);
-    void writeSpectrum(int k, std::string filename, int pitch=0);
 };
 
 ALGORITHM_H_END(EntropyMinimizer)

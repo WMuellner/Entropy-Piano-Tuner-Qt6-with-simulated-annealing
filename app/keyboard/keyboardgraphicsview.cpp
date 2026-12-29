@@ -161,11 +161,9 @@ void KeyboardGraphicsView::resizeEvent(QResizeEvent *event) {
 
 void KeyboardGraphicsView::scrollContentsBy(int dx, int dy) {
     QGraphicsView::scrollContentsBy(dx, dy);
-    QRectF visibleRect(getVisibleContentsRect());
 
     for (AutoScaledToKeyboardGraphicsView *view : mAutoScaledGraphicsViews) {
-        view->scene()->setSceneRect(visibleRect);
-        view->fitInView(visibleRect, Qt::IgnoreAspectRatio);
+        view->updateVisibleRect();
     }
 }
 

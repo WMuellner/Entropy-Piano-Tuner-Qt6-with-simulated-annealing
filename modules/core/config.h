@@ -29,7 +29,7 @@
 //     1: release mode (throws in release mode)
 //     2: exceptions mode (no asserts, throw exception instead)
 //  else: normal mode
-#define EPT_ASSERT_MODE                0
+#define EPT_ASSERT_MODE                2
 
 // Log level:
 //     1: verbose

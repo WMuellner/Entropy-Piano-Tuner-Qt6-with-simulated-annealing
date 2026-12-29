@@ -24,12 +24,9 @@
 #ifndef AUDITORYPREPROCESSING_H
 #define AUDITORYPREPROCESSING_H
 
-#include "core/system/simplethreadhandler.h"
-#include "core/system/log.h"
-#include "core/piano/piano.h"
-
-namespace entropyminimizer
-{
+#include "../system/simplethreadhandler.h"
+#include "../system/log.h"
+#include "../piano/piano.h"
 
 ////////////////////////////////////////////////////////////////////////
 /// \brief Class of functions for auditory preprocessing
@@ -38,7 +35,7 @@ namespace entropyminimizer
 /// spectra. It is controlled by the CalculationManager.
 ////////////////////////////////////////////////////////////////////////
 
-class AuditoryPreprocessing
+class EPT_EXTERN AuditoryPreprocessing
 {
 public:
     AuditoryPreprocessing(Piano &piano);
@@ -79,7 +76,5 @@ private:
     std::vector<double> mdBA;           // vector holding dBA curve
 
 };
-
-}  // namespace entropyminimizer
 
 #endif // AUDITORYPREPROCESSING_H

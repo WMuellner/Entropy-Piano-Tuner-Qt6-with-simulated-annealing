@@ -512,6 +512,16 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="210"/>
+        <source>Overtones</source>
+        <translation>Alikwoty</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="213"/>
+        <source>Show the spectrum starting with the fundamental frequency of the key at the left, followed by its numbered overtones.</source>
+        <translation>Pokazuje widmo zaczynające się po lewej stronie od częstotliwości podstawowej klawisza, a dalej jego ponumerowane alikwoty.</translation>
+    </message>
+    <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>

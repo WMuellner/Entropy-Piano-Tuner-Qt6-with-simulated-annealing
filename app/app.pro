@@ -93,10 +93,7 @@ contains(EPT_THIRDPARTY_CONFIG, system_fftw3) {
     $$depends_core()
 }
 
-$$depends_getmemorysize()
-$$depends_libuv()
 $$depends_qwt()
-$$depends_timesupport()
 $$depends_qtmidi()
 
 #-------------------------------------------------
@@ -150,52 +147,8 @@ win32 {
     DEFINES += NOMINMAX
 }
 
-winrt {
-    WINRT_MANIFEST.identity = "28869HayeHinrichsen.EntropyPianoTuner"
-    WINRT_MANIFEST.publisherid = "CN=1A48CBB8-649C-4CBD-908D-A767026541C7"
-    WINRT_MANIFEST.name = "Entropy Piano Tuner"
-    WINRT_MANIFEST.publisher = "Haye Hinrichsen"
-    WINRT_MANIFEST.logo_large = $$EPT_APPSTORE_DIR/icons/winrt/icon_150x150.png
-    WINRT_MANIFEST.logo_small = $$EPT_APPSTORE_DIR/icons/winrt/icon_30x30.png
-    WINRT_MANIFEST.logo_store = $$EPT_APPSTORE_DIR/icons/winrt/icon_50x50.png
-    WINRT_MANIFEST.logo_splash = $$EPT_APPSTORE_DIR/splash/splash_620x300.png
-    WINRT_MANIFEST.background = $${LITERAL_HASH}e5e5e5
-    WINRT_MANIFEST.version = 2.1.0.0
-    WINRT_MANIFEST.logo_medium = $$EPT_APPSTORE_DIR/icons/winrt/icon_100x100.png
-    WINRT_MANIFEST.tile_iconic_small = $$EPT_APPSTORE_DIR/icons/winrt/icon_100x100.png
-    WINRT_MANIFEST.tile_iconic_medium = $$EPT_APPSTORE_DIR/icons/winrt/icon_100x100.png
-    WINRT_MANIFEST.capabilities_device = microphone
-    WINRT_MANIFEST = $$EPT_ROOT_DIR/scripts/windowsstore/AppxManifest.xml.in
-
-    WINDEPLOYQT_OPTIONS = -qmldir $$shell_quote($$system_path($$_PRO_FILE_PWD_))
-
-    CONFIG += windeployqt
-
-    # add winrtbridge to required dlls for copying
-    DLLS += $$EPT_THIRDPARTY_OUT_DIR/winrtbridge.dll
-
-    # need to copy the midi plugin manually on win rt
-    CONFIG(debug, debug|release) {
-        PLUGIN_DIR = $$DESTDIR
-        PLUGIN_FILE=qtwinrt_midid.dll
-    }
-    else {
-        PLUGIN_DIR = $$DESTDIR
-        PLUGIN_FILE=qtwinrt_midi.dll
-    }
-
-    PLUGIN_DIR ~= s,/,\\,g
-
-    QMAKE_POST_LINK += \
-        $$sprintf($$QMAKE_MKDIR_CMD, $$quote($$PLUGIN_DIR\\midi)) $$escape_expand(\\n\\t) \
-        $$QMAKE_COPY $$quote($$(QTDIR)\\plugins\\midi\\$$PLUGIN_FILE) $$quote($$PLUGIN_DIR\\midi\\$$PLUGIN_FILE) $$escape_expand(\\n\\t)
-} else:winphone {
-} else:win32 {
-    # windows desktop
-}
-
 # dlls
-winrt|winphone|win32|win32-g++ {
+win32 {
     # copy external dlls
     DLLS ~= s,/,\\,g
     DESTDIR_WIN = $$DESTDIR
@@ -393,9 +346,7 @@ macx {
 }
 
 # add windows files
-winrt {
-    include($$PWD/platforms/winrt/winrt.pri)
-}else:win32 {
+win32 {
     include($$PWD/platforms/windows/windows.pri)
 }
 

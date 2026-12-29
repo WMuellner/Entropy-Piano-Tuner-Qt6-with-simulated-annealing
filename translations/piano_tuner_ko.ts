@@ -514,6 +514,16 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="210"/>
+        <source>Overtones</source>
+        <translation>배음</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="213"/>
+        <source>Show the spectrum starting with the fundamental frequency of the key at the left, followed by its numbered overtones.</source>
+        <translation>건반의 기본 주파수를 왼쪽에 두고 번호가 매겨진 배음을 오른쪽으로 표시합니다.</translation>
+    </message>
+    <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>

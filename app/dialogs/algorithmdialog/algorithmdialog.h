@@ -52,10 +52,13 @@ private:
     void acceptCurrent();
     virtual bool eventFilter(QObject *o, QEvent *e) override final;
 
+public slots:
+    /// Take over the displayed values without closing the dialog
+    void applyClicked();
+
 private slots:
     void algorithmSelectionChanged(int index);
     void defaultButtonClicked();
-	void applyClicked();
     void accept() override;
 
 private:

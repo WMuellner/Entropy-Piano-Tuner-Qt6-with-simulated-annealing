@@ -192,6 +192,31 @@ MainWindow::MainWindow(QWidget *parent)
 
   modeScrollLayout->addStretch();
 
+  // Switch for the spectrum panel, located at the lower end next to the panel.
+  // It is not part of the button group because it is independent of the mode.
+  QToolButton *overtoneButton = new QToolButton(this);
+  overtoneButton->setAutoRaise(true);
+  overtoneButton->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+  overtoneButton->setCheckable(true);
+  overtoneButton->setIconSize(modeIconSize);
+  overtoneButton->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+  overtoneButton->setText(tr("Overtones"));
+  overtoneButton->setIcon(QIcon(":/media/icons/overtones.png"));
+  const QString overtoneHelp =
+      tr("Show the spectrum starting with the fundamental frequency of the key "
+         "at the left, followed by its numbered overtones.");
+  overtoneButton->setWhatsThis(overtoneHelp);
+  // rich text, so that long tool tips are wrapped
+  overtoneButton->setToolTip("<p>" + overtoneHelp.toHtmlEscaped() + "</p>");
+  modeScrollLayout->addWidget(overtoneButton);
+  connect(overtoneButton, &QToolButton::toggled, this, [this](bool checked) {
+    ui->fourierSpectrumGraphics->setOvertoneView(checked);
+    QSettings().setValue("view/overtoneSpectrum", checked);
+  });
+  // the keyboard view is the default, the last choice is remembered
+  overtoneButton->setChecked(
+      QSettings().value("view/overtoneSpectrum", false).toBool());
+
   mModeToolButtons[MODE_IDLE] = idleButton;
   mModeToolButtons[MODE_RECORDING] = recordingButton;
   mModeToolButtons[MODE_CALCULATION] = calculatingButton;

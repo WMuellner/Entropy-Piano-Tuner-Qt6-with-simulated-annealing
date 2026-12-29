@@ -14,6 +14,7 @@ This repository is a fork of [Entropy-Piano-Tuner-Qt6](https://github.com/smcopp
 - **Human Tuner (simulated annealing):** one cooling run over all keys followed by a systematic search, with adjustable cooling speed, start temperature and tolerance model
 - **Entropy minimizer:** two additional modes, *Staged tuning* (temperament first) and *Systematic search* (no random numbers, always the same result)
 - Limits around the initial curve that keep keys from settling a semitone away
+- Much shorter computing time for both algorithms: only the changed part of the entropy is computed, own fast logarithm, no artificial pauses. Example: 6.4 s instead of 26.3 s for the Human Tuner (one recording, one Windows laptop, same tuning result); see [ALGORITHMS.md](docs/ALGORITHMS.md#14-why-the-calculation-has-become-faster)
 - Run time and three figures describing the tuning curve: fifths, octaves, roughness
 
 **User interface**
@@ -22,7 +23,8 @@ This repository is a fork of [Entropy-Piano-Tuner-Qt6](https://github.com/smcopp
 - Cent scale on both sides of the tuning curve, range ±60, ±75 or ±100 cents
 - Microphone muted at program start, switched on for recording and tuning
 - Explanations of the parameters are wrapped onto several lines
-- A click on a key shows its recorded spectrum (blue) and the same spectrum shifted to the computed pitch (dark green)
+- A click on a key shows its recorded spectrum (blue) and the same spectrum shifted to the computed pitch (red)
+- Optional overtone view of the spectrum: the fundamental of the key at the left, numbered lines at its multiples, so that overtones of high keys and the inharmonicity become visible
 - *Graphs* window with the same colours as the main window
 - Log viewer that includes the messages of the algorithms
 - Ten languages: de, en, es, fr, it (new), ko, pl, pt, ru, zh
@@ -59,7 +61,7 @@ Tuning a piano requires practice, and mistakes can damage strings and instrument
 
 Required: **Qt 6.10 or later** (used: 6.12.0 and 6.12.1) and a C++ compiler; under Windows, MinGW-w64 15.1 as supplied with Qt was used.
 
-The libraries Qwt, libuv and qtmidi are not part of this repository. The setup scripts in the main folder fetch them; FFTW is included. See [BUILDING.md](BUILDING.md).
+The libraries Qwt and qtmidi are not part of this repository. The setup scripts in the main folder fetch them; FFTW is included. See [BUILDING.md](BUILDING.md).
 
 ## Platforms
 

@@ -2,29 +2,29 @@
 <algorithm year="2026" author="Walter Müllner, based on Haye Hinrichsen" version="2.0.0">
 
 	<name>
-		<string>Human Tuner, with simulated annealing (B3-G5)</string>
-		<string lang="de">Klavierstimmer-Modus, mit simulierter Abkühlung (B3-G5)</string>
-		<string lang="en">Human Tuner, with simulated annealing (B3-G5)</string>
-		<string lang="es">Afinador humano, con recocido simulado (B3-G5)</string>
-		<string lang="fr">Accordeur humain, avec recuit simulé (B3-G5)</string>
-		<string lang="it">Accordatore umano, con ricottura simulata (B3-G5)</string>
-		<string lang="ko">휴먼 튜너, 담금질 기법 적용 (B3-G5)</string>
-		<string lang="pl">Stroiciel ludzki, z symulowanym wyżarzaniem (B3-G5)</string>
-		<string lang="pt">Afinador humano, com recozimento simulado (B3-G5)</string>
-		<string lang="ru">Настройщик (человек), с имитацией отжига (B3-G5)</string>
-		<string lang="zh">人工调音师，模拟退火算法 (B3-G5)</string>
+		<string>Human Tuner, with simulated annealing</string>
+		<string lang="de">Klavierstimmer-Modus, mit simulierter Abkühlung</string>
+		<string lang="en">Human Tuner, with simulated annealing</string>
+		<string lang="es">Afinador humano, con recocido simulado</string>
+		<string lang="fr">Accordeur humain, avec recuit simulé</string>
+		<string lang="it">Accordatore umano, con ricottura simulata</string>
+		<string lang="ko">휴먼 튜너, 담금질 기법 적용</string>
+		<string lang="pl">Stroiciel ludzki, z symulowanym wyżarzaniem</string>
+		<string lang="pt">Afinador humano, com recozimento simulado</string>
+		<string lang="ru">Настройщик (человек), с имитацией отжига</string>
+		<string lang="zh">人工调音师，模拟退火算法</string>
 	</name>
 	<description>
-		<string>Human Tuner (B3-G5) - This algorithm minimizes the entropy of the superposed spectra of all keys by Simulated Annealing.</string>
-		<string lang="de">Klavierstimmer-Modus (H3-G5) – Dieser Algorithmus minimiert die Entropie der überlagerten Spektren aller Tasten mittels simulierter Abkühlung.</string>
-		<string lang="es">Afinador humano (B3-G5): este algoritmo minimiza la entropía de los espectros superpuestos de todas las teclas mediante recocido simulado.</string>
-		<string lang="fr">Accordeur humain (B3-G5) – Cet algorithme minimise l'entropie des spectres superposés de toutes les touches par recuit simulé.</string>
-		<string lang="it">Accordatore umano (B3-G5) – Questo algoritmo minimizza l'entropia degli spettri sovrapposti di tutti i tasti mediante ricottura simulata.</string>
-		<string lang="ko">휴먼 튜너 (B3-G5) - 이 알고리즘은 담금질 기법(Simulated Annealing)을 통해 모든 건반의 중첩된 스펙트럼 엔트로피를 최소화합니다.</string>
-		<string lang="pl">Stroiciel ludzki (B3-G5) – ten algorytm minimalizuje entropię nałożonych widm wszystkich klawiszy za pomocą symulowanego wyżarzania.</string>
-		<string lang="pt">Afinador humano (B3-G5) - Este algoritmo minimiza a entropia dos espectros sobrepostos de todas as teclas por recozimento simulado.</string>
-		<string lang="ru">Настройщик (человек) (B3-G5) — этот алгоритм минимизирует энтропию наложенных спектров всех клавиш методом имитации отжига.</string>
-		<string lang="zh">人工调音师 (B3-G5) - 该算法通过模拟退火算法最小化所有琴键叠加频谱的熵。</string>
+		<string>Human Tuner - This algorithm minimizes the entropy of the superposed spectra of all keys by Simulated Annealing.</string>
+		<string lang="de">Klavierstimmer-Modus – Dieser Algorithmus minimiert die Entropie der überlagerten Spektren aller Tasten mittels simulierter Abkühlung.</string>
+		<string lang="es">Afinador humano: este algoritmo minimiza la entropía de los espectros superpuestos de todas las teclas mediante recocido simulado.</string>
+		<string lang="fr">Accordeur humain – Cet algorithme minimise l'entropie des spectres superposés de toutes les touches par recuit simulé.</string>
+		<string lang="it">Accordatore umano – Questo algoritmo minimizza l'entropia degli spettri sovrapposti di tutti i tasti mediante ricottura simulata.</string>
+		<string lang="ko">휴먼 튜너 - 이 알고리즘은 담금질 기법(Simulated Annealing)을 통해 모든 건반의 중첩된 스펙트럼 엔트로피를 최소화합니다.</string>
+		<string lang="pl">Stroiciel ludzki – ten algorytm minimalizuje entropię nałożonych widm wszystkich klawiszy za pomocą symulowanego wyżarzania.</string>
+		<string lang="pt">Afinador humano - Este algoritmo minimiza a entropia dos espectros sobrepostos de todas as teclas por recozimento simulado.</string>
+		<string lang="ru">Настройщик (человек) — этот алгоритм минимизирует энтропию наложенных спектров всех клавиш методом имитации отжига.</string>
+		<string lang="zh">人工调音师 - 该算法通过模拟退火算法最小化所有琴键叠加频谱的熵。</string>
 	</description>
     <param id="accuracy" type="list" default="standard">
         <label>
@@ -40,16 +40,16 @@
             <string lang="zh">冷却速度</string>
         </label>
         <description>
-            <string>Controls the cooling rate and steps per temperature of the Simulated Annealing.</string>
-            <string lang="de">Steuert die Abkühlungsrate und die Schritte pro Temperaturstufe bei der simulierten Abkühlung.</string>
-            <string lang="es">Controla la tasa de enfriamiento y los pasos por nivel de temperatura del recocido simulado.</string>
-            <string lang="fr">Contrôle le taux de refroidissement et les étapes par palier de température du recuit simulé.</string>
-            <string lang="it">Controlla la velocità di raffreddamento e i passi per livello di temperatura della ricottura simulata.</string>
-            <string lang="ko">담금질 기법의 냉각률과 온도 단계별 스텝 수를 제어합니다.</string>
-            <string lang="pl">Steruje szybkością chłodzenia oraz liczbą kroków na poziom temperatury w symulowanym wyżarzaniu.</string>
-            <string lang="pt">Controla a taxa de resfriamento e os passos por temperatura do recozimento simulado.</string>
-            <string lang="ru">Управляет скоростью охлаждения и количеством шагов на каждый температурный уровень при имитации отжига.</string>
-            <string lang="zh">控制模拟退火的冷却速率以及每个温度阶段的步数。</string>
+            <string>Sets how slowly the temperature is lowered: 400, 1200 or 4800 steps per key. Slower cooling tests more changes but takes longer.</string>
+            <string lang="de">Legt fest, wie langsam die Temperatur sinkt: 400, 1200 oder 4800 Schritte pro Taste. Langsameres Abkühlen probiert mehr Änderungen aus, dauert aber länger.</string>
+            <string lang="es">Define la lentitud con la que baja la temperatura: 400, 1200 o 4800 pasos por tecla. Un enfriamiento más lento prueba más cambios, pero tarda más.</string>
+            <string lang="fr">Définit la lenteur de la baisse de température : 400, 1200 ou 4800 étapes par touche. Un refroidissement plus lent essaie plus de modifications, mais dure plus longtemps.</string>
+            <string lang="it">Stabilisce quanto lentamente scende la temperatura: 400, 1200 o 4800 passi per tasto. Un raffreddamento più lento prova più modifiche, ma richiede più tempo.</string>
+            <string lang="ko">온도를 얼마나 천천히 낮출지 정합니다: 건반당 400, 1200 또는 4800 스텝. 느리게 냉각할수록 더 많은 변경을 시험하지만 시간이 더 걸립니다.</string>
+            <string lang="pl">Określa, jak wolno obniżana jest temperatura: 400, 1200 lub 4800 kroków na klawisz. Wolniejsze chłodzenie sprawdza więcej zmian, ale trwa dłużej.</string>
+            <string lang="pt">Define a lentidão com que a temperatura diminui: 400, 1200 ou 4800 passos por tecla. Um resfriamento mais lento testa mais alterações, mas demora mais.</string>
+            <string lang="ru">Определяет, насколько медленно снижается температура: 400, 1200 или 4800 шагов на клавишу. При более медленном охлаждении проверяется больше изменений, но расчёт длится дольше.</string>
+            <string lang="zh">设定温度下降的快慢：每个琴键 400、1200 或 4800 步。冷却越慢，尝试的变化越多，但耗时更长。</string>
         </description>
         <entry value="low">
             <string>Fast (coarse)</string>

@@ -84,16 +84,6 @@ defineReplace(depends_core) {
     return(true)
 }
 
-defineReplace(depends_dirent) {
-    dirent {
-        INCLUDEPATH += $$EPT_THIRDPARTY_DIR/dirent/dirent
-    }
-
-    export(INCLUDEPATH)
-
-    return(true)
-}
-
 defineReplace(depends_fftw3) {
     fftw3 {
         contains(EPT_THIRDPARTY_CONFIG, system_fftw3) {
@@ -120,48 +110,6 @@ defineReplace(depends_fftw3) {
 
     export(INCLUDEPATH)
     export(LIBS)
-    export(DLLS)
-    export(ANDROID_EXTRA_LIBS)
-
-    return(true)
-}
-
-defineReplace(depends_getmemorysize) {
-    getmemorysize {
-        !contains(EPT_THIRDPARTY_CONFIG, system_getmemorysize) {
-            INCLUDEPATH += $$EPT_THIRDPARTY_DIR
-        }
-
-        LIBS += -L$$EPT_ROOT_OUT_DIR/thirdparty/getmemorysize -lgetmemorysize
-    }
-
-    export(INCLUDEPATH)
-    export(LIBS)
-
-    return(true)
-}
-
-defineReplace(depends_libuv) {
-    libuv {
-        !contains(EPT_THIRDPARTY_CONFIG, system_libuv) {
-            INCLUDEPATH += $$EPT_THIRDPARTY_DIR/libuv/libuv/include
-        }
-
-        win32 {
-            DLLS += $$EPT_ROOT_OUT_DIR/thirdparty/libuv/uv.dll
-        }
-        android {
-            ANDROID_EXTRA_LIBS += $$EPT_ROOT_OUT_DIR/thirdparty/libuv/libuv.so
-        }
-
-        LIBS += -L$$EPT_ROOT_OUT_DIR/thirdparty/libuv -luv
-
-        linux:LIBS += -ldl
-        #win32|win32-g++:LIBS += -lws2_32 -lpsapi -liphlpapi -lshell32 -luserenv -lkernel32 -ladvapi32
-    }
-
-    export(LIBS)
-    export(INCLUDEPATH)
     export(DLLS)
     export(ANDROID_EXTRA_LIBS)
 
@@ -211,33 +159,6 @@ defineReplace(depends_qwt) {
     export(DLLS)
     export(ANDROID_EXTRA_LIBS)
     export(CONFIG)
-
-    return(true)
-}
-
-defineReplace(depends_timesupport) {
-    timesupport {
-        !contains(EPT_THIRDPARTY_CONFIG, system_timesupport) {
-            INCLUDEPATH += $$EPT_THIRDPARTY_DIR/timesupport
-        }
-
-        LIBS += -L$$EPT_ROOT_OUT_DIR/thirdparty/timesupport -ltimesupport
-    }
-
-    export(INCLUDEPATH)
-    export(LIBS)
-
-    return(true)
-}
-
-defineReplace(depends_winrtbridge) {
-    winrtbridge {
-        INCLUDEPATH += $$EPT_THIRDPARTY_DIR/winrtbridge
-        LIBS += -lwinrtbridge
-    }
-
-    export(INCLUDEPATH)
-    export(LIBS)
 
     return(true)
 }

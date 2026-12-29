@@ -14,6 +14,7 @@ Dieses Repository ist ein Fork von [Entropy-Piano-Tuner-Qt6](https://github.com/
 - **Klavierstimmer-Modus** (Human Tuner, simulierte Abkühlung): eine Abkühlung über alle Tasten und danach eine systematische Suche, mit einstellbarer Abkühlungsgeschwindigkeit, Starttemperatur und Toleranz
 - **Entropieminimierer** (Entropy minimizer): zwei zusätzliche Betriebsweisen, *Mehrstufiges Stimmen* (Staged tuning, zuerst die Temperierung) und *Systematische Suche* (Systematic search, ohne Zufall, immer dasselbe Ergebnis)
 - Grenzen um die Startkurve, damit keine Taste einen Halbton daneben einrastet
+- Deutlich kürzere Rechenzeit bei beiden Algorithmen: Die Entropie wird nur im geänderten Teil berechnet, eigener schneller Logarithmus, keine künstlichen Pausen. Beispiel: 6,4 s statt 26,3 s im Klavierstimmer-Modus (eine Aufnahme, ein Windows-Laptop, gleiches Ergebnis); siehe [ALGORITHMS.de.md](docs/ALGORITHMS.de.md#14-warum-die-berechnung-schneller-geworden-ist)
 - Laufzeit und drei Kennzahlen der Stimmkurve: Quinten, Oktaven, Unruhe
 
 **Bedienoberfläche**
@@ -22,7 +23,8 @@ Dieses Repository ist ein Fork von [Entropy-Piano-Tuner-Qt6](https://github.com/
 - Erklärungen zu den Parametern werden auf mehrere Zeilen umbrochen
 - Cent-Skala auf beiden Seiten der Stimmkurve, Bereich ±60, ±75 oder ±100 Cent
 - Mikrofon beim Start stumm, eingeschaltet zum Aufnehmen und Stimmen
-- Ein Klick auf eine Taste zeigt ihr aufgenommenes Spektrum (blau) und dasselbe Spektrum, auf die berechnete Tonhöhe verschoben (dunkelgrün)
+- Ein Klick auf eine Taste zeigt ihr aufgenommenes Spektrum (blau) und dasselbe Spektrum, auf die berechnete Tonhöhe verschoben (rot)
+- Wählbare Obertöne-Ansicht des Spektrums: Grundton der Taste links, nummerierte Linien bei seinen Vielfachen. So werden Obertöne hoher Tasten und die Inharmonizität sichtbar
 - Fenster *Graphen* (Graphs) mit denselben Farben wie im Hauptfenster
 - Protokollanzeige, die auch die Meldungen der Algorithmen enthält
 - Zehn Sprachen: de, en, es, fr, it (neu), ko, pl, pt, ru, zh
@@ -59,7 +61,7 @@ Klavierstimmen erfordert Übung, und falsches Vorgehen kann Saiten und Instrumen
 
 Benötigt werden **Qt 6.10 oder neuer** (verwendet: 6.12.0 und 6.12.1) und ein C++-Compiler; unter Windows wurde MinGW-w64 15.1 aus der Qt-Installation verwendet.
 
-Die Bibliotheken Qwt, libuv und qtmidi gehören nicht zu diesem Repository. Die Setup-Skripte im Hauptordner holen sie, FFTW liegt bei. Siehe [BUILDING.de.md](BUILDING.de.md).
+Die Bibliotheken Qwt und qtmidi gehören nicht zu diesem Repository. Die Setup-Skripte im Hauptordner holen sie, FFTW liegt bei. Siehe [BUILDING.de.md](BUILDING.de.md).
 
 ## Plattformen
 

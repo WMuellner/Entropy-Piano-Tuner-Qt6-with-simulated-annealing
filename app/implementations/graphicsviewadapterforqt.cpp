@@ -245,14 +245,20 @@ qreal GraphicsViewAdapterForQt::scaleLabelWidth() {
 
 GraphicsItem *GraphicsViewAdapterForQt::drawText(double x, double y,
                                                  const std::string &text,
-                                                 PenType pen) {
+                                                 PenType pen,
+                                                 TextStyle style) {
     if (x < -0.15 || x > 1.15 || y < 0.0 || y > 1.0) {
         return nullptr;
     }
 
     QGraphicsTextItem *textItem =
         mScene.addText(QString::fromStdString(text));
-    textItem->setFont(scaleFont());
+    QFont font = scaleFont();
+    if (style == TEXT_HEADING) {
+        font.setBold(true);
+        font.setPixelSize(qRound(1.3 * font.pixelSize()));
+    }
+    textItem->setFont(font);
     textItem->setDefaultTextColor(getPen(pen).color());
     textItem->document()->setDocumentMargin(0);
     textItem->setFlag(QGraphicsItem::ItemIgnoresTransformations, true);
@@ -264,7 +270,11 @@ GraphicsItem *GraphicsViewAdapterForQt::drawText(double x, double y,
     const qreal offsetY = -0.5 * br.height();
     textItem->setPos(scenePos);
 
-    if (x < 0.0) {
+    if (style == TEXT_CENTERED) {
+        textItem->setTransform(QTransform::fromTranslate(-0.5 * br.width(), offsetY));
+    } else if (style == TEXT_HEADING) {
+        textItem->setTransform(QTransform::fromTranslate(-br.width(), offsetY));
+    } else if (x < 0.0) {
         // Box width matching the font + true right alignment:
         const qreal boxWidthPx = scaleLabelWidth();
         textItem->setTextWidth(boxWidthPx);
@@ -316,9 +326,6 @@ QPen GraphicsViewAdapterForQt::getPen(PenType penType, bool cosmetic) {
     break;
   case PEN_MEDIUM_DARK_GREEN:
     pen = QPen(QBrush(Qt::darkGreen), 2);
-    break;
-  case PEN_THIN_DARK_GREEN:
-    pen = QPen(QBrush(Qt::darkGreen), 1);
     break;
   case PEN_THIN_CYAN:
     pen = QPen(QBrush(Qt::cyan), 1);
@@ -374,8 +381,6 @@ QBrush GraphicsViewAdapterForQt::getFill(FillTypes fill) const {
     return QBrush(QColor(200, 255, 200));
   case FILL_BLUE:
     return QBrush(Qt::blue);
-  case FILL_DARK_GREEN:
-    return QBrush(Qt::darkGreen);
   }
 
   return QBrush();

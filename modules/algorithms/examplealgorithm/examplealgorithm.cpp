@@ -25,8 +25,8 @@ ALGORITHM_CPP_START(examplealgorithm)
 // you may do any changes to mPiano because it doesnt change the actual one.
 ExampleAlgorithm::ExampleAlgorithm(const Piano &piano, const AlgorithmFactoryDescription &description) :
     Algorithm(piano, description),
-    // load the parameter from the description
-    mConcertPitchParam(mParameters->getDoubleParameter("concertPitch"))
+    // read the parameter from the settings copied at the start
+    mConcertPitchParam(mSettings.getDoubleParameter("concertPitch"))
 {
 }
 

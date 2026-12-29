@@ -35,6 +35,34 @@ Two limits apply at the same time, so that no key can settle in a wrong side min
 
 The *Entropy minimizer* always uses the *Strict* values. In *Human Tuner* the model can be selected. Entropy values can therefore be compared directly only if the limits are the same: wider limits allow lower values from the outset.
 
+### 1.4 Why the calculation has become faster
+
+Both algorithms test a very large number of tuning curves and compute the entropy of each one. The following steps make this faster. Run times are given in section 6.
+
+**1. Computing only the changed part.** Changing one key affects only part of the common spectrum. The entropy needs two sums over all values *a* of the common spectrum:
+
+- *S* = sum of all *a*
+- *T* = sum of all *a* · log(*a*)
+- Entropy *H* = log(*S*) − *T*/*S*
+
+When a key changes, only the affected part of both sums is replaced. The Human Tuner has worked this way since version 2.1.0, now the Entropy minimizer does so too. Every 10,000 steps the common spectrum is rebuilt so that rounding errors cannot accumulate.
+
+**2. Smoothing with a table of weights.** During the preparation every spectrum is smoothed: each value is replaced by a weighted mean of its neighbours. The weight at distance *d* is exp(−*d*²/*b*²), where the width *b* depends on the frequency. Previously the exponential function was computed again for every neighbour. But adjacent positions mostly have the same width and therefore the same weights. Now the weights are computed again only when the width changes. In the test calculation the number of calls dropped from 94 to 6 million, with a bit-identical result.
+
+**3. Own logarithm.** One calculation needs more than 200 million logarithms for *a* · log(*a*). The function of the Windows environment used (MinGW) was about seven times slower in the measurement than the one under Linux. The program therefore splits the number itself into three factors whose logarithms are easy to get:
+
+*a* = 2ᵏ · *c* · (1+*r*), hence log(*a*) = *k* · log(2) + log(*c*) + log(1+*r*)
+
+- **2ᵏ:** The power of two can be read directly from the stored number.
+- ***c*:** The rest lies between 1 and 2. This range is divided into 128 equal intervals, and *c* is the centre of the matching interval. The 128 values log(*c*) are computed once when the program starts.
+- **1+*r*:** *r* is at most 1/256. Six terms of the series *r* − *r*²/2 + *r*³/3 − … are sufficient.
+
+Example *a* = 10: 10 = 2³ · 1.25, and with *c* = 1.25390625 the result is 2.0794415 + 0.2262638 − 0.0031201 = 2.3025852 = log(10).
+
+The error of the truncated series is below the numerical precision. The last digits can still differ because of rounding, so the entropy is not bit-identical. In 60 comparison runs (both algorithms, four data sets, two of them artificial) the result was **the same tuning curve** every time, and the entropy differed by at most 0.000 000 000 000 02. The detailed derivation is given as a comment in `modules/core/calculation/entropyalgorithm.cpp`.
+
+**4. No more pauses.** Previously the program waited briefly after each key while drawing the initial curve, a good 2 seconds in total. These pauses have been removed. The curve still moves visibly during the search; the display is updated at most ten times per second.
+
 ## 2. Human Tuner: simulated annealing
 
 Name in the program: *Human Tuner, with simulated annealing (B3-G5)*. Source code: `modules/algorithms/humantunersa`.
@@ -80,7 +108,7 @@ For orientation: at the beginning, an average increase in entropy is accepted wi
 
 ### 2.4 Why it is faster
 
-Changing one key affects only part of the common spectrum. Previously the entropy was still computed over the whole spectrum every time; now only the changed part is computed. In addition, the display is updated at most ten times per second. Every 10,000 steps the common spectrum is rebuilt so that rounding errors cannot accumulate.
+The time saved compared with the older staged version comes mainly from recomputing only the affected part of the entropy after each change. This and further steps now apply to both algorithms and are explained in section 1.4.
 
 ## 3. Entropy minimizer
 
@@ -166,7 +194,7 @@ After a calculation the algorithm dialog shows results. These fields cannot be e
 | classic, accuracy *Low*, mean of 16 seeds | 6.620 |
 | systematic search, always the same | 6.591 |
 
-**In the complete program** (Windows, release build, the same recording with 85 keys, one calculation each; the run time covers the whole calculation including preparation):
+**In the complete program, version 2.1.0** (before the acceleration; Windows, release build, the same recording with 85 keys, one calculation each; the run time covers the whole calculation including preparation):
 
 | Algorithm | Entropy | Run time | Fifths | Octaves | Roughness |
 |---|---|---|---|---|---|
@@ -174,6 +202,26 @@ After a calculation the algorithm dialog shows results. These fields cannot be e
 | Entropy minimizer, systematic search | 6.5915 | 17.1 s | 2.7 ct | 3.4 ct | 4.9 ct |
 
 The run time in the program is thus much longer than the time of the computing part alone. The old version was not measured in the complete program for comparison.
+
+**Run time after the acceleration** (Windows, complete program, laptop, recording of a different piano; Human Tuner, cooling speed Medium, tolerance model Human Tuner, seed 91; one calculation each, read from the *Run time* field):
+
+| State | Start temperature 0.1 | Start temperature 0.5 |
+|---|---|---|
+| before the changes | 26.3 s | 25.9 s |
+| without pauses, smoothing with a table of weights | 14.7 s | 15.4 s |
+| own logarithm in addition | **6.4 s** | **6.5 s** |
+| Entropy, the same in all three states | 6.42802025 | 6.406003454 |
+
+The steps are explained in section 1.4.
+
+**Entropy minimizer, measured under Linux only** (recording with 85 keys, time according to the *Run time* field, before the own logarithm was added; the tuning curves stayed the same):
+
+| Mode | before | changed part only | without pauses in addition |
+|---|---|---|---|
+| Systematic search | 3.5 s | 3.0 s | 0.8 s |
+| classic, accuracy *Standard* | 4.9 s | 3.7 s | 1.5 s |
+| classic, accuracy *High* | 5.1 s | 3.8 s | 1.6 s |
+| staged, accuracy *High* | 4.4 s | 3.4 s | 1.2 s |
 
 In these measurements a lower entropy did **not** mean that fifths and octaves became more accurate in computation.
 
@@ -185,6 +233,7 @@ In these measurements a lower entropy did **not** mean that fifths and octaves b
 - The hint "Press the button to start the calculation" never appears.
 - In the CSV export the computed frequency always refers to A4 = 440 Hz, while the tuned frequency is given as measured. With a different concert pitch the two values in Hz can therefore not be compared directly.
 - The new translations have not been checked by native speakers yet.
+- The spectrum is stored only up to about 10.5 kHz. Therefore only a few overtones of the highest keys are visible after the recording. That the live curve extends beyond this has not been checked with a real recording yet.
 - On very small display areas the numbers of the cent scale can overlap.
 - The built-in tutorial still describes an older state of the program. The update check has no address configured and therefore does not report new versions.
 - The extensions were built and used in the complete program under **Windows**. For Linux, macOS and Android there is no confirmed build of this state yet.

@@ -88,7 +88,6 @@ release_win64/
 *.ept
 
 # fetched by the setup scripts (do not ignore thirdparty/ as a whole:
-# fftw3, dirent, winrtbridge and the project files belong to this repository)
+# fftw3 and the project files belong to this repository)
 /qtmidi/
-/thirdparty/libuv/libuv/
 /thirdparty/qwt-lib/

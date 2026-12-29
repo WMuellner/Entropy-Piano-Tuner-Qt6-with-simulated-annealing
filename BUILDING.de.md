@@ -11,11 +11,10 @@
 ## Windows, Qt Creator
 
 1. **Umgebungsvariable `QTDIR`** auf das Qt-Kit setzen, z. B. `C:\Qt\6.12.1\mingw_64`. Der Bau kopiert eine Qt-Bibliothek aus `%QTDIR%\bin`.
-2. **Bibliotheken holen:** diese drei Skripte im Projektordner ausführen. Jedes Skript löscht zuerst den vorhandenen Ordner seiner Bibliothek.
+2. **Bibliotheken holen:** diese zwei Skripte im Projektordner ausführen. Jedes Skript löscht zuerst den vorhandenen Ordner seiner Bibliothek.
 
    | Skript | Bibliothek | Quelle | Zielordner |
    |---|---|---|---|
-   | `setup_libuv_libuv.bat` | libuv 1.10.0 | github.com/libuv/libuv | `thirdparty/libuv/libuv` |
    | `setup_opencor_qwt.bat` | Qwt 6.2.0 | github.com/opencor/qwt | `thirdparty/qwt-lib` |
    | `setup_tp3_qtmidi.bat` | qtmidi | gitlab.com/tp3/qtmidi | `qtmidi` |
 
@@ -34,9 +33,8 @@ Die `.bat`-Dateien laufen nur unter Windows. Unter Linux und macOS holt `sh setu
 Für Linux, macOS und Android gibt es noch keinen bestätigten Bau dieses Forks. Bekannte Hindernisse:
 
 - Außerhalb von Windows sucht der Bau Qwt im Bauordner unter `thirdparty/qwt-lib`, Qwt 6.2.0 legt seine Bibliothek aber im Unterordner `lib` ab.
-- Unter Linux werden Qwt, FFTW und libuv aus dem System benutzt, wenn sie dort gefunden werden.
+- Unter Linux werden Qwt und FFTW aus dem System benutzt, wenn sie dort gefunden werden.
 - Unter macOS und iOS bricht der Bau von qtmidi mit „Midi not supported“ ab. Der geholte Stand (3ac5ac2) bindet MIDI nur für Windows, Linux und Android ein.
-- Unter Linux zählt die Groß- und Kleinschreibung: In `modules/algorithms/humantunersa` liegt `humanTunerSA.pro`, erwartet wird `humantunersa.pro`.
 
 ## Übersetzungen
 

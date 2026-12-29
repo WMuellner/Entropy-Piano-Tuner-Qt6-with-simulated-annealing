@@ -28,11 +28,7 @@ DESTDIR = $$EPT_CORE_OUT_DIR
 INCLUDEPATH += $$EPT_ROOT_DIR $$EPT_BASE_DIR $$EPT_MODULES_DIR $$PWD
 
 # Dependencies
-$$depends_dirent()
 $$depends_fftw3()
-$$depends_getmemorysize()
-$$depends_libuv()
-$$depends_timesupport()
 
 # debugging flags: all warnings and check arrays, etc
 linux-g++*:!android {
@@ -235,6 +231,8 @@ CORE_CALCULATION_HEADERS = \
     calculation/algorithmparameterdescription.h \
     calculation/algorithmparameters.h \
     calculation/algorithminformationparser.h \
+    calculation/entropyalgorithm.h \
+    calculation/auditorypreprocessing.h \
 
 
 CORE_CALCULATION_SOURCES = \
@@ -246,6 +244,8 @@ CORE_CALCULATION_SOURCES = \
     calculation/algorithmparameterdescription.cpp \
     calculation/algorithmparameters.cpp \
     calculation/algorithminformationparser.cpp \
+    calculation/entropyalgorithm.cpp \
+    calculation/auditorypreprocessing.cpp \
 
 #----------------- Core --------------------
 
@@ -258,14 +258,6 @@ CORE_HEADERS = \
 CORE_SOURCES = \
     core.cpp \
     settings.cpp \
-
-#---------------- thirdparty --------------------
-
-CORE_3RDPARTY_HEADERS = \
-    3rdparty/getmemorysize/getmemorysize.h \
-
-CORE_3RDPARTY_SOURCES = \
-    3rdparty/getmemorysize/getmemorysize.cpp \
 
 #---------------- complete --------------------
 
@@ -281,7 +273,6 @@ HEADERS += \
     $$CORE_PIANO_HEADERS \
     $$CORE_CALCULATION_HEADERS \
     $$CORE_SYSTEM_HEADERS \
-    $$CORE_3RDPARTY_HEADERS \
 
 SOURCES += \
     $$CORE_SOURCES \
@@ -295,7 +286,6 @@ SOURCES += \
     $$CORE_PIANO_SOURCES \
     $$CORE_CALCULATION_SOURCES \
     $$CORE_SYSTEM_SOURCES \
-    $$CORE_3RDPARTY_SOURCES \
 
 # installation of shared lib
 contains(EPT_CONFIG, install) {

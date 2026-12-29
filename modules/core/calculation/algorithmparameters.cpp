@@ -27,6 +27,16 @@ SingleAlgorithmParameters::SingleAlgorithmParameters(const std::string &algorith
     loadDefaultParams();
 }
 
+SingleAlgorithmParameters::SingleAlgorithmParameters(const SingleAlgorithmParameters &other) :
+    mAlgorithmName(other.mAlgorithmName)
+{
+    std::lock_guard<std::mutex> lock(other.mMutex);
+    mDoubleParameters = other.mDoubleParameters;
+    mIntParamters = other.mIntParamters;
+    mStringParameters = other.mStringParameters;
+    mBoolParameters = other.mBoolParameters;
+}
+
 void SingleAlgorithmParameters::loadDefaultParams() {
     // load algorithm information from xml file
     // add all params with default value if not in algorithm description
@@ -69,21 +79,25 @@ void SingleAlgorithmParameters::loadDefaultParams() {
 
 double SingleAlgorithmParameters::getDoubleParameter(const std::string &s) const {
     EptAssert(hasDoubleParameter(s), "Parameter has to be in list before accessing.");
+    std::lock_guard<std::mutex> lock(mMutex);
     return mDoubleParameters.at(s);
 }
 
 int SingleAlgorithmParameters::getIntParameter(const std::string &s) const {
     EptAssert(hasIntParameter(s), "Parameter has to be in list before accessing.");
+    std::lock_guard<std::mutex> lock(mMutex);
     return mIntParamters.at(s);
 }
 
-const std::string &SingleAlgorithmParameters::getStringParameter(const std::string &id) const {
+std::string SingleAlgorithmParameters::getStringParameter(const std::string &id) const {
     EptAssert(hasStringParameter(id), "Parameter has to be in list before accessing.");
+    std::lock_guard<std::mutex> lock(mMutex);
     return mStringParameters.at(id);
 }
 
 bool SingleAlgorithmParameters::getBoolParameter(const std::string &id) const {
     EptAssert(hasBoolParameter(id), "Parameter has to be in list befor accessing.");
+    std::lock_guard<std::mutex> lock(mMutex);
     return mBoolParameters.at(id);
 }
 

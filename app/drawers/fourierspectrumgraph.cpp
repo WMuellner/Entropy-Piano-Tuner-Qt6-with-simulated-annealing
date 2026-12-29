@@ -28,3 +28,8 @@ FourierSpectrumGraph::~FourierSpectrumGraph()
 {
 
 }
+
+void FourierSpectrumGraph::overtoneAxisChanged(bool active)
+{
+    setFollowKeyboard(!active);
+}

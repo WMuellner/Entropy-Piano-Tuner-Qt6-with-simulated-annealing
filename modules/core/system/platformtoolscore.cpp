@@ -20,7 +20,18 @@
 #include "platformtoolscore.h"
 #include "core/config.h"
 #include "core/system/eptexception.h"
-#include "core/3rdparty/getmemorysize/getmemorysize.h"
+
+#if defined(_WIN32)
+#   ifndef NOMINMAX
+#       define NOMINMAX     // windows.h must not define the macros min and max
+#   endif
+#   include <windows.h>
+#elif defined(__APPLE__)
+#   include <sys/types.h>
+#   include <sys/sysctl.h>
+#else
+#   include <unistd.h>
+#endif
 
 PlatformToolsCore* PlatformToolsCore::mSingletonPtr(nullptr);
 
@@ -38,6 +49,21 @@ MidiAdapterPtr PlatformToolsCore::createMidiAdapter() const
     return std::make_shared<MidiAdapter>();
 }
 
+// Size of the main memory in bytes, 0 if it cannot be determined.
+// Qt has no function for this, therefore each system is asked directly.
 unsigned long long PlatformToolsCore::getInstalledPhysicalMemoryInB() const {
-    return getMemorySize();
+#if defined(_WIN32)
+    MEMORYSTATUSEX status;
+    status.dwLength = sizeof(status);
+    return GlobalMemoryStatusEx(&status) ? status.ullTotalPhys : 0;
+#elif defined(__APPLE__)
+    unsigned long long size = 0;
+    size_t length = sizeof(size);
+    return sysctlbyname("hw.memsize", &size, &length, nullptr, 0) == 0 ? size : 0;
+#else
+    const long pages = sysconf(_SC_PHYS_PAGES);
+    const long pageSize = sysconf(_SC_PAGESIZE);
+    if (pages < 0 || pageSize < 0) {return 0;}
+    return static_cast<unsigned long long>(pages) * static_cast<unsigned long long>(pageSize);
+#endif
 }

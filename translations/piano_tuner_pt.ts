@@ -423,6 +423,16 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="210"/>
+        <source>Overtones</source>
+        <translation>Harmônicos</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="213"/>
+        <source>Show the spectrum starting with the fundamental frequency of the key at the left, followed by its numbered overtones.</source>
+        <translation>Mostra o espectro começando à esquerda com a frequência fundamental da tecla, seguida dos seus harmônicos numerados.</translation>
+    </message>
+    <message>
         <source>Entropy piano tuner</source>
         <translation>Entropy Piano Tuner</translation>
     </message>

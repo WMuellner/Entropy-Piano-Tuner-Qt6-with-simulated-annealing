@@ -512,6 +512,16 @@
 <context>
     <name>MainWindow</name>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="210"/>
+        <source>Overtones</source>
+        <translation>Armónicos</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="213"/>
+        <source>Show the spectrum starting with the fundamental frequency of the key at the left, followed by its numbered overtones.</source>
+        <translation>Muestra el espectro comenzando a la izquierda con la frecuencia fundamental de la tecla, seguida de sus armónicos numerados.</translation>
+    </message>
+    <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>

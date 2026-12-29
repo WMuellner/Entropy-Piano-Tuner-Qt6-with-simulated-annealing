@@ -13,7 +13,6 @@ fetch() {
     fi
 }
 
-fetch https://github.com/libuv/libuv.git  thirdparty/libuv/libuv c8a373c729b4c9392e0e14fc53cd6b67b3051ab9
 fetch https://github.com/opencor/qwt.git  thirdparty/qwt-lib     61afb7317ee3283f22dee78143cc6b3f2593f8e3
 fetch https://gitlab.com/tp3/qtmidi.git   qtmidi                 3ac5ac2416dadc8de0d6197972562732118dc2e8
 

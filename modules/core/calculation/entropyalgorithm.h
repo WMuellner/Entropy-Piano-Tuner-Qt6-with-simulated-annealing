@@ -18,100 +18,123 @@
  *****************************************************************************/
 
 //=============================================================================
-//                       Iterative entropy minimization
+//              Common base of the entropy minimizing algorithms
 //=============================================================================
 
-#ifndef HUMANTUNERSA_H
-#define HUMANTUNERSA_H
+#ifndef ENTROPYALGORITHM_H
+#define ENTROPYALGORITHM_H
 
-#include "core/calculation/algorithmplugin.h"
 #include <chrono>
 #include <functional>
 #include <map>
 #include <mutex>
-#include <random>
+#include <string>
+#include <vector>
 
-/// Namespace for all human tuner "sa" components
-ALGORITHM_H_START(humantunersa)
+#include "algorithm.h"
+#include "../messages/messagelistener.h"
 
 ///////////////////////////////////////////////////////////////////////////////
-/// \brief Iterative entropy minimization algorithm
+/// \brief Common base class of all algorithms which minimize the entropy
 ///
-/// This class is at the center of the entropy piano tuner, i.e. it carries
-/// out the actual tuning procedure.
+/// This class contains everything that does not depend on the search method:
+/// the auditory preprocessing, the initial tuning curve, the accumulator, the
+/// limits of the pitches, the manual changes made by the user, the fast
+/// computation of the entropy and the systematic search. A derived
+/// algorithm implements minimizeEntropy() and getTolerance().
 ///
 /// The most important member variable is the mAccumulator, where the spectra
 /// are added up. The purpose of the accumulator is to save time. Instead of
 /// computing the sum of all spectra after each Monte Carlo step again, we
 /// simply subtract the previous and add the new spectrum of the modified
 /// key alone.
+///
+/// The class is part of the core, because the algorithms are separate
+/// libraries on some platforms and linked statically on others.
 ///////////////////////////////////////////////////////////////////////////////
 
-
-class HumanTunerSA : public Algorithm, public MessageListener
+class EPT_EXTERN EntropyAlgorithm : public Algorithm, public MessageListener
 {
 public:
-    HumanTunerSA(const Piano &piano, const AlgorithmFactoryDescription &desciption);
-    ~HumanTunerSA(){};
+    EntropyAlgorithm(const Piano &piano, const AlgorithmFactoryDescription &description);
+    virtual ~EntropyAlgorithm() {}
 
 protected:
-    virtual void handleMessage(MessagePtr m) override final;
-    void algorithmWorkerFunction() override final;
-
-private:
-    bool performAuditoryPreprocessing();
-
-    void ComputeInitialTuningCurve ();
-    void minimizeEntropy ();
-
     using SpectrumType = Key::SpectrumType;
     using Keys = Keyboard::Keys;
     const int NumberOfBins = Key::NumberOfBins;
 
-private:
+    // To be implemented by the algorithms:
+
+    /// Search for the tuning curve with the lowest entropy
+    virtual void minimizeEntropy () = 0;
+    /// Allowed deviation from the initial tuning curve in cents
+    virtual int getTolerance (int keynumber) = 0;
+    /// Called at the beginning of each phase of the preparation
+    virtual void showPhase (const std::string &) {}
+
+    void handleMessage(MessagePtr m) override final;
+    void algorithmWorkerFunction() override;
 
     /// Convert frequency to array index in cent spacing
     static double ftom (double f) { return Key::FrequencyToRealIndex(f); }
     /// Convert array index in cent spacing to frequency in Hz
     static double mtof (int m)    { return Key::IndexToFrequency(m); }
 
+    bool performAuditoryPreprocessing();
+    void ComputeInitialTuningCurve ();
+    void setPitchesToInitialCurve();
+
     void updateTuningcurve (int keynumber);
     void updateTuningcurve ();
     void clear();
     double getElement(SpectrumType &spectrum, int m);
     void addToAccumulator (SpectrumType &spectrum, int shift, double intensity);
-    void modifySpectralComponent (int key, int pitch);
+    void modifySpectralComponent (int keynumber, int pitch);
     void setAllSpectralComponents();
 
-    struct Section { int begin, end; };     ///< Range of bins, end not included
+    bool applyManualChanges(const std::function<bool(int)> &isKeyEditable); ///< Apply pending manual changes
+
+    // Fast computation of the entropy after the change of a single key.
+    // Call findSpectralSections() once after the preprocessing.
 
     void   findSpectralSections();
     double resetEntropy();
+    double recomputeEntropy();
     double computeTrialEntropy(int keynumber, int pitch);
     void   acceptTrial();
 
     bool isKeyEditable(int k);
     void showCurrentState(double H, bool force = false);
-    void runAnnealing(std::mt19937 &generator);
-    void runFinalSearch();
+    void runSystematicSearch();                         ///< Deterministic search, key by key
 
-    int    getTolerance (int keynumber);
-    double getMaxDeviationFromET(int keynumber);               // <--- NEW: hard upper limit relative to ET
-    bool   isPitchWithinBounds(int keynumber, int pitch);      // <--- NEW: combined check
+    double cubicEnvelope(int keynumber, double A0, double A2,
+                         double A4, double A6, double A7) const;
+    double getMaxDeviationFromET(int keynumber);
+    bool   isPitchWithinBounds(int keynumber, int pitch);
 
-    double computeEntropy();
+    double getRecordedPitchET440(int keynumber);        ///< Get recorded pitch
+    int    getRecordedPitchET440AsInt(int keynumber);   ///< Get recorded pitch
+    int    getPitchET440(int keynumber, double f);      ///< Get pitch from frequency
 
-private:
+    // only for development:
+    void writeAccumulator(std::string filename);
+    void writeSpectrum(int k, std::string filename, int pitch=0);
+
+protected:
     SpectrumType mAccumulator;          ///< Accumulator holding the sum of all spectra
     std::vector<int> mPitch;            ///< Vector of pitches (in cents)
-    std::vector<double>mInitialPitch;   ///< Vector of initial pitches
+    std::vector<double> mInitialPitch;  ///< Vector of initial pitches
     int mLowerCutoff;                   ///< Lower cutoff for fluctuations
     int mUpperCutoff;                   ///< Upper cutoff for fluctuations
-
-    std::vector<std::vector<Section>> mSections; ///< Non-vanishing sections of the spectra of all keys
     std::vector<double> mEntropyTerms;  ///< a*log(a) for all elements a of the accumulator
     double mEntropyTermSum = 0;         ///< Sum of mEntropyTerms
     double mIntensitySum = 0;           ///< Sum of the accumulator
+
+private:
+    struct Section { int begin, end; };     ///< Range of bins, end not included
+
+    std::vector<std::vector<Section>> mSections; ///< Non-vanishing sections of the spectra of all keys
     int mTrialKey = 0;                  ///< Key of the last trial, see computeTrialEntropy()
     int mTrialPitch = 0;                ///< Pitch of the last trial
     double mTrialTermSum = 0;           ///< Value of mEntropyTermSum if the trial is accepted
@@ -123,20 +146,6 @@ private:
 
     std::mutex mManualChangesMutex;     ///< Protects mManualChanges (GUI thread writes, worker thread reads)
     std::map<int,double> mManualChanges;///< Pending manual changes by the user: key number -> frequency
-
-    bool applyManualChanges(const std::function<bool(int)> &isKeyEditable); ///< Apply pending manual changes
-
-    double getRecordedPitchET440(int keynumber);               ///< Get recorded pitch
-    int    getRecordedPitchET440AsInt(int keynumber);          ///< Get recorded pitch
-    int getPitchET440(int keynumber, double f);                ///< Get pitch from frequ
-
-protected:
-    // only for development:
-    void writeAccumulator(std::string filename);
-    void writeSpectrum(int k, std::string filename, int pitch=0);
 };
 
-ALGORITHM_H_END(HumanTunerSA)
-
-
-#endif // HUMANTUNERSA_H
+#endif // ENTROPYALGORITHM_H

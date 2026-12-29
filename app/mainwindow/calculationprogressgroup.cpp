@@ -257,6 +257,10 @@ void CalculationProgressGroup::updateTitle()
 
 void CalculationProgressGroup::onStartCalculation()
 {
+    // The dialog can stay open during the calculation. Use the values shown
+    // there, even if "Apply" has not been pressed.
+    if (mAlgorithmDialog) mAlgorithmDialog->applyClicked();
+
     CalculationAdapter::startCalculation();
 }
 

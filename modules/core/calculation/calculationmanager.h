@@ -27,6 +27,8 @@
 #include <memory>
 #include <vector>
 
+#include <QStringList>
+
 #include "prerequisites.h"
 #include "core/system/sharedlibrary.h"
 #include "../system/simplethreadhandler.h"
@@ -59,7 +61,7 @@ private:
 private:
     CalculationManager();                       // Constructor
 
-    void loadAlgorithms(const std::vector<std::string> &algorithmsDirs);
+    void loadAlgorithms(const QStringList &algorithmsDirs);
     void unloadAllAlgorithms();
 
 public:

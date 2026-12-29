@@ -35,6 +35,34 @@ Damit keine Taste auf einem falschen Nebenminimum einrastet, etwa einen Halbton 
 
 Der *Entropieminimierer* verwendet immer die Werte von *Streng*. Beim *Klavierstimmer-Modus* ist das Modell wählbar. Entropiewerte lassen sich deshalb nur bei gleichen Grenzen direkt vergleichen: Weitere Grenzen erlauben von vornherein kleinere Werte.
 
+### 1.4 Warum die Berechnung schneller geworden ist
+
+Beide Algorithmen prüfen sehr viele Stimmkurven und berechnen für jede die Entropie. Diese Schritte machen das schneller. Laufzeiten stehen in Abschnitt 6.
+
+**1. Nur den geänderten Teil rechnen.** Eine Änderung an einer Taste betrifft nur einen Teil des Gesamtspektrums. Für die Entropie braucht man zwei Summen über alle Werte *a* des Gesamtspektrums:
+
+- *S* = Summe aller *a*
+- *T* = Summe aller *a* · log(*a*)
+- Entropie *H* = log(*S*) − *T*/*S*
+
+Ändert sich eine Taste, wird in beiden Summen nur der betroffene Teil ausgetauscht. Der Klavierstimmer-Modus rechnet seit Version 2.1.0 so, jetzt auch der Entropieminimierer. Alle 10.000 Schritte wird das Gesamtspektrum neu aufgebaut, damit sich keine Rundungsfehler ansammeln.
+
+**2. Glätten mit Gewichtstabelle.** Bei der Vorbereitung wird jedes Spektrum geglättet: Jeder Wert wird durch einen gewichteten Mittelwert seiner Nachbarn ersetzt. Das Gewicht im Abstand *d* ist exp(−*d*²/*b*²), die Breite *b* hängt von der Frequenz ab. Früher wurde die Exponentialfunktion für jeden Nachbarn neu berechnet. Benachbarte Stellen haben aber meist dieselbe Breite und damit dieselben Gewichte. Jetzt werden die Gewichte nur neu berechnet, wenn sich die Breite ändert. In der Testrechnung sank die Zahl der Aufrufe von 94 auf 6 Millionen, bei bitgleichem Ergebnis.
+
+**3. Eigener Logarithmus.** Für *a* · log(*a*) sind in einer Berechnung über 200 Millionen Logarithmen nötig. Die Funktion der verwendeten Windows-Umgebung (MinGW) war in der Messung rund siebenmal langsamer als die unter Linux. Das Programm zerlegt die Zahl deshalb selbst in drei Faktoren, deren Logarithmen einfach zu bekommen sind:
+
+*a* = 2ᵏ · *c* · (1+*r*), also log(*a*) = *k* · log(2) + log(*c*) + log(1+*r*)
+
+- **2ᵏ:** Die Zweierpotenz lässt sich direkt aus der gespeicherten Zahl ablesen.
+- ***c*:** Der Rest liegt zwischen 1 und 2. Dieser Bereich ist in 128 gleiche Abschnitte geteilt, *c* ist die Mitte des passenden Abschnitts. Die 128 Werte log(*c*) werden beim Programmstart einmal berechnet.
+- **1+*r*:** *r* ist höchstens 1/256. Dafür genügen sechs Glieder der Reihe *r* − *r*²/2 + *r*³/3 − …
+
+Beispiel *a* = 10: 10 = 2³ · 1,25, und mit *c* = 1,25390625 ergibt sich 2,0794415 + 0,2262638 − 0,0031201 = 2,3025852 = log(10).
+
+Der Fehler der abgebrochenen Reihe liegt unter der Rechengenauigkeit. Die letzten Stellen können sich trotzdem durch Rundung unterscheiden, die Entropie ist also nicht bitgleich. In 60 Vergleichsläufen (beide Algorithmen, vier Datensätze, davon zwei künstliche) kam jedes Mal **dieselbe Stimmkurve** heraus, und die Entropie wich höchstens um 0,000 000 000 000 02 ab. Die ausführliche Herleitung steht als Kommentar in `modules/core/calculation/entropyalgorithm.cpp`.
+
+**4. Keine Pausen mehr.** Früher wartete das Programm beim Zeichnen der Startkurve nach jeder Taste kurz, zusammen gut 2 Sekunden. Diese Pausen sind entfallen. Die Kurve bewegt sich während der Suche weiterhin sichtbar, die Anzeige wird höchstens zehnmal je Sekunde aktualisiert.
+
 ## 2. Klavierstimmer-Modus (Human Tuner): simulierte Abkühlung
 
 Name im Programm: *Klavierstimmer-Modus, mit simulierter Abkühlung (B3-G5)*, englisch „Human Tuner, with simulated annealing (B3-G5)“. Quelltext: `modules/algorithms/humantunersa`.
@@ -80,7 +108,7 @@ Zur Einordnung: Eine durchschnittliche Verschlechterung wird zu Beginn bei 0,1 m
 
 ### 2.4 Warum es schneller ist
 
-Eine Änderung an einer Taste betrifft nur einen Teil des Gesamtspektrums. Früher wurde die Entropie trotzdem jedes Mal über das ganze Spektrum berechnet, jetzt nur noch im geänderten Teil. Außerdem wird die Anzeige höchstens zehnmal je Sekunde aktualisiert. Alle 10.000 Schritte wird das Gesamtspektrum neu aufgebaut, damit sich keine Rundungsfehler ansammeln.
+Der Zeitgewinn gegenüber der älteren, mehrstufigen Fassung kommt vor allem daher, dass nach jeder Änderung nur noch der betroffene Teil der Entropie neu berechnet wird. Dieser und weitere Schritte gelten inzwischen für beide Algorithmen und sind in Abschnitt 1.4 erklärt.
 
 ## 3. Entropieminimierer (Entropy minimizer)
 
@@ -166,7 +194,7 @@ Der Algorithmus-Dialog zeigt nach einer Berechnung Ergebnisse an. Diese Felder k
 | klassisch, Genauigkeit *Niedrig*, Mittel aus 16 Startwerten | 6,620 |
 | systematische Suche, immer gleich | 6,591 |
 
-**Im vollständigen Programm** (Windows, Release, dieselbe Aufnahme mit 85 Tasten, je eine Berechnung; die Laufzeit umfasst die ganze Berechnung mit Vorbereitung):
+**Im vollständigen Programm, Version 2.1.0** (vor der Beschleunigung; Windows, Release, dieselbe Aufnahme mit 85 Tasten, je eine Berechnung; die Laufzeit umfasst die ganze Berechnung mit Vorbereitung):
 
 | Algorithmus | Entropie | Laufzeit | Quinten | Oktaven | Unruhe |
 |---|---|---|---|---|---|
@@ -174,6 +202,26 @@ Der Algorithmus-Dialog zeigt nach einer Berechnung Ergebnisse an. Diese Felder k
 | Entropieminimierer, systematische Suche | 6,5915 | 17,1 s | 2,7 ct | 3,4 ct | 4,9 ct |
 
 Die Laufzeit im Programm ist also deutlich länger als die Zeit des Rechenteils allein. Eine Vergleichsmessung der alten Fassung im vollständigen Programm gibt es nicht.
+
+**Laufzeit nach der Beschleunigung** (Windows, vollständiges Programm, Laptop, Aufnahme eines anderen Klaviers; Klavierstimmer-Modus, Abkühlungsgeschwindigkeit Mittel, Toleranz-Modell Klavierstimmer, Startwert 91; je eine Berechnung, abgelesen im Feld *Laufzeit*):
+
+| Stand | Starttemperatur 0,1 | Starttemperatur 0,5 |
+|---|---|---|
+| vor den Änderungen | 26,3 s | 25,9 s |
+| ohne Pausen, Glätten mit Gewichtstabelle | 14,7 s | 15,4 s |
+| zusätzlich mit eigenem Logarithmus | **6,4 s** | **6,5 s** |
+| Entropie, bei allen drei Ständen gleich | 6,42802025 | 6,406003454 |
+
+Die Schritte sind in Abschnitt 1.4 erklärt.
+
+**Entropieminimierer, nur unter Linux gemessen** (Aufnahme mit 85 Tasten, Zeit laut Feld *Laufzeit*, vor dem eigenen Logarithmus; die Stimmkurven blieben gleich):
+
+| Betriebsweise | vorher | nur geänderter Teil | zusätzlich ohne Pausen |
+|---|---|---|---|
+| Systematische Suche | 3,5 s | 3,0 s | 0,8 s |
+| klassisch, Genauigkeit *Standard* | 4,9 s | 3,7 s | 1,5 s |
+| klassisch, Genauigkeit *Hoch* | 5,1 s | 3,8 s | 1,6 s |
+| mehrstufig, Genauigkeit *Hoch* | 4,4 s | 3,4 s | 1,2 s |
 
 Eine kleinere Entropie bedeutete in diesen Messungen **nicht**, dass Quinten und Oktaven rechnerisch genauer wurden.
 
@@ -185,6 +233,7 @@ Eine kleinere Entropie bedeutete in diesen Messungen **nicht**, dass Quinten und
 - Der Hinweis „Knopfdruck zum Starten der Berechnung“ (Press the button to start the calculation) erscheint nie.
 - Im CSV-Export ist die berechnete Frequenz immer auf A4 = 440 Hz bezogen, die gestimmte steht so darin, wie sie gemessen wurde. Bei einem anderen Kammerton lassen sich die beiden Hertz-Werte deshalb nicht direkt vergleichen.
 - Die neuen Übersetzungen hat noch kein Muttersprachler geprüft.
+- Gespeichert wird das Spektrum nur bis rund 10,5 kHz. In den höchsten Tasten sind deshalb nach der Aufnahme nur wenige Obertöne zu sehen. Dass die laufende Kurve darüber hinausgeht, ist noch nicht mit einer echten Aufnahme geprüft.
 - Auf sehr kleinen Anzeigeflächen können sich die Zahlen der Cent-Skala überlappen.
 - Das eingebaute Tutorial beschreibt noch einen älteren Programmstand. Die Aktualisierungsprüfung hat keine Adresse eingetragen und meldet deshalb keine neuen Versionen.
 - Die Erweiterungen wurden im vollständigen Programm unter **Windows** gebaut und benutzt. Für Linux, macOS und Android gibt es noch keinen bestätigten Bau dieses Standes.

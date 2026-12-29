@@ -36,6 +36,10 @@
 /// It creates a copy of the actual Piano in mPiano. The algorithm is
 /// allowed to change this data arbitrarily. By keeping a copy we hope
 /// to increase the security and stability of the implementation.
+///
+/// The settings are copied as well. Read them from mSettings, so that changes
+/// in the dialog do not affect a running calculation. Results are written to
+/// mParameters, where the dialog displays them.
 ////////////////////////////////////////////////////////////////////////
 
 class EPT_EXTERN Algorithm : public SimpleThreadHandler
@@ -72,7 +76,8 @@ protected:
 
     Piano mPiano;               ///< Copy of the piano
     const AlgorithmFactoryDescription &mFactoryDescription;
-    SingleAlgorithmParametersPtr mParameters;
+    SingleAlgorithmParametersPtr mParameters;       ///< Shared with the dialog, only used to publish results
+    const SingleAlgorithmParameters mSettings;      ///< Copy of the settings at the start, valid for the whole run
 
     Keyboard& mKeyboard;        ///< Reference to the keyboard
     Keys& mKeys;                ///< Reference to the keys

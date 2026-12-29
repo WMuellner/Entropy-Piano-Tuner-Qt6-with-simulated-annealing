@@ -88,7 +88,6 @@ public:
         PEN_THIN_BLUE,
         PEN_THIN_TRANSPARENT,
         PEN_MEDIUM_DARK_GREEN,
-        PEN_THIN_DARK_GREEN,
     };
 
     ///////////////////////////////////////////////////////////////////////////
@@ -104,7 +103,17 @@ public:
         FILL_GREEN,
         FILL_LIGHT_GREEN,
         FILL_BLUE,
-        FILL_DARK_GREEN,
+    };
+
+    ///////////////////////////////////////////////////////////////////////////
+    /// \brief Style of a text and its position relative to the x coordinate
+    ///////////////////////////////////////////////////////////////////////////
+
+    enum TextStyle
+    {
+        TEXT_AT_SCALE,          ///< Label of the cent scale, outside of the panel
+        TEXT_CENTERED,          ///< Text centered at the x coordinate
+        TEXT_HEADING,           ///< Larger bold text ending at the x coordinate
     };
 
 public:
@@ -198,9 +207,10 @@ public:
 
     ///@}
 
-    virtual GraphicsItem* drawText(double x, double y, const std::string &text, PenType pen = PEN_THIN_DARK_GRAY)
+    virtual GraphicsItem* drawText(double x, double y, const std::string &text, PenType pen = PEN_THIN_DARK_GRAY,
+                                   TextStyle style = TEXT_AT_SCALE)
     {
-        (void)x; (void)y; (void)text; (void)pen;
+        (void)x; (void)y; (void)text; (void)pen; (void)style;
         return nullptr;
     }
 

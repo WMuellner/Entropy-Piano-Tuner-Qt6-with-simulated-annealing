@@ -23,7 +23,9 @@
 
 AutoScaledToKeyboardGraphicsView::AutoScaledToKeyboardGraphicsView(QWidget *parent, DrawerBase *drawer)
     : GraphicsViewAdapterForQt(parent, drawer, QRectF()),
-    mKeyboardGraphicsView(nullptr) {
+    mKeyboardGraphicsView(nullptr),
+    mFollowKeyboard(true),
+    mHighlightedKey(-1) {
 
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -43,12 +45,13 @@ void AutoScaledToKeyboardGraphicsView::setKeyboard(KeyboardGraphicsView *keyboar
 
 
 void AutoScaledToKeyboardGraphicsView::highlightKey(int key) {
+    mHighlightedKey = key;
     GraphicsItem *item = getGraphicItemByRole(ROLE_HIGHLIGHT);
     if (item) {
         delete item;
         item = nullptr;
     }
-    if (key >= 0) {
+    if (key >= 0 && mFollowKeyboard) {
         int numberOfKeys = mKeyboardGraphicsView->getKeyboard()->getNumberOfKeys();
         float deltaX = 1.f / numberOfKeys;
         item = drawFilledRect(key * deltaX, 0, deltaX * 0.99f, 1, GraphicsViewAdapter::PEN_THIN_TRANSPARENT, GraphicsViewAdapter::FILL_LIGHT_GRAY);
@@ -58,25 +61,32 @@ void AutoScaledToKeyboardGraphicsView::highlightKey(int key) {
             item->setKeyIndexAndItemRole(key, ROLE_HIGHLIGHT);
         }
     }
-    if (mKeyboardGraphicsView) {
-        QRectF visibleRect(mKeyboardGraphicsView->getVisibleContentsRect());
-        scene()->setSceneRect(visibleRect);
-        fitInView(visibleRect, Qt::IgnoreAspectRatio);
-    }
+    updateVisibleRect();
+}
+
+void AutoScaledToKeyboardGraphicsView::setFollowKeyboard(bool follow) {
+    if (follow == mFollowKeyboard) { return; }
+    mFollowKeyboard = follow;
+    // draws or removes the marker and adjusts the visible section
+    highlightKey(mHighlightedKey);
+}
+
+void AutoScaledToKeyboardGraphicsView::updateVisibleRect() {
+    if (!mKeyboardGraphicsView) { return; }
+    QRectF visibleRect(mFollowKeyboard ? mKeyboardGraphicsView->getVisibleContentsRect()
+                                       : mSceneRect);
+    scene()->setSceneRect(visibleRect);
+    fitInView(visibleRect, Qt::IgnoreAspectRatio);
 }
 
 void AutoScaledToKeyboardGraphicsView::showEvent(QShowEvent *event) {
-    QRectF visibleRect(mKeyboardGraphicsView->getVisibleContentsRect());
-    scene()->setSceneRect(visibleRect);
-    fitInView(visibleRect, Qt::IgnoreAspectRatio);
+    updateVisibleRect();
 
     QGraphicsView::showEvent(event);
 }
 
 void AutoScaledToKeyboardGraphicsView::resizeEvent(QResizeEvent *event) {
-    QRectF visibleRect(mKeyboardGraphicsView->getVisibleContentsRect());
-    scene()->setSceneRect(visibleRect);
-    fitInView(visibleRect, Qt::IgnoreAspectRatio);
+    updateVisibleRect();
 
     QGraphicsView::resizeEvent(event);
 }

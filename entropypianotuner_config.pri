@@ -26,11 +26,6 @@ EPT_ANDROID_PACKAGE_SOURCE_DIR = $$EPT_PLATFORMS_DIR/android
 EPT_ROOT_OUT_DIR = $$shadowed($$PWD)
 
 EPT_TARGET_OUT_DIR = $$EPT_ROOT_OUT_DIR/bin
-winrt|winphone {
-    # debug version requires debug dir for execution
-    CONFIG(debug, debug|release) :EPT_TARGET_OUT_DIR = $$shadowed($$PWD)/app/debug
-    else                         :EPT_TARGET_OUT_DIR = $$shadowed($$PWD)/app/release
-}
 
 EPT_THIRDPARTY_OUT_DIR = $$EPT_TARGET_OUT_DIR
 EPT_CORE_OUT_DIR = $$EPT_TARGET_OUT_DIR
@@ -68,7 +63,6 @@ win|linux:!android {
 
     packagesExist(qwt):       EPT_THIRDPARTY_CONFIG+=system_qwt
     packagesExist(fftw3):     EPT_THIRDPARTY_CONFIG+=system_fftw3
-    packagesExist(libuv):     EPT_THIRDPARTY_CONFIG+=system_libuv
 }
 
 include($$PWD/entropypianotuner_static_config.pri)

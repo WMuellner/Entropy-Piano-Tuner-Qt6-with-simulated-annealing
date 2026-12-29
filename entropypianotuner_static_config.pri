@@ -8,13 +8,12 @@ else:return()
 # include example algorithm by default in debug builds
 
 # on mobile platforms and mac/ios  use static algorithm build
-android|ios|winrt|winphone|macx: EPT_CONFIG += no_shared_algorithms static_algorithms static_core no_shared_core
-else:                            EPT_CONFIG += shared_algorithms no_static_algorithms shared_core no_static_core
+android|ios|macx: EPT_CONFIG += no_shared_algorithms static_algorithms static_core no_shared_core
+else:             EPT_CONFIG += shared_algorithms no_static_algorithms shared_core no_static_core
 
 
 # add install rules
-winrt|winphone: EPT_CONFIG += no_install
-else: EPT_CONFIG += install
+EPT_CONFIG += install
 
 
 #------------------------------------------------
@@ -22,18 +21,6 @@ else: EPT_CONFIG += install
 
 # select modules
 CONFIG += fftw3
-
-# add libuv when shared algorithms are enabled
-contains(EPT_CONFIG, shared_algorithms) {
-    CONFIG += libuv
-}
-
-winrt|winphone {
-    CONFIG += winrtbridge
-}
-else:win32 {
-    CONFIG += dirent
-}
 
 #--------------------------------------------------
 # global settings

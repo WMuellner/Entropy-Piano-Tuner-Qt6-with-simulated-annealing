@@ -172,6 +172,11 @@ void AlgorithmDialog::acceptCurrent() {
         mCurrentAlgorithmInformation->getParameter(paramWidget.first);
     const QWidget *widget = paramWidget.second;
 
+    // Results are written by the algorithm, only take over the settings
+    if (param.readOnly()) {
+      continue;
+    }
+
     if (param.getType() == AlgorithmParameterDescription::TYPE_DOUBLE) {
       if (param.displaySpinBox()) {
         const QDoubleSpinBox *sb = dynamic_cast<const QDoubleSpinBox *>(widget);

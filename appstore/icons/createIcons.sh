@@ -74,10 +74,3 @@ convert icon_1024x1024.png -resize 40x40 ../../android/res/drawable-ldpi/icon.pn
 echo "Creating Windows icons"
 convert icon_no_bg_1024x1024.png -depth 32 -define icon:auto-resize=256,128,64,48,32,16 entropytuner.ico
 cp entropytuner.ico ../installer/config/appicon.ico
-
-# windows rt icons
-echo "Creating Windows RT icons"
-convert icon_no_bg_1024x1024.png -resize 150x150 winrt/icon_150x150.png
-convert icon_no_bg_1024x1024.png -resize 30x30 winrt/icon_30x30.png
-convert icon_no_bg_1024x1024.png -resize 50x50 winrt/icon_50x50.png
-convert icon_no_bg_1024x1024.png -resize 100x100 winrt/icon_100x100.png

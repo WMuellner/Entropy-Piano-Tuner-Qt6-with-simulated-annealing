@@ -72,6 +72,18 @@ public:
     ///////////////////////////////////////////////////////////////////////////////
     void highlightKey(int key);
 
+    ///////////////////////////////////////////////////////////////////////////////
+    /// \brief Choose whether the view is aligned with the keyboard
+    /// \param follow : true to show the same section as the keyboard (default),
+    ///                 false to show the whole panel without highlighted key
+    ///////////////////////////////////////////////////////////////////////////////
+    void setFollowKeyboard(bool follow);
+
+    ///////////////////////////////////////////////////////////////////////////////
+    /// \brief Adjust the visible section, e.g. after scrolling the keyboard
+    ///////////////////////////////////////////////////////////////////////////////
+    void updateVisibleRect();
+
 protected:
     ///////////////////////////////////////////////////////////////////////////////
     /// \brief Reimplemented to keep the visible view with the KeyboardGraphicsView
@@ -88,6 +100,8 @@ protected:
 protected:
     /// Pointer to the KeyboardGraphicsView.
     KeyboardGraphicsView *mKeyboardGraphicsView;
+    bool mFollowKeyboard;       ///< Show the same section as the keyboard
+    int mHighlightedKey;        ///< Key to be highlighted (-1 if none)
 };
 
 #endif // AUTOSCALEDTOKEYBOARDGRAPHICSVIEW_H

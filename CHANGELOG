@@ -1,3 +1,33 @@
+entropypianotuner (unreleased)
+
+  * Algorithms are found and loaded with the functions of Qt (QDir, QLibrary);
+    the libraries libuv and dirent are no longer needed
+  * Size of the main memory is determined by own code instead of getMemorySize
+  * Support files for Windows Phone and Windows Store apps (WinRT) removed,
+    Qt 6 does not support these platforms
+  * Spectrum of a clicked key: the spectrum at the computed pitch is drawn in
+    red again instead of dark green, partials as blue squares
+  * New overtone view of the spectrum panel, switched on with the button
+    "Overtones": fundamental of the key at the left, linear frequency axis,
+    numbered lines at the multiples of the fundamental. The previous view
+    remains the default
+  * Live spectrum is drawn up to 20 kHz (previously 6 kHz)
+  * Squares in the spectrum panel are placed on the peaks of the partials. For
+    fundamentals above 1000 Hz the partials are searched again in the stored
+    spectrum (display only); partials close to the noise get no square
+  * Performance: the entropy minimizer recomputes the entropy only in the
+    changed part of the spectrum, as simulated annealing already does
+  * Performance: spectra are smoothed with a table of weights instead of
+    calling exp() for every neighboring value, results are bit-identical
+  * Performance: own fast logarithm for the entropy, derivation in
+    entropyalgorithm.cpp. The entropy can differ in the last digits, the
+    tuning curves were the same in 60 comparison runs
+  * Performance: artificial pauses (about 2 seconds) removed
+  * Run time of simulated annealing in one example (Windows laptop, one
+    recording, medium, seed 91): 6.4 s instead of 26.3 s, same entropy
+  * Start calculation uses the values shown in the algorithm dialog, even
+    without "Apply"; the settings are fixed during a calculation
+
 entropypianotuner (2.1.0) stable; urgency=medium
 
   * Simulated annealing (Human Tuner): one cooling run over all keys followed

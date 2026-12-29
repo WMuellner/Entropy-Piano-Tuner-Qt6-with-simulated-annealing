@@ -28,9 +28,8 @@
 #include <cmath>
 #include <regex>
 
-#ifdef EPT_SHARED_ALGORITHMS
-#include <dirent.h>
-#endif
+#include <QCoreApplication>
+#include <QDir>
 
 #include "../config.h"
 #include "../system/log.h"
@@ -40,13 +39,6 @@
 #include "../messages/messagechangetuningcurve.h"
 #include "algorithmfactory.h"
 #include "algorithminformationparser.h"
-
-#if defined(_WIN32)
-#include <windows.h>
-#elif defined(__unix)
-#include <libgen.h>
-#include <unistd.h>
-#endif
 
 //-----------------------------------------------------------------------------
 //                               Constructor
@@ -87,80 +79,35 @@ void CalculationManager::selfDelete() {
 
 void CalculationManager::loadAlgorithms()
 {
-    std::vector<std::string> search_dirs = {
-                                                "algorithms",
-                                                "../algorithms"
-                                            };
+    // relative paths refer to the current working directory
+    QStringList search_dirs = {
+        "algorithms",
+        "../algorithms"
+    };
 
 #if defined(EPT_ALGORITHMS_DIR)
     // add ept algorithms install dir
-    search_dirs.push_back(EPT_ALGORITHMS_DIR);
+    search_dirs.append(EPT_ALGORITHMS_DIR);
 #endif
-#if defined(_WIN32)
-#   if WINAPI_FAMILY_PARTITION(WINAPI_PARTITION_DESKTOP)
-        // add current executable dir (required when starting with wrong working dir)
-        char filename[MAX_PATH];
-        if (GetModuleFileNameA(NULL, filename, MAX_PATH)) {
-            // remove name of exe to get dir
-            std::string dir = filename;
-            dir = dir.substr(0, dir.rfind('\\'));
-            search_dirs.push_back(dir + "\\algorithms");
-        } else {
-            LogW("Executable dir could not be added to the algorithm search path: Error in GetModuleFileName");
-        }
-#   endif
-#elif defined(__unix)
+#if defined(__unix)
     // add system directories on unix systems
-    search_dirs.push_back("/usr/lib/entropypianotuner/algorithms");
-    search_dirs.push_back("/usr/lib64/entropypianotuner/algorithms");
-    search_dirs.push_back("~/.entropypianotuner/algorithms");
-
+    search_dirs.append("/usr/lib/entropypianotuner/algorithms");
+    search_dirs.append("/usr/lib64/entropypianotuner/algorithms");
+    search_dirs.append(QDir::homePath() + "/.entropypianotuner/algorithms");
+#endif
 
     // add current executable dir (required when starting with wrong working dir)
-    char result[PATH_MAX];
-    ssize_t count = readlink("/proc/self/exe", result, PATH_MAX);
-    const char *path;
-    if (count != -1) {
-        path = dirname(result);
-    }
-    search_dirs.push_back(std::string(path) + "/algorithms");
-#endif
+    search_dirs.append(QCoreApplication::applicationDirPath() + "/algorithms");
+
     loadAlgorithms(search_dirs);
 
 }
 
-void CalculationManager::loadAlgorithms(const std::vector<std::string> &algorithmsDirs)
+void CalculationManager::loadAlgorithms(const QStringList &algorithmsDirs)
 {
 #ifdef EPT_NO_SHARED_ALGORITHMS
     (void)algorithmsDirs;  // empty function
 #else
-
-    auto is_library_ending = [](const std::string &str, const std::string &type) {
-        const size_t pos = str.find(type);
-        // file does not contain file ending
-        if (pos == std::string::npos) {return false;}
-
-        // library ends without version (not required)
-        if (str.size() - pos == type.size()) {return true;}
-
-        // check if end matches a version
-        const std::string ending = str.substr(pos);
-        const std::string regex_str = type + "(\\.[0-9]+){1,3}";
-        std::regex reg(regex_str);
-        std::smatch pieces_match;
-
-        return std::regex_match(ending, pieces_match, reg);
-    };
-
-    auto is_library_type = [is_library_ending](const std::string &str, const std::string &suffix) {
-        if (is_library_ending(str, suffix)) {return true;}
-
-        return false;
-    };
-
-    auto is_library = [is_library_type](const std::string &str) {
-        return is_library_type(str, ".so") || is_library_type(str, ".dll") || is_library_type(str, ".dylib");
-    };
 
     auto parse_version = [](const std::string &str, int &major, int &minor, int &patch) {
         try {
@@ -185,19 +132,27 @@ void CalculationManager::loadAlgorithms(const std::vector<std::string> &algorith
         }
     };
 
-    for (auto algorithmsDir : algorithmsDirs) {
-        DIR *dir = opendir(algorithmsDir.c_str());
-        struct dirent *ent;
-        if (!dir) {
-            LogI("Algorithm plugins directory at '%s' could not be opened.", algorithmsDir.c_str());
+    // different search paths can lead to the same directory, which is read only once
+    QStringList visitedDirs;
+
+    for (const QString &algorithmsDir : algorithmsDirs) {
+        const QDir dir(algorithmsDir);
+        if (!dir.exists()) {
+            LogI("Algorithm plugins directory at '%s' could not be opened.", qUtf8Printable(algorithmsDir));
+            continue;
+        } else if (visitedDirs.contains(dir.canonicalPath())) {
             continue;
         } else {
-            LogI("Loading algorithms from '%s'", algorithmsDir.c_str());
+            visitedDirs.append(dir.canonicalPath());
+            LogI("Loading algorithms from '%s'", qUtf8Printable(algorithmsDir));
         }
-        while ((ent = readdir(dir)) != nullptr) {
-            const std::string filename = algorithmsDir + "/" + std::string(ent->d_name);
-            if (is_library(filename)) {
-                LogI("Reading algorithm %s", filename.c_str());
+        const QStringList entries = dir.entryList(QDir::Files, QDir::Name);
+        for (const QString &entry : entries) {
+            // absolute path, so that the system does not search other directories
+            const QString filename = dir.absoluteFilePath(entry);
+            // checks the file name for the library suffix of the platform
+            if (QLibrary::isLibrary(filename)) {
+                LogI("Reading algorithm %s", qUtf8Printable(filename));
 
                 SharedLibraryPtr lib(new SharedLibrary(filename));
                 if (lib->is_open()) {
@@ -257,8 +212,6 @@ void CalculationManager::loadAlgorithms(const std::vector<std::string> &algorith
                 }
             }
         }
-
-        closedir(dir);
     }
 #endif
 }

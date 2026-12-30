@@ -223,7 +223,7 @@ double KeyRecognizer::estimateFrequency (const Piano *piano, FFTDataPointer fftP
 /// \brief Detect forced key
 ///
 /// If a key is forced we search for the maximum of the FFT in the vicinity
-/// of the forced key with a width of a bit less than a half tone.
+/// of the forced key with a width of +/- 5%, a bit less than a half tone.
 /// \return Frequency in Hz
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -236,8 +236,8 @@ double KeyRecognizer::detectForcedFrequency()
     auto ftoq = [n,sr] (double f) { return MathTools::roundToInteger(2*n*f/sr); };
     auto qtof = [n,sr] (double q) { return sr*q/(2*n); };
     double f = mPiano->getEqualTempFrequency(mSelectedKey,0,mConcertPitch);
-    const int q1 = std::max(0,ftoq(f/1.04));
-    const int q2 = std::min(ftoq(f*1.04),n);
+    const int q1 = std::max(0,ftoq(f/1.05));
+    const int q2 = std::min(ftoq(f*1.05),n);
     double max=0;
     for (int q=q1; q<=q2; ++q) if (fft[q]>max)
     {

@@ -71,6 +71,10 @@ private:
         ROLE_ROLLING_FFT,           ///< Performing rolling ffts in tuning mode
     };
 
+    static const double TONALITY_DURATION;      ///< Part of the sound used to recognize noise in seconds
+    static const double MINIMAL_TONALITY;       ///< Sounds with a lower tonality are regarded as noise
+    static const double MINIMAL_TONALITY_TREBLE;///< The same for the highest notes
+
 public:
     SignalAnalyzer(AudioRecorder *recorder);
     ~SignalAnalyzer() {}
@@ -97,6 +101,12 @@ private:
     void measurePitch();                                            // Measure the pitch of A4
     double getExpectedPitch(int keynumber);                         // Pitch in the vicinity of a key
     void clearRecordedPitches();
+
+    // Recognition of the recorded sound
+    double computeTonality();                                       // Energy in the strongest lines
+    bool isTone(int keynumber);                                     // Distinguish tones from noise
+    double getLocalPitch(int keynumber);                            // Pitch of the recorded neighbors
+    int assignKey(int keynumber, double frequency);                 // Compare with the recorded neighbors
 
     double signalPreprocessing(FFTWVector &signal);                 // Preprocessing of incoming signal
     void signalProcessing(FFTWVector &signal, int samplingrate);    // processing of the current data
@@ -130,6 +140,7 @@ private:
     std::map<int,int> mKeyCountStatistics;  ///< Count which key is selected how often
     std::mutex mKeyCountStatisticsMutex;    ///< Corresponding mutex
     int mSelectedKey;                       ///< The selected key by the user
+    std::atomic<int> mStartKey;             ///< The key selected when the recording started
     bool mKeyForced;                        ///< Is the key selection forced
     int mInvalidRecoringCounter = 0;        ///< Number of recordings that failed in the current key
     MessageSignalAnalysis::Result mAnalysisResult = MessageSignalAnalysis::Result::SUCCESSFULL; ///< Result of the last recording

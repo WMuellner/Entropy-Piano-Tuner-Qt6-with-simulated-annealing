@@ -7,6 +7,7 @@
 #include "stroboscope.h"
 //#include "../../messages/messagelistener.h"
 
+#include <atomic>
 #include <vector>
 #include <map>
 #include <mutex>
@@ -69,6 +70,9 @@ public:
 
     void setMuted(bool muted);              // Mute the input device
 
+    /// Tell whether the last recording was aborted by muting the input device
+    bool isDiscarded() const { return mDiscarded; }
+
 private:
 
     virtual int64_t read(char *, int64_t) override final {return 0;}
@@ -87,6 +91,7 @@ private:
     double mSlidingLevel;       ///< Sliding VU level of the signal
     bool   mRecording;          ///< Flag true if recording is on
     bool   mRestartable;        ///< Flag true if start/retriggering possible
+    std::atomic<bool> mDiscarded;   ///< Last recording was aborted by the user
     bool   mWaiting;            ///< Wait for the data analysis to be completed
     bool   mStandby;            ///< Standby flag
     int    mPacketCounter;      ///< Counter for the number of packages

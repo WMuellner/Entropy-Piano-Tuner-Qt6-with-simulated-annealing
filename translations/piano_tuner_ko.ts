@@ -817,6 +817,11 @@
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: no piano tone recognized</source>
+        <translation>저장되지 않음: 피아노 소리가 인식되지 않았습니다</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
         <source>Please play the key again.</source>
         <translation>건반을 다시 눌러 주세요.</translation>
     </message>
@@ -1291,6 +1296,11 @@
 </context>
 <context>
     <name>VolumeControlGroupBox</name>
+    <message>
+        <location filename="../app/mainwindow/volumecontrolgroupbox.cpp"/>
+        <source>Microphone off</source>
+        <translation>마이크 꺼짐</translation>
+    </message>
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="37"/>
         <source>Volume control</source>

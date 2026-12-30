@@ -802,6 +802,11 @@ Please check my translation, not shure of this one</translatorcomment>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: no piano tone recognized</source>
+        <translation>Non enregistré : aucun son de piano reconnu</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
         <source>Please play the key again.</source>
         <translation>Veuillez rejouer la touche.</translation>
     </message>
@@ -1294,6 +1299,11 @@ Please check the translation.</translatorcomment>
 </context>
 <context>
     <name>VolumeControlGroupBox</name>
+    <message>
+        <location filename="../app/mainwindow/volumecontrolgroupbox.cpp"/>
+        <source>Microphone off</source>
+        <translation>Microphone désactivé</translation>
+    </message>
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="37"/>
         <source>Volume control</source>

@@ -64,6 +64,7 @@ AudioRecorder::AudioRecorder() :
       mSlidingLevel(0),         // Sliding VU level of the signal
       mRecording(false),        // Flag for recording
       mRestartable(true),       // Flag if recorder is restartable (retrigger)
+      mDiscarded(false),        // Recording was not aborted
       mWaiting(false),          // Wait for analysis to be completed
       mStandby(false),          // Flag for standby mode
       mPacketCounter(0),        // Counter for the number of packages
@@ -138,14 +139,28 @@ void AudioRecorder::resetInputLevelControl()
 ///
 /// This will mute the input signal with the effect of sending 0 as input signal
 /// and sending the value 0 to the VU meter.
+///
+/// A running recording is aborted. Without this step it would remain open
+/// as long as the device is muted, because a suspended device does not deliver
+/// any data, and it would be analyzed later on. The SignalAnalyzer asks
+/// isDiscarded() in order to find out that the sound must not be used.
 /// \param muted : Activate or deactivate the muting
 ///////////////////////////////////////////////////////////////////////////////
 
 void AudioRecorder::setMuted (bool muted)
 {
+    std::lock_guard<std::mutex> lock(mCurrentPacketMutex);  // see pushRawData
     mMuted = muted;
     if (mMuted)
     {
+        if (mRecording)
+        {
+            mRecording = false;
+            mDiscarded = true;
+            mRestartable = true;
+            MessageHandler::send(Message::MSG_RECORDING_ENDED);
+            LogI("Recording aborted because the input device was muted");
+        }
         mSlidingLevel = 0;
         MessageHandler::send<MessageRecorderEnergyChanged>(
                     MessageRecorderEnergyChanged::LevelType::LEVEL_INPUT, 0);
@@ -411,6 +426,7 @@ void AudioRecorder::controlRecordingState (double level)
         if (mRecording) LogI("Recording retriggered")
         else            LogI("Recording started");
         mRecording   = true;
+        mDiscarded   = false;
         mRecordedPackets = 0;
         mRestartable = false;
         mWaiting = true;

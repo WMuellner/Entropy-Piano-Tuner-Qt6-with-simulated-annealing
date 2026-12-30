@@ -46,6 +46,15 @@
 #include <algorithm>
 #include <numeric>
 
+// Pianos fade away slowly, whereas most noises are over after a fraction of a
+// second. The beginning of the sound is therefore sufficient.
+const double SignalAnalyzer::TONALITY_DURATION = 0.6;
+
+// Determined with recorded piano tones and noises (coughing, knocking, ...).
+// The knock of the hammer is louder than the tone in the highest octave.
+const double SignalAnalyzer::MINIMAL_TONALITY = 0.7;
+const double SignalAnalyzer::MINIMAL_TONALITY_TREBLE = 0.3;
+
 //-----------------------------------------------------------------------------
 //                              Constructor
 //-----------------------------------------------------------------------------
@@ -62,6 +71,7 @@ SignalAnalyzer::SignalAnalyzer(AudioRecorder *recorder) :
     mRecording(false),
     mKeyRecognizer(this),
     mSelectedKey(-1),
+    mStartKey(-1),
     mKeyForced(false),
     mAnalyzerRole(ROLE_IDLE),
     mPitchMeasurement(false),
@@ -141,7 +151,11 @@ void SignalAnalyzer::handleMessage(MessagePtr m)
         mSelectedKey = mfkr->getKeyNumber();
         mKeyForced = mfkr->isForced();
         mRoughFrequency = 0;    // belongs to the previous key
-        updateDataBufferSize();
+        // The automatic selection moves by one key only, otherwise it was the user
+        if (mKeyForced or std::abs(mSelectedKey-mStartKey) > 1) mStartKey = mSelectedKey;
+        // Changing the size clears the buffer. While recording, the size does not
+        // depend on the key and the beginning of the sound must not get lost.
+        if (mAnalyzerRole != ROLE_RECORD_KEYSTROKE) updateDataBufferSize();
         break;
     }
     case Message::MSG_PITCH_MEASUREMENT:
@@ -303,6 +317,7 @@ void SignalAnalyzer::recordSignal()
 
     // Reset the statistics for the majority of recognized keys
     mKeyCountStatistics.clear();
+    mStartKey = mSelectedKey;
 
     // Create a shared pointer to a vector containing the powerspectrum
     mPowerspectrum = std::make_shared<FFTData>();
@@ -387,6 +402,14 @@ void SignalAnalyzer::analyzeSignal()
 {
     CHECK_CANCEL_THREAD;
 
+    // The user has muted the microphone while recording: forget the sound
+    if (mAnalyzerRole == ROLE_RECORD_KEYSTROKE and mAudioRecorder->isDiscarded())
+    {
+        LogI("Recording was aborted by the user. Cancel analysis.");
+        mAnalysisResult = MessageSignalAnalysis::Result::DISCARDED;
+        return;
+    }
+
     // The recording may be intended to measure the pitch only
     if (mPitchMeasurement and mAnalyzerRole == ROLE_RECORD_KEYSTROKE)
     {
@@ -415,6 +438,16 @@ void SignalAnalyzer::analyzeSignal()
     mDetectedKey = keynumber;
     mExpectedKey = selectedKey;
 
+    // Coughing or a knock at the piano must not replace a key
+    if (mAnalyzerRole == ROLE_RECORD_KEYSTROKE)
+    {
+        if (not isTone(keynumber))
+        {
+            mAnalysisResult = MessageSignalAnalysis::Result::NO_TONE;
+            return;
+        }
+    }
+
     // check if a correct key was found
     if (keynumber < 0)
     {
@@ -438,7 +471,20 @@ void SignalAnalyzer::analyzeSignal()
     if (mAnalyzerRole == ROLE_RECORD_KEYSTROKE)
     {
         // returns a pair consisting of error code and key-shared-ptr
-        auto result = mFFTAnalyser.analyse(mPiano, mPowerspectrum, keynumber, getExpectedPitch(keynumber));
+        // The peak is searched within +/-40 cents. If the string is farther away
+        // from its nominal frequency, the search starts where it was found.
+        double pitch = getExpectedPitch(keynumber);
+        const int keyNumberOfA4 = mPiano->getKeyboard().getKeyNumberOfA4();
+        const double rough = mRoughFrequency;
+        // forced keys are searched at the fundamental, which is too weak in the bass
+        if (rough > 0 and not mPiano->hasPitchOffset() and
+            (not mKeyForced or keynumber >= keyNumberOfA4-24))
+        {
+            const double found = rough / FFTAnalyzer::estimateFrequency(keynumber, 1.0, keyNumberOfA4);
+            const double cents = fabs(1200*log2(found/pitch));
+            if (cents > 25 and cents < 200) pitch = found;
+        }
+        auto result = mFFTAnalyser.analyse(mPiano, mPowerspectrum, keynumber, pitch);
 
         if (result.first != FFTAnalyzerErrorTypes::ERR_NONE) // if error
         {
@@ -450,7 +496,6 @@ void SignalAnalyzer::analyzeSignal()
             // remember how much this key is out of tune
             if (mPiano->hasPitchOffset())
             {
-                const int keyNumberOfA4 = mPiano->getKeyboard().getKeyNumberOfA4();
                 std::lock_guard<std::mutex> lock(mRecordedPitchesMutex);
                 mRecordedPitches[keynumber] = result.second->getRecordedFrequency() /
                         FFTAnalyzer::estimateFrequency(keynumber, 1.0, keyNumberOfA4);
@@ -567,6 +612,166 @@ void SignalAnalyzer::clearRecordedPitches()
 {
     std::lock_guard<std::mutex> lock(mRecordedPitchesMutex);
     mRecordedPitches.clear();
+}
+
+
+//-----------------------------------------------------------------------------
+//                  Pianos where only a part is out of tune
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Pitch in the vicinity of a key according to the recorded keys
+///
+/// Often only a part of the piano is out of tune, for example the treble is
+/// flat while A4 is all right. The nearest recorded key tells where a string
+/// can be expected, provided that the three nearest ones agree. Keys that have
+/// been tuned after the recording are ignored because their strings are no
+/// longer there.
+/// \param keynumber : Number of the key
+/// \return Frequency of A4 in Hz to which the key refers
+///////////////////////////////////////////////////////////////////////////////
+
+double SignalAnalyzer::getLocalPitch (int keynumber)
+{
+    const double pitch = getExpectedPitch(keynumber);
+    const Keyboard &keyboard = mPiano->getKeyboard();
+    std::vector<double> pitches;
+    for (int distance=1; distance<=6 and pitches.size()<3; ++distance)
+        for (int k : {keynumber-distance, keynumber+distance})
+        {
+            if (k<0 or k>=keyboard.getNumberOfKeys()) continue;
+            const Key &key = mPiano->getKey(k);
+            if (not key.isRecorded() or key.getTunedFrequency() > 0) continue;
+            pitches.push_back(key.getRecordedFrequency() /
+                              FFTAnalyzer::estimateFrequency(k, 1.0, keyboard.getKeyNumberOfA4()));
+        }
+    if (pitches.size() < 3) return pitch;
+    // If the neighbors do not agree, they tell nothing about this key
+    const auto range = std::minmax_element(pitches.begin(), pitches.end());
+    if (1200*log2(*range.second / *range.first) > 60) return pitch;
+    return pitches.front();
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Compare the sound with the keys that have already been recorded
+///
+/// If a string is flat by more than half a semitone, its frequency is closer
+/// to the nominal frequency of the key below. Then the program would replace
+/// that key although it is already recorded. However, a recorded string sounds
+/// always the same. If the frequency differs from it, another key was struck.
+/// Therefore the key selected at the beginning and its neighbors are compared with the sound:
+/// Recorded keys have to fit well, for the others a large tolerance is allowed.
+/// If nothing fits, the key found by the KeyRecognizer is used. This is the
+/// case if a string has been tuned and is recorded again.
+/// \param keynumber : Number of the key found by the KeyRecognizer
+/// \param frequency : Frequency found by the KeyRecognizer in Hz
+/// \return Number of the key
+///////////////////////////////////////////////////////////////////////////////
+
+int SignalAnalyzer::assignKey (int keynumber, double frequency)
+{
+    if (keynumber<0 or frequency<=0 or mStartKey<0 or mKeyForced) return keynumber;
+
+    const double toleranceRecorded = 12;    // in cents
+    const double toleranceOther = 35;
+    double smallest = 2.5;                  // maximal distance in units of the tolerance
+    int result = keynumber;
+    const Keyboard &keyboard = mPiano->getKeyboard();
+    for (int k=mStartKey-1; k<=mStartKey+1; ++k)
+    {
+        if (k<0 or k>=keyboard.getNumberOfKeys()) continue;
+        const Key &key = mPiano->getKey(k);
+        const bool recorded = (key.isRecorded() and key.getRecordedFrequency() > 0
+                               and key.getTunedFrequency() <= 0);
+        const double expected = recorded ? key.getRecordedFrequency() :
+            FFTAnalyzer::estimateFrequency(k, getLocalPitch(k), keyboard.getKeyNumberOfA4());
+        const double distance = fabs(1200*log2(frequency/expected)) /
+                                (recorded ? toleranceRecorded : toleranceOther);
+        if (distance < smallest)
+        {
+            smallest = distance;
+            result = k;
+        }
+    }
+    return result;
+}
+
+
+//-----------------------------------------------------------------------------
+//                     Distinguish piano tones from noise
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Compute how much a sound resembles a tone
+///
+/// The spectrum of a string consists of a few sharp lines. Coughing, clearing
+/// one's throat or a knock have a broad spectrum. This function computes which
+/// part of the energy is found in the 12 strongest lines at the beginning of
+/// the sound.
+/// \return Number between 0 (noise) and 1 (tone)
+///////////////////////////////////////////////////////////////////////////////
+
+double SignalAnalyzer::computeTonality ()
+{
+    const double sr = mAudioRecorder->getSampleRate();
+    // No lock: recordSignal() already holds mDataBufferMutex when it calls this
+    // function, and nobody else changes the buffer during the final analysis.
+    FFTWVector signal = mDataBuffer.getOrderedData();
+    mAudioRecorder->cutSilence(signal);
+    // Skip the knock of the hammer
+    const size_t knock = static_cast<size_t>(sr/20);
+    if (signal.size() <= 2*knock) return 0;
+    signal.erase(signal.begin(), signal.begin()+knock);
+    const size_t N = static_cast<size_t>(sr*TONALITY_DURATION);
+    if (signal.size() > N) signal.resize(N);
+
+    // Remove the mean value and apply a Hann window
+    const size_t size = signal.size();
+    const double mean = std::accumulate(signal.begin(), signal.end(), 0.0) / size;
+    for (size_t i=0; i<size; ++i)
+        signal[i] = (signal[i]-mean) * 0.5 * (1-cos(MathTools::TWO_PI*i/(size-1)));
+
+    FFTWVector power;
+    PerformFFT(signal, power);
+
+    // Range of frequencies without rumble and hiss
+    const int q1 = MathTools::roundToInteger(50*size/sr);
+    const int q2 = std::min(static_cast<int>(power.size()), MathTools::roundToInteger(6000*size/sr));
+    if (q1 >= q2) return 0;
+    const double total = std::accumulate(power.begin()+q1, power.begin()+q2, 0.0);
+    if (total <= 0) return 0;
+
+    double sum = 0;
+    const int lines = 12, width = 3;        // width of a line: +/- 3 bins
+    for (int line=0; line<lines; ++line)
+    {
+        const int peak = static_cast<int>(std::max_element(power.begin()+q1, power.begin()+q2) - power.begin());
+        for (int q=std::max(q1,peak-width); q<=std::min(q2-1,peak+width); ++q)
+        {
+            sum += power[q];
+            power[q] = 0;
+        }
+    }
+    return sum/total;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Decide whether the recorded sound is a tone or a noise
+/// \param keynumber : Number of the recognized key, -1 if unknown
+/// \return true if the sound may be a piano tone
+///////////////////////////////////////////////////////////////////////////////
+
+bool SignalAnalyzer::isTone (int keynumber)
+{
+    const double tonality = computeTonality();
+    // The limit decreases from A5 to A6 (12 and 24 keys above A4)
+    const int distance = (keynumber < 0 ? 0 : keynumber - mPiano->getKeyboard().getKeyNumberOfA4());
+    const double weight = MathTools::restrictToInterval((distance-12)/12.0, 0, 1);
+    const double limit = (1-weight)*MINIMAL_TONALITY + weight*MINIMAL_TONALITY_TREBLE;
+    LogI("Tonality: %f, limit: %f", tonality, limit);
+    return tonality >= limit;
 }
 
 
@@ -790,7 +995,9 @@ void SignalAnalyzer::signalProcessing(FFTWVector &signal, int samplingrate) {
     // are anywhere between the pitch found and the concert pitch. Without an
     // offset all these values are equal to the concert pitch.
     const bool tuning = (mAnalyzerRole == ROLE_ROLLING_FFT);
-    const double pitch = tuning ? mPiano->getActualPitch() : getExpectedPitch(mSelectedKey);
+    double pitch = tuning ? mPiano->getActualPitch() : getExpectedPitch(mSelectedKey);
+    // A forced key is searched near the pitch of the recorded neighbors
+    if (not tuning and mKeyForced and mSelectedKey >= 0) pitch = getLocalPitch(mSelectedKey);
     const double targetPitch = tuning ? mPiano->getConcertPitch() : pitch;
     mKeyRecognizer.recognizeKey(false, mPiano, mPowerspectrum, mSelectedKey, mKeyForced,
                                 pitch, targetPitch);
@@ -805,6 +1012,10 @@ void SignalAnalyzer::signalProcessing(FFTWVector &signal, int samplingrate) {
         // of course if the user forced the key, this should not work
         // also select the key if there is non selected
         int identifiedKey = identifySelectedKey();
+        // While recording, wait until it is clear that the sound is not a noise
+        if (mAnalyzerRole == ROLE_RECORD_KEYSTROKE and
+            (signal.size() < samplingrate*TONALITY_DURATION or not isTone(identifiedKey)))
+            return;
         if ((!mKeyForced && abs(identifiedKey - mSelectedKey) == 1 && identifiedKey != -1)
             || mSelectedKey == -1) {
             MessageHandler::sendUnique<MessageKeySelectionChanged>(identifiedKey, mPiano->getKeyPtr(identifiedKey));
@@ -977,6 +1188,9 @@ int SignalAnalyzer::identifySelectedKey()
 void SignalAnalyzer::keyRecognized(int keyIndex, double frequency)
 {
     EptAssert(mPiano, "Piano has to be set.");
+
+    // While recording, take the keys into account that are already recorded
+    if (mAnalyzerRole == ROLE_RECORD_KEYSTROKE) keyIndex = assignKey(keyIndex, frequency);
 
     // the final analysis uses it only if the frequency fits to the selected key
     mRoughFrequency = (keyIndex >= 0 ? frequency : 0);

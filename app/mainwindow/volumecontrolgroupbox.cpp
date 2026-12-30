@@ -195,6 +195,9 @@ void VolumeControlGroupBox::onRefreshClicked() { emit refreshInputLevels(); }
 
 void VolumeControlGroupBox::onMicroMuteToggled(bool b) {
   emit muteMicroToggled(b);
+  // Tell clearly that nothing is recorded, the icon is small
+  const QString normalText = mGroupBox ? QString() : tr("Volume");
+  mVolumeControlLevel->setFormat(b ? tr("Microphone off") : normalText);
   if (b) {
     mVolumeControlLevel->setValue(0);
   }

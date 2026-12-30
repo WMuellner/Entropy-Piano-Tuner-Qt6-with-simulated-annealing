@@ -812,6 +812,11 @@
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: no piano tone recognized</source>
+        <translation>未保存：未识别到钢琴声音</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
         <source>Please play the key again.</source>
         <translation>请重新弹奏该键。</translation>
     </message>
@@ -1308,6 +1313,11 @@
 </context>
 <context>
     <name>VolumeControlGroupBox</name>
+    <message>
+        <location filename="../app/mainwindow/volumecontrolgroupbox.cpp"/>
+        <source>Microphone off</source>
+        <translation>麦克风已关闭</translation>
+    </message>
     <message>
         <location filename="../app/mainwindow/volumecontrolgroupbox.cpp" line="37"/>
         <source>Volume control</source>

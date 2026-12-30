@@ -656,6 +656,14 @@ void MainWindow::handleMessage(MessagePtr m) {
         statusBar()->showMessage(tr("Signal analysis failed"));
         showRecordingHint(*msa);
         break;
+      case MessageSignalAnalysis::Result::NO_TONE:
+        statusBar()->showMessage(tr("Signal analysis failed"));
+        showRecordingHint(*msa);
+        break;
+      case MessageSignalAnalysis::Result::DISCARDED:
+        // the user has muted the microphone, no need to complain
+        statusBar()->clearMessage();
+        break;
       case MessageSignalAnalysis::Result::INVALID:
         statusBar()->showMessage(tr("Signal analysis failed"));
         showRecordingHint(*msa);
@@ -729,6 +737,12 @@ void MainWindow::showRecordingHint(const MessageSignalAnalysis &message) {
 
   if (message.result() == MessageSignalAnalysis::Result::NOT_RECOGNIZED) {
     mRecordingHint->showHint(tr("Not saved: signal analysis failed"),
+                             tr("Please play the key again."));
+    return;
+  }
+
+  if (message.result() == MessageSignalAnalysis::Result::NO_TONE) {
+    mRecordingHint->showHint(tr("Not saved: no piano tone recognized"),
                              tr("Please play the key again."));
     return;
   }

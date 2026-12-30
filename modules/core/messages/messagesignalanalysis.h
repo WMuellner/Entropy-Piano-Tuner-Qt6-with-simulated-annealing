@@ -18,7 +18,9 @@ public:
     enum class Result {
         SUCCESSFULL,
         INVALID,            ///< the detected key is not the selected key
-        NOT_RECOGNIZED      ///< the sound could not be analyzed
+        NOT_RECOGNIZED,     ///< the sound could not be analyzed
+        NO_TONE,            ///< a noise, for example a cough, but no piano tone
+        DISCARDED           ///< the user muted the microphone while recording
     };
 
     MessageSignalAnalysis(Status status, Result result = Result::SUCCESSFULL, int invalidAttempts = -1,

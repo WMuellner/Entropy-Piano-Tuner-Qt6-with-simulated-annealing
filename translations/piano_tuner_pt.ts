@@ -760,6 +760,11 @@
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: no piano tone recognized</source>
+        <translation>Não salvo: nenhum som de piano reconhecido</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
         <source>Please play the key again.</source>
         <translation>Toque a tecla novamente.</translation>
     </message>
@@ -1090,6 +1095,11 @@
 </context>
 <context>
     <name>VolumeControlGroupBox</name>
+    <message>
+        <location filename="../app/mainwindow/volumecontrolgroupbox.cpp"/>
+        <source>Microphone off</source>
+        <translation>Microfone desligado</translation>
+    </message>
     <message>
         <source>Volume control</source>
         <translation>Controle de volume</translation>

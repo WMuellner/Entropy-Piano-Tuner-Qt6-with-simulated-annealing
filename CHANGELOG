@@ -1,4 +1,4 @@
-entropypianotuner (unreleased) stable; urgency=medium
+entropypianotuner (2.4.0) stable; urgency=medium
 
   * Standard tunings: the entropy of the selected tuning is displayed,
     computed from the recorded spectra in the same way as in the algorithms
@@ -24,6 +24,8 @@ entropypianotuner (unreleased) stable; urgency=medium
   * Manual: recommendations for the microphone and the audio settings of
     Windows, standard tunings with few or no recordings, link to the original
     article by Haye Hinrichsen
+
+ -- Walter Müllner (based on Haye Hinrichsen)  Wed, 30 Dec 2026
 
 entropypianotuner (2.3.0) stable; urgency=medium
 

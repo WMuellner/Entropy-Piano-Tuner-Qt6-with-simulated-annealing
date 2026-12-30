@@ -2,7 +2,7 @@
 <Package>
     <DisplayName>Entropy Piano Tuner</DisplayName>
     <Description>Install the Entropy Pinano Tuner core components.</Description>
-    <Version>2.3.0</Version>
+    <Version>2.4.0</Version>
     <ReleaseDate>2026-12-29</ReleaseDate>
     <Name>org.entropytuner.app</Name>
     <Licenses>

@@ -58,6 +58,7 @@ private:
     const Key* mSelectedKey;                ///< Currently selected key
     int mKeyNumberOfA4;                      ///< Total number of keys
     int mNumberOfSelectedKey;               ///< Number of actually selected key
+    double mStroboscopicOverpull;           ///< Overpull in cents used for the stroboscope
 
     const double FPS_FAST = 30;             ///< Stroboscopic fps during recording
     const double FPS_SLOW = 15;             ///< Stroboscopic fps during non-recording

@@ -31,6 +31,7 @@
 #include "../core/messages/messagesignalanalysis.h"
 #include "../core/system/serverinfo.h"
 #include "../core/system/version.h"
+#include "recordinghint.h"
 #include "ui_mainwindow.h"
 #include <QButtonGroup>
 #include <QCheckBox>
@@ -80,7 +81,9 @@ MainWindow::MainWindow(QWidget *parent)
                        : ""),
       mCore(nullptr), ui(new Ui::MainWindow) {
   ui->setupUi(this);
-  ui->graphSplitter->setSizes(QList<int>() << 200 << 200);
+  mGraphHeights << 200 << 200;
+  mTuningHeights << 200 << 360;
+  ui->graphSplitter->setSizes(mGraphHeights);
 
   // this is in mm
   qreal maxDisplaySize =
@@ -108,10 +111,10 @@ MainWindow::MainWindow(QWidget *parent)
   QObject::connect(this, SIGNAL(modeChanged(OperationMode)),
                    mSignalAnalyzerGroup, SLOT(onModeChanged(OperationMode)));
 
+  // The large tuning indicator takes the place of the spectrum during tuning
   mTuningIndicatorGroup = new TuningIndicatorGroupBox(this);
-  ui->controlLayout->addWidget(mTuningIndicatorGroup, 1);
-  QObject::connect(this, SIGNAL(modeChanged(OperationMode)),
-                   mTuningIndicatorGroup, SLOT(onModeChanged(OperationMode)));
+  mTuningIndicatorGroup->setVisible(false);
+  ui->graphSplitter->addWidget(mTuningIndicatorGroup);
 
   mKeyboardGraphicsView = new KeyboardGraphicsView(this);
   qobject_cast<QBoxLayout *>(ui->centralWidget->layout())
@@ -195,30 +198,75 @@ MainWindow::MainWindow(QWidget *parent)
 
   modeScrollLayout->addStretch();
 
-  // Switch for the spectrum panel, located at the lower end next to the panel.
-  // It is not part of the button group because it is independent of the mode.
-  QToolButton *overtoneButton = new QToolButton(this);
-  overtoneButton->setAutoRaise(true);
-  overtoneButton->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-  overtoneButton->setCheckable(true);
-  overtoneButton->setIconSize(modeIconSize);
-  overtoneButton->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
-  overtoneButton->setText(tr("Overtones"));
-  overtoneButton->setIcon(QIcon(":/media/icons/overtones.png"));
-  const QString overtoneHelp =
+  // Switches for the graphs, located at the lower end next to the graphs.
+  // They are not part of the button group because they do not change the mode.
+  auto createViewToolButton = [this, modeIconSize, modeScrollLayout](
+      const QString &text, const QString &icon, const QString &help) {
+    QToolButton *b = new QToolButton(this);
+    b->setAutoRaise(true);
+    b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    b->setCheckable(true);
+    b->setIconSize(modeIconSize);
+    b->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+    b->setText(text);
+    b->setIcon(QIcon(icon));
+    b->setWhatsThis(help);
+    // rich text, so that long tool tips are wrapped
+    b->setToolTip("<p>" + help.toHtmlEscaped() + "</p>");
+    modeScrollLayout->addWidget(b);
+    return b;
+  };
+
+  mOvertoneButton = createViewToolButton(
+      tr("Overtones"), ":/media/icons/overtones.png",
       tr("Show the spectrum starting with the fundamental frequency of the key "
-         "at the left, followed by its numbered overtones.");
-  overtoneButton->setWhatsThis(overtoneHelp);
-  // rich text, so that long tool tips are wrapped
-  overtoneButton->setToolTip("<p>" + overtoneHelp.toHtmlEscaped() + "</p>");
-  modeScrollLayout->addWidget(overtoneButton);
-  connect(overtoneButton, &QToolButton::toggled, this, [this](bool checked) {
+         "at the left, followed by its numbered overtones."));
+  connect(mOvertoneButton, &QToolButton::toggled, this, [this](bool checked) {
     ui->fourierSpectrumGraphics->setOvertoneView(checked);
     QSettings().setValue("view/overtoneSpectrum", checked);
   });
   // the keyboard view is the default, the last choice is remembered
-  overtoneButton->setChecked(
+  mOvertoneButton->setChecked(
       QSettings().value("view/overtoneSpectrum", false).toBool());
+
+  // The next two buttons replace the overtone button in the tuning mode
+  mTuningCurveButton = createViewToolButton(
+      tr("Curve"), ":/media/icons/mathematical_plot.png",
+      tr("Show or hide the tuning curve during tuning."));
+  // small displays do not have enough space for the tuning curve
+  mTuningCurveButton->setChecked(
+      QSettings().value("view/tuningCurveWhileTuning",
+                        DisplaySizeDefines::getSingleton()->getGraphDisplayMode() !=
+                            GDM_ONE_VISIBLE).toBool());
+  connect(mTuningCurveButton, &QToolButton::toggled, this, [this](bool checked) {
+    QSettings().setValue("view/tuningCurveWhileTuning", checked);
+    updateGraphs(mCurrentMode);
+  });
+
+  mStroboscopeButton = createViewToolButton(
+      tr("Stroboscope"), ":/media/icons/stroboscope.png",
+      tr("Show or hide the stroboscope. You can also press the space key or "
+         "touch the tuning indicator."));
+  mStroboscopeButton->setChecked(
+      SettingsForQt::getSingleton().isStroboscopeActive());
+  mTuningIndicatorGroup->setStroboscopeVisible(mStroboscopeButton->isChecked());
+  connect(mStroboscopeButton, &QToolButton::toggled, this, [this](bool checked) {
+    SettingsForQt::getSingleton().setStroboscopeMode(checked);
+    mTuningIndicatorGroup->setStroboscopeVisible(checked);
+  });
+  connect(mTuningIndicatorGroup, &TuningIndicatorGroupBox::clicked,
+          mStroboscopeButton, &QToolButton::toggle);
+
+  // Reserve enough space for the widest text, also in other languages. Hidden
+  // buttons are not taken into account by the layout.
+  int buttonWidth = 0;
+  for (const QToolButton *b : modeScrollContents->findChildren<QToolButton *>()) {
+    buttonWidth = std::max(buttonWidth, b->sizeHint().width());
+  }
+  modeScrollArea->setMinimumWidth(buttonWidth);
+
+  mTuningCurveButton->setVisible(false);
+  mStroboscopeButton->setVisible(false);
 
   mModeToolButtons[MODE_IDLE] = idleButton;
   mModeToolButtons[MODE_RECORDING] = recordingButton;
@@ -354,19 +402,22 @@ MainWindow::MainWindow(QWidget *parent)
   mainLayout->setStretch(3, 1);
 
   mProgressDisplay = new ProgressDisplay(this);
+  mRecordingHint = new RecordingHint(ui->graphSplitter);
 
 #if CONFIG_DIALOG_SIZE == 1
   // reset old settings (windows size/position and splitter)
   QSettings settings;
   restoreGeometry(settings.value("geometry/mainwindow").toByteArray());
   restoreState(settings.value("windowState/mainwindow").toByteArray());
-  QList<int> sizes;
-  for (QVariant v : settings.value("splitterSizes/graphSplitter").toList()) {
-    sizes.push_back(v.toInt());
-  }
-  if (sizes.size() > 0) {
-    ui->graphSplitter->setSizes(sizes);
-  }
+  auto readHeights = [&settings](const QString &key, QList<int> &heights) {
+    const QVariantList list = settings.value(key).toList();
+    for (int i = 0; i < list.size() && i < heights.size(); ++i) {
+      if (list[i].toInt() > 0) heights[i] = list[i].toInt();
+    }
+  };
+  readHeights("splitterSizes/graphSplitter", mGraphHeights);
+  readHeights("splitterSizes/tuning", mTuningHeights);
+  ui->graphSplitter->setSizes(mGraphHeights);
   show();
 #else
   SHOW_DIALOG(this);
@@ -436,11 +487,14 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     QSettings settings;
     settings.setValue("geometry/mainwindow", saveGeometry());
     settings.setValue("windowState/mainwindow", saveState());
-    QVariantList sizes;
-    for (int s : ui->graphSplitter->sizes()) {
-      sizes.push_back(QVariant(s));
-    }
-    settings.setValue("splitterSizes/graphSplitter", sizes);
+    rememberGraphHeights();
+    auto writeHeights = [&settings](const QString &key, const QList<int> &heights) {
+      QVariantList list;
+      for (int h : heights) list.push_back(QVariant(h));
+      settings.setValue(key, list);
+    };
+    writeHeights("splitterSizes/graphSplitter", mGraphHeights);
+    writeHeights("splitterSizes/tuning", mTuningHeights);
 #endif
 
     event->accept();
@@ -483,6 +537,8 @@ void MainWindow::handleMessage(MessagePtr m) {
 
     emit modeChanged(mmc->getMode());
 
+    mRecordingHint->hide();
+
     // the microphone is needed for recording and tuning
     if (mmc->getMode() == MODE_RECORDING || mmc->getMode() == MODE_TUNING) {
       mVolumeControlGroup->setMicroMuted(false);
@@ -512,17 +568,8 @@ void MainWindow::handleMessage(MessagePtr m) {
     if (mmc->getMode() == MODE_CALCULATION) {
       // hide first for correct sizing
       mCalculationProgressGroup->setVisible(true);
-      if (DisplaySizeDefines::getSingleton()->getGraphDisplayMode() ==
-          GDM_ONE_VISIBLE) {
-        ui->fourierSpectrumGraphics->setVisible(false);
-      }
-    } else {
-      // hide first for correct sizing
-      if (DisplaySizeDefines::getSingleton()->getGraphDisplayMode() !=
-          GDM_ONE_VISIBLE) {
-        ui->fourierSpectrumGraphics->setVisible(true);
-      }
     }
+    updateGraphs(mmc->getMode());
 
     if (mmc->getMode() == MODE_TUNING) {
 
@@ -576,10 +623,16 @@ void MainWindow::handleMessage(MessagePtr m) {
     }
     break;
   }
+  case Message::MSG_OPTIONS_CHANGED:
+    // the stroboscope can also be switched in the options dialog
+    mStroboscopeButton->setChecked(
+        SettingsForQt::getSingleton().isStroboscopeActive());
+    break;
   case Message::MSG_RECORDING_STARTED:
     statusBar()->showMessage(tr("Recording keystroke"));
+    mRecordingHint->hide();
     if (DisplaySizeDefines::getSingleton()->getGraphDisplayMode() ==
-        GDM_ONE_VISIBLE) {
+        GDM_ONE_VISIBLE && !mTuningArrangement) {
       ui->tuningCurveGraphicsView->setVisible(false);
       ui->fourierSpectrumGraphics->setVisible(true);
     }
@@ -591,7 +644,7 @@ void MainWindow::handleMessage(MessagePtr m) {
       statusBar()->showMessage(tr("Signal analysis started"));
     } else {
       if (DisplaySizeDefines::getSingleton()->getGraphDisplayMode() ==
-          GDM_ONE_VISIBLE) {
+          GDM_ONE_VISIBLE && !mTuningArrangement) {
         ui->fourierSpectrumGraphics->setVisible(false);
         ui->tuningCurveGraphicsView->setVisible(true);
       }
@@ -599,8 +652,13 @@ void MainWindow::handleMessage(MessagePtr m) {
       case MessageSignalAnalysis::Result::SUCCESSFULL:
         statusBar()->showMessage(tr("Signal analysis ended"));
         break;
+      case MessageSignalAnalysis::Result::NOT_RECOGNIZED:
+        statusBar()->showMessage(tr("Signal analysis failed"));
+        showRecordingHint(*msa);
+        break;
       case MessageSignalAnalysis::Result::INVALID:
         statusBar()->showMessage(tr("Signal analysis failed"));
+        showRecordingHint(*msa);
         if (!mClosing && mCurrentMode == MODE_RECORDING) {
           if (msa->invalidAttempts() >=
               MAX_NUMBER_OF_INVALID_RECORDINGS_BEFORE_USER_INFORMATION) {
@@ -617,16 +675,8 @@ void MainWindow::handleMessage(MessagePtr m) {
   case Message::MSG_KEY_SELECTION_CHANGED: {
     auto mksc(std::static_pointer_cast<MessageKeySelectionChanged>(m));
     updateNoteName(mksc->getKeyNumber());
+    mRecordingHint->hide();
     updateFrequency(mksc->getKey());
-    break;
-  }
-  case Message::MSG_RECORDER_ENERGY_CHANGED: {
-    auto mrec(std::static_pointer_cast<MessageRecorderEnergyChanged>(m));
-    if (mrec->getLevelType() ==
-        MessageRecorderEnergyChanged::LevelType::LEVEL_OFF) {
-      // off level changed, adjust the volume bar indicator positions
-      updateVolumeBar();
-    }
     break;
   }
   case Message::MSG_FINAL_KEY: {
@@ -670,6 +720,65 @@ void MainWindow::updateNoteName(int key) {
   text.replace("#", "<sup>#</sup>");
   // text.replace(QRegExp("([0-9])"), "<sub>\\1</sub>");
   mSignalAnalyzerGroup->setKey(text);
+}
+
+void MainWindow::showRecordingHint(const MessageSignalAnalysis &message) {
+  if (mClosing || mCurrentMode != MODE_RECORDING) {
+    return;
+  }
+
+  if (message.result() == MessageSignalAnalysis::Result::NOT_RECOGNIZED) {
+    mRecordingHint->showHint(tr("Not saved: signal analysis failed"),
+                             tr("Please play the key again."));
+    return;
+  }
+
+  const Keyboard &keyboard = mCore->getPianoManager()->getPiano().getKeyboard();
+  const QString detected =
+      QString::fromStdString(keyboard.getNoteName(message.detectedKey()));
+  const QString selected =
+      QString::fromStdString(keyboard.getNoteName(message.selectedKey()));
+
+  mRecordingHint->showHint(
+      message.selectedKey() < 0
+          ? tr("Not saved: %1 detected, but no key is selected").arg(detected)
+          : tr("Not saved: %1 detected, but %2 is selected")
+                .arg(detected, selected),
+      tr("To record %1, select it on the screen first and play it again.")
+          .arg(detected));
+}
+
+void MainWindow::rememberGraphHeights() {
+  // order in the splitter: tuning curve, spectrum, tuning indicator
+  const QList<int> sizes = ui->graphSplitter->sizes();
+  if (sizes.size() < 3) return;
+  QList<int> &heights = mTuningArrangement ? mTuningHeights : mGraphHeights;
+  const int lower = mTuningArrangement ? sizes[2] : sizes[1];
+  // hidden graphs have the height zero, keep the last arrangement in this case
+  if (sizes[0] > 0 && lower > 0) {
+    heights = QList<int>() << sizes[0] << lower;
+  }
+}
+
+void MainWindow::updateGraphs(OperationMode mode) {
+  rememberGraphHeights();
+
+  const bool tuning = (mode == MODE_TUNING);
+  const bool oneGraph = DisplaySizeDefines::getSingleton()->getGraphDisplayMode() ==
+                        GDM_ONE_VISIBLE;
+  mTuningArrangement = tuning;
+
+  ui->tuningCurveGraphicsView->setVisible(!tuning || mTuningCurveButton->isChecked());
+  ui->fourierSpectrumGraphics->setVisible(!tuning && !oneGraph);
+  mTuningIndicatorGroup->setVisible(tuning);
+
+  mOvertoneButton->setVisible(!tuning);
+  mTuningCurveButton->setVisible(tuning);
+  mStroboscopeButton->setVisible(tuning);
+
+  ui->graphSplitter->setSizes(
+      tuning ? QList<int>() << mTuningHeights[0] << 0 << mTuningHeights[1]
+             : QList<int>() << mGraphHeights[0] << mGraphHeights[1] << 0);
 }
 
 void MainWindow::updateFrequency(const Key *key) {
@@ -971,9 +1080,8 @@ void MainWindow::onToggleFullscreen() {
 }
 
 void MainWindow::onToggleTuningIndictator() {
-  if (mTuningIndicatorGroup)
-    mTuningIndicatorGroup->getTunincIndicatorView()
-        ->toggleSpectralAndStroboscopeMode();
+  // the stroboscope is only visible in the tuning mode
+  if (mTuningArrangement) mStroboscopeButton->toggle();
 }
 
 void MainWindow::onExport() { mCore->getProjectManager()->onExport(); }

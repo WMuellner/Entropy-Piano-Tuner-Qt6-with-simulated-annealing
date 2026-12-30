@@ -177,7 +177,7 @@
             <string lang="zh">从 A4 开始向两侧，逐键测试所有允许的音高，并重复进行，直到不再有任何变化。同一录音总是得到相同的结果。此时精度、种子和分阶段调律不起作用。</string>
         </description>
     </param>
-    <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="6" readOnly="true" updateInterval="500">
+    <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="5" fixedDecimals="true" readOnly="true" updateInterval="500">
         <label>
             <string>Entropy</string>
             <string lang="de">Entropie</string>

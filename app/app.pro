@@ -225,6 +225,8 @@ HEADERS  += \
     mainwindow/progressdisplay.h \
     mainwindow/signalanalyzergroupbox.h \
     mainwindow/tuningindicatorgroupbox.h \
+    mainwindow/tuningreadout.h \
+    mainwindow/recordinghint.h \
     mainwindow/recordingqualitybar.h \
     mainwindow/recordingstatusgraphicsview.h \
     mainwindow/volumecontrolgroupbox.h \
@@ -295,10 +297,12 @@ SOURCES +=  \
     mainwindow/calculationprogressgroup.cpp \
     mainwindow/mainwindow.cpp \
     mainwindow/progressdisplay.cpp \
+    mainwindow/recordinghint.cpp \
     mainwindow/recordingqualitybar.cpp \
     mainwindow/recordingstatusgraphicsview.cpp \
     mainwindow/signalanalyzergroupbox.cpp \
     mainwindow/tuningindicatorgroupbox.cpp \
+    mainwindow/tuningreadout.cpp \
     mainwindow/volumecontrolgroupbox.cpp \
     mainwindow/volumecontrollevel.cpp \
     options/audio/optionspageaudio.cpp \

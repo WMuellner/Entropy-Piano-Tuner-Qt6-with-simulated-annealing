@@ -32,7 +32,6 @@ public:
     enum class LevelType
     {
         LEVEL_INPUT,       ///< The input level changed (actual signal)
-        LEVEL_OFF,         ///< The off level changed
     };
 
 public:

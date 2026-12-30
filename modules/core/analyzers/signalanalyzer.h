@@ -30,6 +30,7 @@
 
 #include "system/simplethreadhandler.h"
 #include "messages/messagelistener.h"
+#include "messages/messagesignalanalysis.h"
 #include "audio/circularbuffer.h"
 #include "math/fftimplementation.h"
 
@@ -131,6 +132,9 @@ private:
     int mSelectedKey;                       ///< The selected key by the user
     bool mKeyForced;                        ///< Is the key selection forced
     int mInvalidRecoringCounter = 0;        ///< Number of recordings that failed in the current key
+    MessageSignalAnalysis::Result mAnalysisResult = MessageSignalAnalysis::Result::SUCCESSFULL; ///< Result of the last recording
+    int mDetectedKey = -1;                  ///< Key detected in the last recording, -1 if unknown
+    int mExpectedKey = -1;                  ///< Key that was selected at the end of the last recording
 
     std::atomic<AnalyzerRole> mAnalyzerRole;
 

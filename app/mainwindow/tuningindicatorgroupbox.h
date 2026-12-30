@@ -20,25 +20,35 @@
 #ifndef TUNINGINDICATORGROUPBOX_H
 #define TUNINGINDICATORGROUPBOX_H
 
+#include <QWidget>
+
 #include "prerequisites.h"
 
 #include "drawers/tuningindicatorview.h"
-#include "widgets/displaysizedependinggroupbox.h"
 
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Large panel which is shown during tuning
+///
+/// The panel takes the place of the spectrum. At the left it shows the key and
+/// its deviation in large letters, at the right the spectral display and the
+/// stroboscope below each other. The stroboscope can be hidden.
+///////////////////////////////////////////////////////////////////////////////
 
-class TuningIndicatorGroupBox : public DisplaySizeDependingGroupBox
+class TuningIndicatorGroupBox : public QWidget
 {
-    // Required for translations: without this macro tr() uses the context of
-    // the base class and does not find the texts of this class.
     Q_OBJECT
 
 public:
     TuningIndicatorGroupBox(QWidget *parent);
 
-    TuningIndicatorView* getTunincIndicatorView() { return graph; }
+    void setStroboscopeVisible(bool visible);   ///< Show or hide the stroboscope
+
+signals:
+    void clicked();     ///< One of the displays was clicked or touched
 
 private:
-    TuningIndicatorView *graph;
+    TuningIndicatorView *mSpectralView;         ///< Peak with a scale in cents
+    TuningIndicatorView *mStroboscopeView;      ///< Drifting rainbows
 };
 
 #endif // TUNINGINDICATORGROUPBOX_H

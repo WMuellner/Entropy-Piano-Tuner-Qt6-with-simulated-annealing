@@ -531,6 +531,26 @@
         <translation>从左侧的琴键基频开始显示频谱，其后依次为带编号的泛音。</translation>
     </message>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="234"/>
+        <source>Curve</source>
+        <translation>曲线</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="235"/>
+        <source>Show or hide the tuning curve during tuning.</source>
+        <translation>在调律时显示或隐藏调律曲线。</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Stroboscope</source>
+        <translation>频闪仪</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="248"/>
+        <source>Show or hide the stroboscope. You can also press the space key or touch the tuning indicator.</source>
+        <translation>显示或隐藏频闪仪。也可以按空格键或触摸调律指示器。</translation>
+    </message>
+    <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
@@ -784,6 +804,31 @@
         <location filename="../app/mainwindow/mainwindow.cpp" line="492"/>
         <source>Signal analysis failed</source>
         <translation>信号分析失败</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: signal analysis failed</source>
+        <translation>未保存：信号分析失败</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Please play the key again.</source>
+        <translation>请重新弹奏该键。</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but no key is selected</source>
+        <translation>未保存：检测到 %1，但未选择任何键</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but %2 is selected</source>
+        <translation>未保存：检测到 %1，但当前选择的是 %2</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>To record %1, select it on the screen first and play it again.</source>
+        <translation>要录制 %1，请先在屏幕上选择该键，然后重新弹奏。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="524"/>
@@ -1236,19 +1281,29 @@
     </message>
 </context>
 <context>
-    <name>TuningIndicatorGroupBox</name>
-    <message>
-        <location filename="../app/mainwindow/tuningindicatorgroupbox.cpp" line="27"/>
-        <source>Tuning</source>
-        <translation>调律</translation>
-    </message>
-</context>
-<context>
     <name>TuningIndicatorView</name>
     <message>
         <location filename="../app/drawers/tuningindicatorview.cpp" line="46"/>
-        <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation>这是调律指示器。轻触此区域，可以在频谱和频闪模式之间切换。在频谱模式下，把波峰带到窗口中心为最佳调整。当一次调整几条弦的同度时，会出现几个波峰，它们都应该调整到中心位置。在频闪模式下会显示数条移动的彩虹条纹。每条条纹代表一个谐音。当彩虹条静止时得到单弦的最优调整。</translation>
+        <source>This display shows how far the string is away from its target in cents. Bring the peak to the center for optimal tuning. If several strings are tuned at once, several peaks may appear. The magenta line marks the overpull. Touch this field to show or hide the stroboscope.</source>
+        <translation>此显示以音分表示琴弦与目标值的差距。将峰值移到中央即可获得最佳调律。同时调多根弦时，可能会出现多个峰值。洋红色线表示过拉量。触摸此区域可显示或隐藏频闪仪。</translation>
+    </message>
+    <message>
+        <location filename="../app/drawers/tuningindicatorview.cpp" line="50"/>
+        <source>This is the stroboscope. Each stripe represents a partial. The string is in tune when the rainbows come to a halt. If they drift to the left the string is too low, if they drift to the right it is too high. If the string is far out of tune, the upper stripes may seem to move in the wrong direction. Touch this field to hide the stroboscope.</source>
+        <translation>这是频闪仪。每条彩带代表一个分音。彩虹停止移动时，琴弦即已调准。向左移动表示琴弦偏低，向右移动表示偏高。如果琴弦严重走音，上方的彩带可能看起来朝错误的方向移动。触摸此区域可隐藏频闪仪。</translation>
+    </message>
+</context>
+<context>
+    <name>TuningReadout</name>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="74"/>
+        <source>Selected key and its deviation from the target in cents and Hz. The arrow shows whether the string has to be raised or lowered. The overpull is taken into account.</source>
+        <translation>所选琴键及其与目标值的偏差（音分和 Hz）。箭头表示琴弦需要调高还是调低。已考虑过拉量。</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="183"/>
+        <source>cent</source>
+        <translation>音分</translation>
     </message>
 </context>
 <context>

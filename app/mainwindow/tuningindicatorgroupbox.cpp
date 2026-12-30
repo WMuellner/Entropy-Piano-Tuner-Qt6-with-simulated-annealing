@@ -18,18 +18,34 @@
  *****************************************************************************/
 
 #include "tuningindicatorgroupbox.h"
-#include <QHBoxLayout>
 
+#include <QHBoxLayout>
+#include <QVBoxLayout>
+
+#include "tuningreadout.h"
 
 TuningIndicatorGroupBox::TuningIndicatorGroupBox(QWidget *parent) :
-    DisplaySizeDependingGroupBox(parent, new QHBoxLayout, toFlag(MODE_TUNING))
+    QWidget(parent)
 {
-    setTitle(tr("Tuning"));
-    setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
+    setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
-    QHBoxLayout *mainLayout = qobject_cast<QHBoxLayout*>(mMainWidgetContainer->layout());
+    QHBoxLayout *mainLayout = new QHBoxLayout(this);
+    mainLayout->setContentsMargins(0, 0, 0, 0);
+    mainLayout->addWidget(new TuningReadout(this), 1);
 
-    graph = new TuningIndicatorView(this);
-    mainLayout->addWidget(graph);
+    QVBoxLayout *displayLayout = new QVBoxLayout;
+    mainLayout->addLayout(displayLayout, 5);
+
+    mSpectralView = new TuningIndicatorView(this, TuningIndicatorView::DISPLAY_SPECTRAL);
+    displayLayout->addWidget(mSpectralView, 4);
+    mStroboscopeView = new TuningIndicatorView(this, TuningIndicatorView::DISPLAY_STROBOSCOPE);
+    displayLayout->addWidget(mStroboscopeView, 5);
+
+    connect(mSpectralView, &TuningIndicatorView::clicked, this, &TuningIndicatorGroupBox::clicked);
+    connect(mStroboscopeView, &TuningIndicatorView::clicked, this, &TuningIndicatorGroupBox::clicked);
 }
 
+void TuningIndicatorGroupBox::setStroboscopeVisible(bool visible)
+{
+    mStroboscopeView->setVisible(visible);
+}

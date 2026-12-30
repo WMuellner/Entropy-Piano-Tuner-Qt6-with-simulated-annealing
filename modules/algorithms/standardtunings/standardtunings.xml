@@ -13,16 +13,16 @@
         <string lang="zh">标准调律</string>
     </name>
     <description>
-        <string>This algorithm computes classical tunings directly from the measured inharmonicity, without entropy and without random numbers. Choose how far the octaves are stretched and how the twelve notes are distributed within the octave (temperament). Keys that were not recorded are estimated.</string>
-        <string lang="de">Dieser Algorithmus berechnet klassische Stimmungen direkt aus der gemessenen Inharmonizität, ohne Entropie und ohne Zufall. Wählen Sie, wie weit die Oktaven gespreizt und wie die zwölf Töne innerhalb der Oktave verteilt werden (Temperierung). Nicht aufgenommene Tasten werden geschätzt.</string>
-        <string lang="es">Este algoritmo calcula afinaciones clásicas directamente a partir de la inarmonicidad medida, sin entropía y sin números aleatorios. Elija cuánto se ensanchan las octavas y cómo se reparten las doce notas dentro de la octava (temperamento). Las teclas no grabadas se estiman.</string>
-        <string lang="fr">Cet algorithme calcule des accords classiques directement à partir de l'inharmonicité mesurée, sans entropie et sans nombres aléatoires. Choisissez l'élargissement des octaves et la répartition des douze notes dans l'octave (tempérament). Les touches non enregistrées sont estimées.</string>
-        <string lang="it">Questo algoritmo calcola accordature classiche direttamente dall'inarmonicità misurata, senza entropia e senza numeri casuali. Scegliere quanto allargare le ottave e come distribuire le dodici note nell'ottava (temperamento). I tasti non registrati vengono stimati.</string>
-        <string lang="ko">이 알고리즘은 엔트로피나 난수를 사용하지 않고 측정된 비조화성에서 고전적인 조율을 직접 계산합니다. 옥타브를 얼마나 넓힐지와 옥타브 안에서 열두 음을 어떻게 배분할지(음률)를 선택하십시오. 녹음하지 않은 건반은 추정합니다.</string>
-        <string lang="pl">Ten algorytm oblicza klasyczne stroje bezpośrednio ze zmierzonej nieharmoniczności, bez entropii i bez liczb losowych. Wybierz, jak bardzo rozciągnąć oktawy i jak rozłożyć dwanaście dźwięków w oktawie (temperacja). Nienagrane klawisze są szacowane.</string>
-        <string lang="pt">Este algoritmo calcula afinações clássicas diretamente a partir da inarmonicidade medida, sem entropia e sem números aleatórios. Escolha quanto as oitavas são alargadas e como as doze notas são distribuídas dentro da oitava (temperamento). As teclas não gravadas são estimadas.</string>
-        <string lang="ru">Этот алгоритм вычисляет классические настройки непосредственно по измеренной негармоничности, без энтропии и без случайных чисел. Выберите, насколько расширять октавы и как распределить двенадцать звуков внутри октавы (темперация). Незаписанные клавиши оцениваются.</string>
-        <string lang="zh">本算法直接根据测得的非谐性计算经典调律，不使用熵，也不使用随机数。请选择八度的伸展程度以及十二个音在八度内的分布方式（律制）。未录音的琴键采用估算值。</string>
+        <string>This algorithm computes classical tunings directly from the measured inharmonicity, without entropy and without random numbers. Choose how far the octaves are stretched and how the twelve notes are distributed within the octave (temperament). Keys that were not recorded are estimated. The entropy is shown for comparison only.</string>
+        <string lang="de">Dieser Algorithmus berechnet klassische Stimmungen direkt aus der gemessenen Inharmonizität, ohne Entropie und ohne Zufall. Wählen Sie, wie weit die Oktaven gespreizt und wie die zwölf Töne innerhalb der Oktave verteilt werden (Temperierung). Nicht aufgenommene Tasten werden geschätzt. Die Entropie wird nur zum Vergleich angezeigt.</string>
+        <string lang="es">Este algoritmo calcula afinaciones clásicas directamente a partir de la inarmonicidad medida, sin entropía y sin números aleatorios. Elija cuánto se ensanchan las octavas y cómo se reparten las doce notas dentro de la octava (temperamento). Las teclas no grabadas se estiman. La entropía se muestra solo como comparación.</string>
+        <string lang="fr">Cet algorithme calcule des accords classiques directement à partir de l'inharmonicité mesurée, sans entropie et sans nombres aléatoires. Choisissez l'élargissement des octaves et la répartition des douze notes dans l'octave (tempérament). Les touches non enregistrées sont estimées. L'entropie est affichée uniquement à titre de comparaison.</string>
+        <string lang="it">Questo algoritmo calcola accordature classiche direttamente dall'inarmonicità misurata, senza entropia e senza numeri casuali. Scegliere quanto allargare le ottave e come distribuire le dodici note nell'ottava (temperamento). I tasti non registrati vengono stimati. L'entropia viene mostrata solo per confronto.</string>
+        <string lang="ko">이 알고리즘은 엔트로피나 난수를 사용하지 않고 측정된 비조화성에서 고전적인 조율을 직접 계산합니다. 옥타브를 얼마나 넓힐지와 옥타브 안에서 열두 음을 어떻게 배분할지(음률)를 선택하십시오. 녹음하지 않은 건반은 추정합니다. 엔트로피는 비교용으로만 표시됩니다.</string>
+        <string lang="pl">Ten algorytm oblicza klasyczne stroje bezpośrednio ze zmierzonej nieharmoniczności, bez entropii i bez liczb losowych. Wybierz, jak bardzo rozciągnąć oktawy i jak rozłożyć dwanaście dźwięków w oktawie (temperacja). Nienagrane klawisze są szacowane. Entropia jest wyświetlana tylko dla porównania.</string>
+        <string lang="pt">Este algoritmo calcula afinações clássicas diretamente a partir da inarmonicidade medida, sem entropia e sem números aleatórios. Escolha quanto as oitavas são alargadas e como as doze notas são distribuídas dentro da oitava (temperamento). As teclas não gravadas são estimadas. A entropia é mostrada apenas para comparação.</string>
+        <string lang="ru">Этот алгоритм вычисляет классические настройки непосредственно по измеренной негармоничности, без энтропии и без случайных чисел. Выберите, насколько расширять октавы и как распределить двенадцать звуков внутри октавы (темперация). Незаписанные клавиши оцениваются. Энтропия показывается только для сравнения.</string>
+        <string lang="zh">本算法直接根据测得的非谐性计算经典调律，不使用熵，也不使用随机数。请选择八度的伸展程度以及十二个音在八度内的分布方式（律制）。未录音的琴键采用估算值。熵仅供比较。</string>
     </description>
     <param id="stretch" type="list" default="register">
         <label>
@@ -297,6 +297,33 @@
             <string lang="pt">As teclas restantes. Sua inarmonicidade é estimada a partir das teclas medidas. A soma dos dois números é o número de teclas do piano.</string>
             <string lang="ru">Остальные клавиши. Их негармоничность оценивается по измеренным. Сумма обоих чисел равна числу клавиш инструмента.</string>
             <string lang="zh">其余琴键。其非谐性根据已测量的琴键估算。两个数字之和即为钢琴的琴键总数。</string>
+        </description>
+    </param>
+
+    <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="5" fixedDecimals="true" readOnly="true" updateInterval="300">
+        <label>
+            <string>Entropy</string>
+            <string lang="de">Entropie</string>
+            <string lang="es">Entropía</string>
+            <string lang="fr">Entropie</string>
+            <string lang="it">Entropia</string>
+            <string lang="ko">엔트로피</string>
+            <string lang="pl">Entropia</string>
+            <string lang="pt">Entropia</string>
+            <string lang="ru">Энтропия</string>
+            <string lang="zh">熵</string>
+        </label>
+        <description>
+            <string>Entropy of this tuning, computed from the recorded spectra in the same way as in the algorithms that minimize the entropy. The values can therefore be compared for the same recording. It is only displayed and does not change the curve. 0 means: not computed. This requires that all keys are recorded.</string>
+            <string lang="de">Entropie dieser Stimmung, aus den aufgenommenen Spektren genauso berechnet wie bei den Algorithmen, die die Entropie minimieren. Bei derselben Aufnahme sind die Werte daher vergleichbar. Sie wird nur angezeigt und ändert die Kurve nicht. 0 bedeutet: nicht berechnet. Voraussetzung ist, dass alle Tasten aufgenommen sind.</string>
+            <string lang="es">Entropía de esta afinación, calculada a partir de los espectros grabados igual que en los algoritmos que minimizan la entropía. Por eso los valores son comparables para la misma grabación. Solo se muestra y no cambia la curva. 0 significa que no se ha calculado. Para ello deben estar grabadas todas las teclas.</string>
+            <string lang="fr">Entropie de cet accord, calculée à partir des spectres enregistrés de la même manière que dans les algorithmes qui minimisent l'entropie. Les valeurs sont donc comparables pour un même enregistrement. Elle est seulement affichée et ne modifie pas la courbe. 0 signifie : non calculée. Toutes les touches doivent être enregistrées.</string>
+            <string lang="it">Entropia di questa accordatura, calcolata dagli spettri registrati come negli algoritmi che minimizzano l'entropia. Per la stessa registrazione i valori sono quindi confrontabili. Viene solo mostrata e non modifica la curva. 0 significa: non calcolata. È necessario che tutti i tasti siano registrati.</string>
+            <string lang="ko">이 조율의 엔트로피입니다. 엔트로피를 최소화하는 알고리즘과 같은 방법으로 녹음된 스펙트럼에서 계산하므로 같은 녹음이면 값을 비교할 수 있습니다. 표시만 될 뿐 곡선을 바꾸지 않습니다. 0은 계산되지 않았음을 뜻합니다. 모든 건반이 녹음되어 있어야 합니다.</string>
+            <string lang="pl">Entropia tego stroju, obliczona z nagranych widm tak samo jak w algorytmach minimalizujących entropię. Dlatego dla tego samego nagrania wartości można porównywać. Jest tylko wyświetlana i nie zmienia krzywej. 0 oznacza: nie obliczono. Wymaga to nagrania wszystkich klawiszy.</string>
+            <string lang="pt">Entropia desta afinação, calculada a partir dos espectros gravados da mesma forma que nos algoritmos que minimizam a entropia. Por isso os valores são comparáveis para a mesma gravação. Ela é apenas exibida e não altera a curva. 0 significa: não calculada. Para isso, todas as teclas devem estar gravadas.</string>
+            <string lang="ru">Энтропия этой настройки, вычисленная по записанным спектрам так же, как в алгоритмах, минимизирующих энтропию. Поэтому для одной и той же записи значения можно сравнивать. Она только отображается и не меняет кривую. 0 означает: не вычислена. Для этого должны быть записаны все клавиши.</string>
+            <string lang="zh">此调律的熵，由录音频谱计算得出，方法与最小化熵的算法相同，因此对同一录音，数值可以相互比较。该值仅供显示，不会改变曲线。0 表示未计算。计算需要所有琴键都已录音。</string>
         </description>
     </param>
 

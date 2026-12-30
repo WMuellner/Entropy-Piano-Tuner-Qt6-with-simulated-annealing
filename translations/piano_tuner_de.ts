@@ -527,6 +527,26 @@
         <translation>Zeigt das Spektrum so, dass die Grundfrequenz der Taste links beginnt und die nummerierten Obertöne nach rechts folgen.</translation>
     </message>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="234"/>
+        <source>Curve</source>
+        <translation>Kurve</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="235"/>
+        <source>Show or hide the tuning curve during tuning.</source>
+        <translation>Blendet die Stimmkurve beim Stimmen ein oder aus.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Stroboscope</source>
+        <translation>Stroboskop</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="248"/>
+        <source>Show or hide the stroboscope. You can also press the space key or touch the tuning indicator.</source>
+        <translation>Blendet das Stroboskop ein oder aus. Das geht auch mit der Leertaste oder durch Berühren der Stimmanzeige.</translation>
+    </message>
+    <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
@@ -775,6 +795,31 @@
         <location filename="../app/mainwindow/mainwindow.cpp" line="492"/>
         <source>Signal analysis failed</source>
         <translation>Signalanalyse fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: signal analysis failed</source>
+        <translation>Nicht gespeichert: Signalanalyse fehlgeschlagen</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Please play the key again.</source>
+        <translation>Bitte die Taste noch einmal spielen.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but no key is selected</source>
+        <translation>Nicht gespeichert: %1 erkannt, aber keine Taste ausgewählt</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but %2 is selected</source>
+        <translation>Nicht gespeichert: %1 erkannt, aber %2 ausgewählt</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>To record %1, select it on the screen first and play it again.</source>
+        <translation>Um %1 aufzunehmen, die Taste zuerst am Bildschirm auswählen und noch einmal spielen.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="524"/>
@@ -1221,19 +1266,29 @@
     </message>
 </context>
 <context>
-    <name>TuningIndicatorGroupBox</name>
-    <message>
-        <location filename="../app/mainwindow/tuningindicatorgroupbox.cpp" line="27"/>
-        <source>Tuning</source>
-        <translation>Stimmen</translation>
-    </message>
-</context>
-<context>
     <name>TuningIndicatorView</name>
     <message>
         <location filename="../app/drawers/tuningindicatorview.cpp" line="46"/>
-        <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation>Dies ist das Stimmgerät. Berühren Sie dieses Feld um zwischen einem spektralen oder stroboskopischen Modus zu wechseln. Im spektralen Modus sollten Sie für eine optimale Stimmung den Peak in die Mitte des Fensters verschieben. Wenn Sie mehrere unisone Saiten gleichzeitig stimmen, können mehrere Peaks erscheinen. All diese müssen gestimmt werden, indem sie ins Zentrum geschoben werden. Im stroboskopischen Modus erscheinen verschiedene Streifen von wandernden Regenbögen. Diese Streifen repräsentieren die Obertöne. Zur optimalen Stimmung von einzelnen Saiten müssen die Regenbögen zum Stehen kommen.</translation>
+        <source>This display shows how far the string is away from its target in cents. Bring the peak to the center for optimal tuning. If several strings are tuned at once, several peaks may appear. The magenta line marks the overpull. Touch this field to show or hide the stroboscope.</source>
+        <translation>Diese Anzeige zeigt in Cent, wie weit die Saite von ihrem Sollwert entfernt ist. Bringen Sie die Spitze für eine optimale Stimmung in die Mitte. Werden mehrere Saiten gleichzeitig gestimmt, können mehrere Spitzen erscheinen. Die magentafarbene Linie markiert das Überziehen. Berühren Sie dieses Feld, um das Stroboskop ein- oder auszublenden.</translation>
+    </message>
+    <message>
+        <location filename="../app/drawers/tuningindicatorview.cpp" line="50"/>
+        <source>This is the stroboscope. Each stripe represents a partial. The string is in tune when the rainbows come to a halt. If they drift to the left the string is too low, if they drift to the right it is too high. If the string is far out of tune, the upper stripes may seem to move in the wrong direction. Touch this field to hide the stroboscope.</source>
+        <translation>Dies ist das Stroboskop. Jeder Streifen steht für einen Teilton. Die Saite ist gestimmt, wenn die Regenbögen zum Stehen kommen. Wandern sie nach links, ist die Saite zu tief, wandern sie nach rechts, ist sie zu hoch. Ist die Saite stark verstimmt, können sich die oberen Streifen scheinbar in die falsche Richtung bewegen. Berühren Sie dieses Feld, um das Stroboskop auszublenden.</translation>
+    </message>
+</context>
+<context>
+    <name>TuningReadout</name>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="74"/>
+        <source>Selected key and its deviation from the target in cents and Hz. The arrow shows whether the string has to be raised or lowered. The overpull is taken into account.</source>
+        <translation>Ausgewählte Taste und ihre Abweichung vom Sollwert in Cent und Hz. Der Pfeil zeigt, ob die Saite höher oder tiefer gestimmt werden muss. Das Überziehen ist berücksichtigt.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="183"/>
+        <source>cent</source>
+        <translation>Cent</translation>
     </message>
 </context>
 <context>

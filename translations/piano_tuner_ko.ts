@@ -529,6 +529,26 @@
         <translation>건반의 기본 주파수를 왼쪽에 두고 번호가 매겨진 배음을 오른쪽으로 표시합니다.</translation>
     </message>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="234"/>
+        <source>Curve</source>
+        <translation>곡선</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="235"/>
+        <source>Show or hide the tuning curve during tuning.</source>
+        <translation>튜닝 중에 튜닝 곡선을 표시하거나 숨깁니다.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Stroboscope</source>
+        <translation>스트로보스코프</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="248"/>
+        <source>Show or hide the stroboscope. You can also press the space key or touch the tuning indicator.</source>
+        <translation>스트로보스코프를 표시하거나 숨깁니다. 스페이스 키를 누르거나 튜닝 표시기를 터치해도 됩니다.</translation>
+    </message>
+    <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
@@ -789,6 +809,31 @@
         <location filename="../app/mainwindow/mainwindow.cpp" line="492"/>
         <source>Signal analysis failed</source>
         <translation>신호 분석 실패</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: signal analysis failed</source>
+        <translation>저장되지 않음: 신호 분석 실패</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Please play the key again.</source>
+        <translation>건반을 다시 눌러 주세요.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but no key is selected</source>
+        <translation>저장되지 않음: %1이(가) 감지되었지만 선택된 건반이 없습니다</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but %2 is selected</source>
+        <translation>저장되지 않음: %1이(가) 감지되었지만 %2이(가) 선택되어 있습니다</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>To record %1, select it on the screen first and play it again.</source>
+        <translation>%1을(를) 녹음하려면 먼저 화면에서 선택한 다음 다시 연주하세요.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="524"/>
@@ -1219,19 +1264,29 @@
     </message>
 </context>
 <context>
-    <name>TuningIndicatorGroupBox</name>
-    <message>
-        <location filename="../app/mainwindow/tuningindicatorgroupbox.cpp" line="27"/>
-        <source>Tuning</source>
-        <translation>튜닝</translation>
-    </message>
-</context>
-<context>
     <name>TuningIndicatorView</name>
     <message>
         <location filename="../app/drawers/tuningindicatorview.cpp" line="46"/>
-        <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation>이것은 튜닝 표시기입니다. 이 영역을 터치하면 스펙트럼 모드와 스트로보스코프 모드가 전환됩니다. 스펙트럼 모드에서는 봉우리를 창의 중앙에 맞추면 최적으로 조율됩니다. 유니즌의 여러 현을 동시에 조율하면 여러 개의 봉우리가 나타날 수 있으며, 모두 중앙에 맞추어야 합니다. 스트로보스코프 모드에서는 움직이는 무지개 줄무늬가 여러 개 표시됩니다. 각 줄무늬는 부분음을 나타냅니다. 무지개가 멈추면 한 현이 최적으로 조율된 것입니다.</translation>
+        <source>This display shows how far the string is away from its target in cents. Bring the peak to the center for optimal tuning. If several strings are tuned at once, several peaks may appear. The magenta line marks the overpull. Touch this field to show or hide the stroboscope.</source>
+        <translation>이 화면은 현이 목표값에서 얼마나 벗어나 있는지 센트 단위로 보여줍니다. 최적의 튜닝을 위해 피크를 중앙으로 옮기십시오. 여러 현을 동시에 튜닝하면 여러 피크가 나타날 수 있습니다. 자홍색 선은 오버풀을 나타냅니다. 스트로보스코프를 표시하거나 숨기려면 이 영역을 터치하십시오.</translation>
+    </message>
+    <message>
+        <location filename="../app/drawers/tuningindicatorview.cpp" line="50"/>
+        <source>This is the stroboscope. Each stripe represents a partial. The string is in tune when the rainbows come to a halt. If they drift to the left the string is too low, if they drift to the right it is too high. If the string is far out of tune, the upper stripes may seem to move in the wrong direction. Touch this field to hide the stroboscope.</source>
+        <translation>스트로보스코프입니다. 각 줄무늬는 하나의 부분음을 나타냅니다. 무지개가 멈추면 현이 맞춰진 것입니다. 왼쪽으로 움직이면 현이 너무 낮고, 오른쪽으로 움직이면 너무 높습니다. 현이 크게 어긋나 있으면 위쪽 줄무늬가 잘못된 방향으로 움직이는 것처럼 보일 수 있습니다. 스트로보스코프를 숨기려면 이 영역을 터치하십시오.</translation>
+    </message>
+</context>
+<context>
+    <name>TuningReadout</name>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="74"/>
+        <source>Selected key and its deviation from the target in cents and Hz. The arrow shows whether the string has to be raised or lowered. The overpull is taken into account.</source>
+        <translation>선택한 건반과 목표값과의 차이를 센트와 Hz로 표시합니다. 화살표는 현을 올려야 하는지 내려야 하는지 보여줍니다. 오버풀이 반영되어 있습니다.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="183"/>
+        <source>cent</source>
+        <translation>센트</translation>
     </message>
 </context>
 <context>

@@ -526,6 +526,26 @@ Please check my translation, not shure of this one</translatorcomment>
         <translation>Affiche le spectre en commençant à gauche par la fréquence fondamentale de la touche, suivie de ses harmoniques numérotées.</translation>
     </message>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="234"/>
+        <source>Curve</source>
+        <translation>Courbe</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="235"/>
+        <source>Show or hide the tuning curve during tuning.</source>
+        <translation>Affiche ou masque la courbe d&apos;accordage pendant l&apos;accordage.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Stroboscope</source>
+        <translation>Stroboscope</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="248"/>
+        <source>Show or hide the stroboscope. You can also press the space key or touch the tuning indicator.</source>
+        <translation>Affiche ou masque le stroboscope. Vous pouvez aussi appuyer sur la barre d&apos;espace ou toucher l&apos;indicateur d&apos;accordage.</translation>
+    </message>
+    <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
@@ -774,6 +794,31 @@ Please check my translation, not shure of this one</translatorcomment>
         <location filename="../app/mainwindow/mainwindow.cpp" line="492"/>
         <source>Signal analysis failed</source>
         <translation>Échec de l&apos;analyse du signal</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: signal analysis failed</source>
+        <translation>Non enregistré : échec de l&apos;analyse du signal</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Please play the key again.</source>
+        <translation>Veuillez rejouer la touche.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but no key is selected</source>
+        <translation>Non enregistré : %1 détectée, mais aucune touche n&apos;est sélectionnée</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but %2 is selected</source>
+        <translation>Non enregistré : %1 détectée, mais %2 est sélectionnée</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>To record %1, select it on the screen first and play it again.</source>
+        <translation>Pour enregistrer %1, sélectionnez-la d&apos;abord à l&apos;écran, puis rejouez-la.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="524"/>
@@ -1222,19 +1267,29 @@ Please check the translation.</translatorcomment>
     </message>
 </context>
 <context>
-    <name>TuningIndicatorGroupBox</name>
-    <message>
-        <location filename="../app/mainwindow/tuningindicatorgroupbox.cpp" line="27"/>
-        <source>Tuning</source>
-        <translation>Accordage</translation>
-    </message>
-</context>
-<context>
     <name>TuningIndicatorView</name>
     <message>
         <location filename="../app/drawers/tuningindicatorview.cpp" line="46"/>
-        <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation>Ceci est l&apos;indicateur d&apos;accordage. Touchez ce champ pour basculer entre le mode spectral et le mode stroboscopique. En mode spectral, amenez le pic au centre de la fenêtre pour un accordage optimal. Si vous accordez plusieurs cordes d&apos;un unisson à la fois, plusieurs pics peuvent apparaître et tous doivent être amenés au centre. En mode stroboscopique, plusieurs bandes d&apos;arcs-en-ciel en mouvement sont affichées. Les bandes représentent les partiels. L&apos;accordage optimal d&apos;une corde seule est atteint lorsque les arcs-en-ciel s&apos;immobilisent.</translation>
+        <source>This display shows how far the string is away from its target in cents. Bring the peak to the center for optimal tuning. If several strings are tuned at once, several peaks may appear. The magenta line marks the overpull. Touch this field to show or hide the stroboscope.</source>
+        <translation>Cet affichage montre en cents l&apos;écart entre la corde et sa valeur cible. Amenez le pic au centre pour un accordage optimal. Si plusieurs cordes sont accordées en même temps, plusieurs pics peuvent apparaître. La ligne magenta indique la surtension. Touchez ce champ pour afficher ou masquer le stroboscope.</translation>
+    </message>
+    <message>
+        <location filename="../app/drawers/tuningindicatorview.cpp" line="50"/>
+        <source>This is the stroboscope. Each stripe represents a partial. The string is in tune when the rainbows come to a halt. If they drift to the left the string is too low, if they drift to the right it is too high. If the string is far out of tune, the upper stripes may seem to move in the wrong direction. Touch this field to hide the stroboscope.</source>
+        <translation>Ceci est le stroboscope. Chaque bande représente un partiel. La corde est accordée lorsque les arcs-en-ciel s&apos;arrêtent. S&apos;ils se déplacent vers la gauche, la corde est trop basse ; s&apos;ils se déplacent vers la droite, elle est trop haute. Si la corde est très désaccordée, les bandes supérieures peuvent sembler se déplacer dans le mauvais sens. Touchez ce champ pour masquer le stroboscope.</translation>
+    </message>
+</context>
+<context>
+    <name>TuningReadout</name>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="74"/>
+        <source>Selected key and its deviation from the target in cents and Hz. The arrow shows whether the string has to be raised or lowered. The overpull is taken into account.</source>
+        <translation>Touche sélectionnée et son écart par rapport à la valeur cible en cents et en Hz. La flèche indique si la corde doit être montée ou descendue. La surtension est prise en compte.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="183"/>
+        <source>cent</source>
+        <translation>cents</translation>
     </message>
 </context>
 <context>

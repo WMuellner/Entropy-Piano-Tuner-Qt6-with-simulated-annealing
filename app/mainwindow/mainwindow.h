@@ -43,6 +43,8 @@
 #include "progressdisplay.h"
 
 class KeyboardGraphicsView;
+class MessageSignalAnalysis;
+class RecordingHint;
 
 namespace Ui {
 class MainWindow;
@@ -134,6 +136,21 @@ private:
     void updateNoteName(int key);
 
     ///////////////////////////////////////////////////////////////////////////////
+    /// \brief Arrange the graphs in the middle of the window
+    /// \param mode : The operation mode
+    ///
+    /// The tuning mode shows the large tuning indicator instead of the spectrum.
+    /// The heights are remembered separately for both arrangements.
+    ///////////////////////////////////////////////////////////////////////////////
+    void updateGraphs(OperationMode mode);
+
+    /// Remember the heights of those graphs which are visible at the moment
+    void rememberGraphHeights();
+
+    /// Tell the user in large letters why the last recording was not saved
+    void showRecordingHint(const MessageSignalAnalysis &message);
+
+    ///////////////////////////////////////////////////////////////////////////////
     /// \brief Update the frequency label
     /// \param key : The key index.
     ///
@@ -183,6 +200,13 @@ private:
     /// Pointer to the TuningIndicatorGroupBox
     TuningIndicatorGroupBox *mTuningIndicatorGroup = nullptr;
 
+    QToolButton *mOvertoneButton = nullptr;         ///< Overtone view of the spectrum, not used for tuning
+    QToolButton *mTuningCurveButton = nullptr;      ///< Show the tuning curve during tuning
+    QToolButton *mStroboscopeButton = nullptr;      ///< Show the stroboscope during tuning
+    bool mTuningArrangement = false;                ///< The graphs are arranged for tuning
+    QList<int> mGraphHeights;                       ///< Heights of tuning curve and spectrum
+    QList<int> mTuningHeights;                      ///< Heights of tuning curve and tuning indicator
+
     /// Pointer to the VolumeControlGroupBox
     VolumeControlGroupBox *mVolumeControlGroup = nullptr;
 
@@ -190,6 +214,7 @@ private:
 
     /// Progress display on the lower right side
     ProgressDisplay *mProgressDisplay = nullptr;
+    RecordingHint *mRecordingHint = nullptr;    ///< message if a recording was not saved
 
     QToolBar *mFileToolBar = nullptr;
 

@@ -35,7 +35,8 @@
 /// \brief Class for the Qt implementation of the tuning indicator
 ///
 /// It forwards the drawings of the TuningIndicatorDrawer to a
-/// AutoScaledToKeyboardGraphicsView.
+/// StroboscopicViewAdapterForQt. Each instance shows either the spectral
+/// or the stroboscopic display.
 ///////////////////////////////////////////////////////////////////////////////
 
 class TuningIndicatorView : public StroboscopicViewAdapterForQt,
@@ -46,8 +47,11 @@ class TuningIndicatorView : public StroboscopicViewAdapterForQt,
     Q_OBJECT
 
 public:
-    TuningIndicatorView (QWidget *parent);
+    TuningIndicatorView (QWidget *parent, DisplayType type);
     virtual ~TuningIndicatorView() {}      ///< Empty virtual destructor.
+
+signals:
+    void clicked();     ///< The display was clicked or touched
 
 private:
     void mousePressEvent (QMouseEvent *event) override final;

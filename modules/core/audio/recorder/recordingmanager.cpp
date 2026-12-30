@@ -23,11 +23,14 @@
 
 #include "recordingmanager.h"
 
+#include <cmath>
+
 #include "audiorecorder.h"
 #include "stroboscope.h"
 #include "../audiointerface.h"
 
 #include "../../messages/messageprojectfile.h"
+#include "../../messages/messagekeydatachanged.h"
 #include "../../messages/messagekeyselectionchanged.h"
 #include "../../messages/messagemodechanged.h"
 #include "../../messages/messagesignalanalysis.h"
@@ -41,7 +44,8 @@ RecordingManager::RecordingManager  (AudioRecorder *audioRecorder)
    mOperationMode(MODE_IDLE),
    mSelectedKey(nullptr),
    mKeyNumberOfA4(88),
-   mNumberOfSelectedKey(-1)
+   mNumberOfSelectedKey(-1),
+   mStroboscopicOverpull(0)
 {
 }
 
@@ -85,6 +89,8 @@ void RecordingManager::handleMessage(MessagePtr m)
             // Change of the operation mode:
             auto mmc(std::static_pointer_cast<MessageModeChanged>(m));
             mOperationMode = mmc->getMode();
+            // While tuning a string may sound as long as the user likes
+            mAudioRecorder->setLimitedDuration(mOperationMode == MODE_RECORDING);
             switch (mOperationMode)
             {
                 case MODE_TUNING:
@@ -116,6 +122,19 @@ void RecordingManager::handleMessage(MessagePtr m)
             }
             break;
         }
+        case Message::MSG_KEY_DATA_CHANGED:
+        {
+            // The overpull changes while the piano is tuned. Changing the
+            // frequencies restarts the pattern, so ignore tiny differences.
+            if (mOperationMode == MODE_TUNING and mSelectedKey)
+            {
+                auto message(std::static_pointer_cast<MessageKeyDataChanged>(m));
+                if (message->getIndex() == mNumberOfSelectedKey and
+                    fabs(mSelectedKey->getOverpull() - mStroboscopicOverpull) >= 0.1)
+                    updateStroboscopicFrequencies();
+            }
+            break;
+        }
         case Message::MSG_RECORDING_STARTED:
         {
             if (mOperationMode == MODE_TUNING)
@@ -143,7 +162,8 @@ void RecordingManager::handleMessage(MessagePtr m)
 ///
 /// This function transmits a vector of frequencies of the lowest partials
 /// of the selected key to the stroboscope. The function determines how
-/// many partials are shown in the stroboscope.
+/// many partials are shown in the stroboscope. The overpull is included, so
+/// that the stroboscope and the spectral display refer to the same target.
 ///////////////////////////////////////////////////////////////////////////////
 
 void RecordingManager::updateStroboscopicFrequencies()
@@ -154,6 +174,8 @@ void RecordingManager::updateStroboscopicFrequencies()
         const double fc = mSelectedKey->getComputedFrequency();
         const double fr = mSelectedKey->getRecordedFrequency();
         const double cp = mPiano->getConcertPitch();
+        mStroboscopicOverpull = mSelectedKey->getOverpull();
+        const double op = pow(2.0, mStroboscopicOverpull/1200.0);
         if (fc > 0 and fr > 0)
         {
             const Key::PeakListType peaks = mSelectedKey->getPeaks();
@@ -169,8 +191,8 @@ void RecordingManager::updateStroboscopicFrequencies()
                 for (auto &e : peaks)
                 {
                     if (++N > numberOfStroboscopicPartials) break;
-                    // Push partials adjusted by concert pitch
-                    ftab.push_back(e.first*fc/fr*cp/440.0);
+                    // Push partials adjusted by concert pitch and overpull
+                    ftab.push_back(e.first*fc/fr*cp/440.0*op);
                 }
             }
             else // if no peaks are available
@@ -178,7 +200,7 @@ void RecordingManager::updateStroboscopicFrequencies()
                 // Push partials with the expected harmonic spectrum
                 // The computed frequency always refers to A4 = 440 Hz, so convert it to the concert pitch
                 const double B = mPiano->getExpectedInharmonicity (fc);
-                for (int n=1; n<=3; ++n) ftab.push_back(n*fc*cp/440.0*sqrt((1+B*n*n)/(1+B)));
+                for (int n=1; n<=3; ++n) ftab.push_back(n*fc*cp/440.0*op*sqrt((1+B*n*n)/(1+B)));
             }
         }
     }

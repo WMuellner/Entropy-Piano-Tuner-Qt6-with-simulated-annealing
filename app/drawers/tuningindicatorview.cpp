@@ -25,9 +25,6 @@
 
 #include <QMouseEvent>
 
-#include "../core/system/log.h"
-#include "../core/settings.h"
-
 //-----------------------------------------------------------------------------
 //                              Constructor
 //-----------------------------------------------------------------------------
@@ -36,27 +33,34 @@
 /// \brief Constructor to link AutoScaledToKeyboardGraphicsView with
 ///        the TuningIndicatorDrawer
 /// \param parent : The parent widget.
+/// \param type : Spectral or stroboscopic display.
 ///////////////////////////////////////////////////////////////////////////////
 
-TuningIndicatorView::TuningIndicatorView(QWidget *parent)
+TuningIndicatorView::TuningIndicatorView(QWidget *parent, DisplayType type)
     : StroboscopicViewAdapterForQt (parent, this, QRect(0, 0, 200, 200)),
-      TuningIndicatorDrawer(this)
+      TuningIndicatorDrawer(this, type)
 {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    setWhatsThis(tr("This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt."));
-
+    if (type == DISPLAY_SPECTRAL)
+    {
+        setWhatsThis(tr("This display shows how far the string is away from its target in cents. Bring the peak to the center for optimal tuning. If several strings are tuned at once, several peaks may appear. The magenta line marks the overpull. Touch this field to show or hide the stroboscope."));
+    }
+    else
+    {
+        setWhatsThis(tr("This is the stroboscope. Each stripe represents a partial. The string is in tune when the rainbows come to a halt. If they drift to the left the string is too low, if they drift to the right it is too high. If the string is far out of tune, the upper stripes may seem to move in the wrong direction. Touch this field to hide the stroboscope."));
+    }
 }
 
 
 //-----------------------------------------------------------------------------
-//      A mouse click toggles the operation mode of the tuning indicator
+//                 A mouse click shows or hides the stroboscope
 //-----------------------------------------------------------------------------
 
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief Function called when the tuning indicator is clicked or touched.
 ///
-/// By clicking the tuning indicator the EPT toggles between the spectral
-/// and the stroboscopic mode. The modes can also be changed in the settings.
+/// The main window shows or hides the stroboscope upon this signal. This can
+/// also be done by a button in the tool bar, by the space key and in the settings.
 /// \param event : Mouse event that tells us which button has been pressed.
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -64,19 +68,19 @@ void TuningIndicatorView::mousePressEvent(QMouseEvent *event)
 {
     if (event->button() != Qt::NoButton)
     {
-        toggleSpectralAndStroboscopeMode();
+        emit clicked();
     }
 }
 
 
 //-----------------------------------------------------------------------------
-//    double click also toggles the operation mode of the tuning indicator
+//                A double click is treated like a second click
 //-----------------------------------------------------------------------------
 
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief Function called when the tuning indicator is double-clicked.
 ///
-/// For convenience this function toggles the mode like mousePressEvent
+/// For convenience this function acts like mousePressEvent
 /// in the case of a double click. Otherwise, klicking twice would only
 /// toggle once which is might me confusing.
 /// \param event : Mouse event that tells us which button has been pressed.

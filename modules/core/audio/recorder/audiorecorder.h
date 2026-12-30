@@ -44,7 +44,10 @@ public:
     static const double LEVEL_RETRIGGER;            // level for retriggering
     static const double LEVEL_TRIGGER;              // level where rec. starts
     static const double LEVEL_CUTOFF;               // highest allowed level
-    static const double DB_OFF;                     // dB shift for off mark
+    static const double LEVEL_STOP;                 // level where rec. stops
+    static const double DB_NOISE_MARGIN;            // noise below stop level
+    static const int    MIN_RECORDING_SECONDS;      // minimal duration
+    static const int    MAX_RECORDING_SECONDS;      // maximal duration
 
 public:
     AudioRecorder();                 ///< Constructor
@@ -56,11 +59,13 @@ public:
     void cutSilence (PacketType &packet);   // Cut off trailing silence
 
     void resetInputLevelControl();          // Reset level control
-    double getStopLevel() const { return mStopLevel; }
+    double getStopLevel() const { return LEVEL_STOP; }
 
     Stroboscope *getStroboscope() {return &mStroboscope;}
     void setStandby (bool flag) { mStandby = flag; }
     void setWaitingFlag (bool flag) { mWaiting = flag; }
+
+    void setLimitedDuration (bool flag) { mLimitedDuration = flag; }
 
     void setMuted(bool muted);              // Mute the input device
 
@@ -80,14 +85,17 @@ private:
     double mPacketM1;           ///< First intensity moment of a single packet
     double mPacketM2;           ///< Second intensity moment of a single packet
     double mSlidingLevel;       ///< Sliding VU level of the signal
-    double mStopLevel;          ///< Level at which recording stops
     bool   mRecording;          ///< Flag true if recording is on
     bool   mRestartable;        ///< Flag true if start/retriggering possible
     bool   mWaiting;            ///< Wait for the data analysis to be completed
     bool   mStandby;            ///< Standby flag
     int    mPacketCounter;      ///< Counter for the number of packages
 
+    int    mRecordedPackets;    ///< Duration of the recording in packets
+    bool   mLimitedDuration;    ///< Flag if the duration of a recording is limited
+
     std::map <int,double> mIntensityHistogram;      ///< Histogram of intensities
+    std::map <int,double> mNoiseHistogram;          ///< Same, only between recordings
 
     CircularBuffer<PCMDataType> mCurrentPacket;  ///< Local audio buffer
     mutable std::mutex mCurrentPacketMutex;         ///< Buffer access mutexbo
@@ -98,6 +106,7 @@ private:
     double convertLevelToIntensity (double level);              // inverse map VU meter
     void   controlRecordingState(double level);                 // switch recording on/off
     void   automaticControl (double intensity, double level);   // automatic input level control
+    double estimateNoise () const;                              // background noise in dB
 };
 
 

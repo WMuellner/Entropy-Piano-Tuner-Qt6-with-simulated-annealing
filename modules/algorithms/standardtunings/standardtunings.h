@@ -28,6 +28,7 @@
 #include <vector>
 
 #include "core/calculation/algorithmplugin.h"
+#include "core/calculation/entropyalgorithm.h"
 
 // each algorithm has to be in its own namespace to prevent naming conflits
 ALGORITHM_H_START(standardtunings)
@@ -47,17 +48,26 @@ ALGORITHM_H_START(standardtunings)
 ///    given as a deviation from equal temperament with A as reference.
 ///
 /// The result contains no random numbers, so the same recording always gives
-/// the same curve. Only the measured inharmonicity is used, not the spectra.
-/// If keys are missing, their inharmonicity is estimated.
+/// the same curve. The curve depends only on the measured inharmonicity. If keys
+/// are missing, their inharmonicity is estimated.
+///
+/// Afterwards, the entropy of the curve is computed from the recorded spectra. It
+/// is only displayed and has no influence on the curve. The base class provides
+/// the same preprocessing and the same formula as for the algorithms which
+/// minimize the entropy, so the values can be compared.
 ///////////////////////////////////////////////////////////////////////////////
 
-class StandardTunings : public Algorithm
+class StandardTunings : public EntropyAlgorithm
 {
 public:
     StandardTunings(const Piano &piano, const AlgorithmFactoryDescription &description);
 
 protected:
     virtual void algorithmWorkerFunction() override final;
+
+    // Required by the base class, but nothing is searched here
+    virtual void minimizeEntropy () override final {}
+    virtual int  getTolerance (int) override final { return 0; }
 
 private:
     void   estimateInharmonicity ();
@@ -67,6 +77,8 @@ private:
     double intervalStretch (const std::string &method, int keynumber) const;
     std::vector<double> computeStretch (const std::string &method) const;
     std::vector<double> computeTemperament (const std::string &name) const;
+    bool   isEntropyComputable ();
+    double computeEntropy (const std::vector<double> &pitch);
 
     std::vector<double> mInharmonicity;     ///< Smooth inharmonicity B of all keys
     int mNumberOfMeasuredKeys = 0;          ///< Number of keys with a measured B

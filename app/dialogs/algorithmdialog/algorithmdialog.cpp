@@ -335,8 +335,7 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
           le->setValidator(new QDoubleValidator(param.getDoubleMinValue(),
                                                 param.getDoubleMaxValue(),
                                                 prec));
-          le->setText(prec >= 0 ? QString::number(value, 'g', prec)
-                                : QString::number(value));
+          le->setText(AlgorithmDialogParameterUpdateTimer::toText(param, value));
           dataLayout->addWidget(le);
           dataWidget = le;
         }

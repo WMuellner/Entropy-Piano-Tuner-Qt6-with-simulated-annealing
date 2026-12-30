@@ -528,6 +528,26 @@
         <translation>Показывает спектр, начиная слева с основной частоты клавиши, за которой следуют её пронумерованные обертоны.</translation>
     </message>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="234"/>
+        <source>Curve</source>
+        <translation>Кривая</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="235"/>
+        <source>Show or hide the tuning curve during tuning.</source>
+        <translation>Показать или скрыть кривую настройки во время настройки.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Stroboscope</source>
+        <translation>Стробоскоп</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="248"/>
+        <source>Show or hide the stroboscope. You can also press the space key or touch the tuning indicator.</source>
+        <translation>Показать или скрыть стробоскоп. Можно также нажать пробел или коснуться индикатора настройки.</translation>
+    </message>
+    <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
@@ -776,6 +796,31 @@
         <location filename="../app/mainwindow/mainwindow.cpp" line="492"/>
         <source>Signal analysis failed</source>
         <translation>Не удалось выполнить анализ сигнала</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: signal analysis failed</source>
+        <translation>Не сохранено: не удалось выполнить анализ сигнала</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Please play the key again.</source>
+        <translation>Сыграйте эту клавишу ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but no key is selected</source>
+        <translation>Не сохранено: распознана %1, но клавиша не выбрана</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but %2 is selected</source>
+        <translation>Не сохранено: распознана %1, но выбрана %2</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>To record %1, select it on the screen first and play it again.</source>
+        <translation>Чтобы записать %1, сначала выберите эту клавишу на экране и сыграйте её ещё раз.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="524"/>
@@ -1222,19 +1267,29 @@
     </message>
 </context>
 <context>
-    <name>TuningIndicatorGroupBox</name>
-    <message>
-        <location filename="../app/mainwindow/tuningindicatorgroupbox.cpp" line="27"/>
-        <source>Tuning</source>
-        <translation>Настройка</translation>
-    </message>
-</context>
-<context>
     <name>TuningIndicatorView</name>
     <message>
         <location filename="../app/drawers/tuningindicatorview.cpp" line="46"/>
-        <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation>Это индикатор настройки. Коснитесь этого поля, чтобы переключиться между спектральным и стробоскопическим режимами. В спектральном режиме для оптимальной настройки пик нужно привести к центру окна. При одновременной настройке нескольких струн унисона может появиться несколько пиков, и все они должны совпасть с центром. В стробоскопическом режиме показано несколько полос движущейся радуги. Полосы соответствуют обертонам. Оптимальная настройка одной струны достигается, когда радуга останавливается.</translation>
+        <source>This display shows how far the string is away from its target in cents. Bring the peak to the center for optimal tuning. If several strings are tuned at once, several peaks may appear. The magenta line marks the overpull. Touch this field to show or hide the stroboscope.</source>
+        <translation>Этот индикатор показывает в центах, насколько струна отклоняется от целевого значения. Для оптимальной настройки переместите пик в центр. При одновременной настройке нескольких струн может появиться несколько пиков. Пурпурная линия обозначает перетяжку. Коснитесь этого поля, чтобы показать или скрыть стробоскоп.</translation>
+    </message>
+    <message>
+        <location filename="../app/drawers/tuningindicatorview.cpp" line="50"/>
+        <source>This is the stroboscope. Each stripe represents a partial. The string is in tune when the rainbows come to a halt. If they drift to the left the string is too low, if they drift to the right it is too high. If the string is far out of tune, the upper stripes may seem to move in the wrong direction. Touch this field to hide the stroboscope.</source>
+        <translation>Это стробоскоп. Каждая полоса соответствует одному частичному тону. Струна настроена, когда радуги останавливаются. Если они движутся влево, струна звучит слишком низко, если вправо, то слишком высоко. Если струна сильно расстроена, может казаться, что верхние полосы движутся в неправильном направлении. Коснитесь этого поля, чтобы скрыть стробоскоп.</translation>
+    </message>
+</context>
+<context>
+    <name>TuningReadout</name>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="74"/>
+        <source>Selected key and its deviation from the target in cents and Hz. The arrow shows whether the string has to be raised or lowered. The overpull is taken into account.</source>
+        <translation>Выбранная клавиша и её отклонение от целевого значения в центах и Гц. Стрелка показывает, нужно ли повысить или понизить струну. Перетяжка учитывается.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="183"/>
+        <source>cent</source>
+        <translation>цент</translation>
     </message>
 </context>
 <context>

@@ -28,6 +28,7 @@ AlgorithmParameterDescription::AlgorithmParameterDescription() :
     mDoubleMinValue(std::numeric_limits<double>::min()),
     mDoubleMaxValue(std::numeric_limits<double>::max()),
     mDoublePrecision(0),
+    mFixedDecimals(false),
     mIntDefaultValue(0),
     mIntMinValue(std::numeric_limits<int>::min()),
     mIntMaxValue(std::numeric_limits<int>::max()),

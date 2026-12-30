@@ -108,6 +108,8 @@ void StroboscopicViewAdapterForQt::drawStroboscope (const ComplexVector &data)
     {
         clear();
         mStroboscopeItem = new QGraphicsPixmapItem;
+        // the pixmap is enlarged a lot, avoid visible steps between the colors
+        mStroboscopeItem->setTransformationMode(Qt::SmoothTransformation);
         mScene.addItem(mStroboscopeItem);
     }
 

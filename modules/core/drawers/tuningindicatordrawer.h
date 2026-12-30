@@ -33,11 +33,11 @@
 /// \brief Drawer for the tuning indicator
 ///
 /// This class draws the content of the tuning indicator in the tuning mode.
-/// It is completely driven by messages. There are two operation modes
-/// depending on the settings: (a) the spectral mode, where a zoomed part of
-/// the spectrum is displayed which has to be brought to the center, and
-/// (b) the stroboscopic mode, where a stroboscopic interference pattern is
-/// shown in rainbow colors.
+/// It is completely driven by messages. There are two types of the display,
+/// which can be shown at the same time by using two instances: (a) the
+/// spectral display, where a zoomed part of the spectrum is shown whose peak
+/// has to be brought to the center, and (b) the stroboscopic display, where
+/// a stroboscopic interference pattern is shown in rainbow colors.
 /// \see Stroboscope
 /// \see TuningIndicatorView
 ///////////////////////////////////////////////////////////////////////////////
@@ -45,10 +45,15 @@
 class EPT_EXTERN TuningIndicatorDrawer : public DrawerBase, public MessageListener
 {
 public:
-    TuningIndicatorDrawer(GraphicsViewAdapter *graphics);
-    ~TuningIndicatorDrawer() {}
+    /// Type of the display drawn by this instance
+    enum DisplayType
+    {
+        DISPLAY_SPECTRAL,       ///< Zoomed peak with a scale in cents
+        DISPLAY_STROBOSCOPE     ///< Drifting rainbows for each partial
+    };
 
-    void toggleSpectralAndStroboscopeMode();
+    TuningIndicatorDrawer(GraphicsViewAdapter *graphics, DisplayType type);
+    ~TuningIndicatorDrawer() {}
 
 protected:
     virtual void draw() override final;
@@ -56,6 +61,7 @@ protected:
     virtual void handleMessage(MessagePtr m) override;
 
 private:
+    const DisplayType mType;        ///< Type of the display
     const Piano *mPiano;            ///< Pointer to the piano
     int mNumberOfKeys;              ///< Total number of keys
     int mSelectedKey;               ///< Number of selected key, -1 if none

@@ -65,6 +65,11 @@ public:
     int    getDoublePrecision() const {return mDoublePrecision;}
     int    &getDoublePrecision() {return mDoublePrecision;}
 
+    /// Line edit only: false = the precision is the number of significant digits and
+    /// trailing zeros are omitted, true = it is the fixed number of decimal places
+    bool fixedDecimals() const {return mFixedDecimals;}
+    bool &fixedDecimals() {return mFixedDecimals;}
+
     // int parameters
     // ----------------------------------------------------------------------------
     int getIntDefaultValue() const {return mIntDefaultValue;}
@@ -120,6 +125,7 @@ private:
     double mDoubleMinValue;
     double mDoubleMaxValue;
     int    mDoublePrecision;
+    bool   mFixedDecimals;
 
     int    mIntDefaultValue;
     int    mIntMinValue;

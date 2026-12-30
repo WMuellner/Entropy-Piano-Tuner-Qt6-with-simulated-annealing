@@ -38,6 +38,9 @@ public:
             QWidget *outputWidget,
             QObject *parent = 0);
 
+    /// Text of a double parameter in a line edit, formatted as defined in the xml file
+    static QString toText(const AlgorithmParameterDescription &description, double value);
+
 signals:
 
 private slots:

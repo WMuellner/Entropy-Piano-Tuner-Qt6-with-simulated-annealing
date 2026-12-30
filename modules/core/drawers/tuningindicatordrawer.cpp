@@ -31,11 +31,11 @@
 #include "../messages/messagetuningdeviation.h"
 #include "../messages/messagestroboscope.h"
 #include "../math/mathtools.h"
-#include "../system/log.h"
-#include "../settings.h"
 
-TuningIndicatorDrawer::TuningIndicatorDrawer(GraphicsViewAdapter *graphics) :
+TuningIndicatorDrawer::TuningIndicatorDrawer(GraphicsViewAdapter *graphics,
+                                             DisplayType type) :
     DrawerBase(graphics),
+    mType(type),
     mPiano(nullptr),
     mNumberOfKeys(0),
     mSelectedKey(-1),
@@ -67,6 +67,7 @@ void TuningIndicatorDrawer::handleMessage(MessagePtr m)
             // Copy the operation mode and redraw when switched to tuning
             auto mmc(std::static_pointer_cast<MessageModeChanged>(m));
             mOperationMode = mmc->getMode();
+            mFrequencyDetectionResult.reset();  // the last measurement is outdated
             if (mOperationMode == MODE_TUNING) redraw(true);
             break;
         }
@@ -86,8 +87,11 @@ void TuningIndicatorDrawer::handleMessage(MessagePtr m)
         {
             // Store the selcted key and redraw in tuning mode
             auto mksc(std::static_pointer_cast<MessageKeySelectionChanged>(m));
+            // The last measurement belongs to the previous key
+            const bool newKey = (mSelectedKey != mksc->getKeyNumber());
+            if (newKey) mFrequencyDetectionResult.reset();
             mSelectedKey = mksc->getKeyNumber();
-            if (mOperationMode == MODE_TUNING) redraw();
+            if (mOperationMode == MODE_TUNING) redraw(newKey);
             break;
         }
     case Message::MSG_PROJECT_FILE:
@@ -108,7 +112,7 @@ void TuningIndicatorDrawer::handleMessage(MessagePtr m)
         }
     case Message::MSG_STROBOSCOPE_EVENT:
         {
-            if (mOperationMode == MODE_TUNING and Settings::getSingleton().isStroboscopeActive())
+            if (mOperationMode == MODE_TUNING and mType == DISPLAY_STROBOSCOPE)
             {
                 auto mmc(std::static_pointer_cast<MessageStroboscope>(m));
                 mDataVector = mmc->getData();
@@ -126,23 +130,6 @@ void TuningIndicatorDrawer::handleMessage(MessagePtr m)
             break;
         }
     }
-}
-
-
-//-----------------------------------------------------------------------------
-//          Toggle between spectral and stroboscopic operation mode
-//-----------------------------------------------------------------------------
-
-///////////////////////////////////////////////////////////////////////////////
-/// \brief Toggle between spectral and stroboscopic operation mode
-///////////////////////////////////////////////////////////////////////////////
-
-void TuningIndicatorDrawer::toggleSpectralAndStroboscopeMode()
-{
-    LogI("Toggle between spectral and stroboscopic tuning indicator by mouse click");
-    bool stroboscope = Settings::getSingleton().isStroboscopeActive();
-    Settings::getSingleton().setStroboscopeMode (not stroboscope);
-    redraw(true);
 }
 
 
@@ -169,28 +156,56 @@ void TuningIndicatorDrawer::clear()
 /// \brief Main drawing function
 ///
 /// This is the main drawing function for the tuning indicator. In the
-/// stroboscopic mode the complex phases of the partials are simply fowarded
+/// stroboscopic display the complex phases of the partials are simply fowarded
 /// to the function drawStroboscope of the GraphicsViewAdapter. This means
 /// that the drawing of the stroboscope is done by the implementation for
-/// the sake of fast response. In the spectral mode the drawing is carried
+/// the sake of fast response. In the spectral display the drawing is carried
 /// out by the present function.
 ///////////////////////////////////////////////////////////////////////////////
 
 
 void TuningIndicatorDrawer::draw()
 {
-    //-- If stroboscopic mode forward the data to the GraphicsViewAdapter ----
+    //-- For the stroboscope forward the data to the GraphicsViewAdapter -----
 
-    if (Settings::getSingleton().isStroboscopeActive())
+    if (mType == DISPLAY_STROBOSCOPE)
     {
         mGraphics->drawStroboscope(mDataVector);
         return;
     }
 
-    //---------------------- Handle the spectral mode -------------------------
+    //--------------------- Handle the spectral display -----------------------
 
-    //------- Draw a horizontal and a vertical line separating the field ------
+    // Section of the tuning deviation curve to be shown, in cents. The curve
+    // itself covers 200 cents with one value per cent.
+    const int range = 100;
+    auto position = [range] (double cents) { return 0.5 + cents / range; };
 
+    // Overpull in cents, zero if it is negligible or not known yet
+    double overpull = 0;
+    if (mFrequencyDetectionResult) overpull = mFrequencyDetectionResult->overpullInCents;
+    if (std::abs(overpull)<=0.2 or std::abs(overpull)>=range/2-5) overpull = 0;
+
+    // The tolerance of +/- 5 cents is the same as for the color of the readout.
+    // Like the readout it refers to the target including the overpull.
+    mGraphics->drawFilledRect(position(overpull-5), 0, 10.0/range, 0.8,
+                              GraphicsViewAdapter::PEN_THIN_TRANSPARENT,
+                              GraphicsViewAdapter::FILL_LIGHT_GREEN);
+
+    //---------------------- Draw the scale in cents --------------------------
+
+    for (int cents=-range/2+10; cents<range/2; cents+=10)
+    {
+        const double x = position(cents);
+        if (cents != 0) mGraphics->drawLine(x, 0, x, 0.8, GraphicsViewAdapter::PEN_THIN_VERY_LIGHT_GRAY);
+        if (cents % 20 == 0)
+        {
+            const std::string sign = (cents > 0 ? "+" : "");
+            mGraphics->drawText(x, 0.9, sign + std::to_string(cents),
+                                GraphicsViewAdapter::PEN_THIN_BLACK,
+                                GraphicsViewAdapter::TEXT_CENTERED);
+        }
+    }
     mGraphics->drawLine(0.5, 0, 0.5, 0.8, GraphicsViewAdapter::PEN_MEDIUM_DARK_GREEN);
     mGraphics->drawLine(0,   0.8, 1, 0.8, GraphicsViewAdapter::PEN_THIN_DARK_GRAY);
 
@@ -200,68 +215,38 @@ void TuningIndicatorDrawer::draw()
     if (not mFrequencyDetectionResult) {return;} // we need data
     if (not mPiano) {return;}                    // and a piano
 
-    // show only a quarter of the actual deviation curve
-    const int specWindowSize = static_cast<int>(mFrequencyDetectionResult->tuningDeviationCurve.size() / 4);
-
-    for (int i=1; i<specWindowSize; i++)
-    {
-        double x = (1.0*i)/specWindowSize;
-        double y = ((i-specWindowSize/2)%10==0 ? 1 : 0.85);
-        mGraphics->drawLine(x, 0.8, x, y, GraphicsViewAdapter::PEN_THIN_LIGHT_GRAY);
-    }
-
     //---------------------- Draw tuning deviation curve -----------------
 
-    if (specWindowSize > 0)
+    const auto &curve = mFrequencyDetectionResult->tuningDeviationCurve;
+    const int size = static_cast<int>(curve.size());
+    if (size > 0)
     {
-        double max = *std::max_element(mFrequencyDetectionResult->tuningDeviationCurve.begin(),
-                                       mFrequencyDetectionResult->tuningDeviationCurve.end());
+        const double max = *std::max_element(curve.begin(), curve.end());
+
+        // Index of the value which belongs to the target frequency
+        const int targetIndex = size / 2 +
+                MathTools::roundToInteger(mFrequencyDetectionResult->positionOfMaximum) -
+                mFrequencyDetectionResult->deviationInCents;
 
         std::vector<GraphicsViewAdapter::Point> points;
-        const int centerIndex = static_cast<int>(mFrequencyDetectionResult->tuningDeviationCurve.size() / 2);
-        const int startIndex = std::max<int>(0, centerIndex - specWindowSize / 2 +
-                               MathTools::roundToInteger(mFrequencyDetectionResult->positionOfMaximum) -
-                               mFrequencyDetectionResult->deviationInCents);
-        const int endIndex = std::min<int>(startIndex + specWindowSize,
-                                           static_cast<int>(mFrequencyDetectionResult->tuningDeviationCurve.size()));
-        for (int i = startIndex; i < endIndex; ++i) {
-            double y = mFrequencyDetectionResult->tuningDeviationCurve[i] / max;
+        for (int cents = -range/2; cents <= range/2; ++cents)
+        {
+            // The target may be far away from the center of the curve, so that
+            // the curve does not necessarily cover the whole section.
+            const int i = targetIndex + cents;
+            if (i < 0 or i >= size) continue;
+            double y = (max > 0 ? curve[i] / max : 0);
             y *= y;
-            y = 0.8 - 0.77 * y;
-            double x = static_cast<double>(i - startIndex) / specWindowSize;
-            points.push_back({x, y});
+            points.push_back({position(cents), 0.8 - 0.77 * y});
         }
-        mGraphics->drawChart(points, GraphicsViewAdapter::PEN_THIN_RED);
+        mGraphics->drawChart(points, GraphicsViewAdapter::PEN_MEDIUM_RED);
     }
 
     //---------------------- Draw overpull marker ------------------------
 
-    double overpull = mFrequencyDetectionResult->overpullInCents;
-    if (std::abs(overpull)>0.2 and std::abs(overpull)<100)
+    if (overpull != 0)
     {
-        auto overpullColor = GraphicsViewAdapter::PEN_MEDIUM_MAGENTA;
-        if (std::abs(overpull) > specWindowSize/2)
-        {
-            overpullColor = GraphicsViewAdapter::PEN_MEDIUM_RED;
-            overpull = specWindowSize/2 * (overpull>0 ? 1:-1);
-        }
-        double x = 0.5 + overpull / specWindowSize;
-        mGraphics->drawLine(x,0,x,0.8,overpullColor);
+        const double x = position(overpull);
+        mGraphics->drawLine(x,0,x,0.8,GraphicsViewAdapter::PEN_MEDIUM_MAGENTA);
     }
-
-    //----------------------- Draw tuning marker -------------------------
-
-    double markerWidth = 0.1;
-    double markerHeight = 0.1;
-    double deviation = mFrequencyDetectionResult->deviationInCents;
-    double mx = 0.5 - markerWidth / 2 + deviation / specWindowSize;
-    double my = 0.9 - markerHeight / 2;
-
-    auto borderline = GraphicsViewAdapter::PEN_THIN_DARK_GRAY;
-    auto filling = GraphicsViewAdapter::FILL_RED;
-    if (std::abs(deviation) < 5) filling = GraphicsViewAdapter::FILL_GREEN;
-    else if (std::abs(deviation) < 10) filling = GraphicsViewAdapter::FILL_ORANGE;
-
-    mGraphics->drawFilledRect(mx, my, markerWidth, markerHeight, borderline, filling);
 }
-

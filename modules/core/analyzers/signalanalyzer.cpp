@@ -261,6 +261,9 @@ void SignalAnalyzer::workerFunction()
     // record the signal
     if (mAnalyzerRole == ROLE_RECORD_KEYSTROKE or mAnalyzerRole == ROLE_ROLLING_FFT)
     {
+        mAnalysisResult = MessageSignalAnalysis::Result::SUCCESSFULL;
+        mDetectedKey = mExpectedKey = -1;
+
         recordSignal();
 
         // Send message
@@ -274,10 +277,8 @@ void SignalAnalyzer::workerFunction()
 
         // Send message
         MessageHandler::send<MessageSignalAnalysis>(
-                    MessageSignalAnalysis::Status::ENDED,
-                    (mInvalidRecoringCounter == 0) ? MessageSignalAnalysis::Result::SUCCESSFULL
-                                                   : MessageSignalAnalysis::Result::INVALID,
-                    mInvalidRecoringCounter);
+                    MessageSignalAnalysis::Status::ENDED, mAnalysisResult,
+                    mInvalidRecoringCounter, mDetectedKey, mExpectedKey);
     }
 }
 
@@ -393,6 +394,9 @@ void SignalAnalyzer::analyzeSignal()
         return;
     }
 
+    // While tuning, this function is called repeatedly. The last result counts.
+    mAnalysisResult = MessageSignalAnalysis::Result::SUCCESSFULL;
+
     //  and determine key from the key statistics
     int keynumber = identifySelectedKey();
     LogI("Detected key: %d", keynumber);
@@ -406,17 +410,24 @@ void SignalAnalyzer::analyzeSignal()
     // if the key is forced, we use the forced key number
     if (mKeyForced) {keynumber = mSelectedKey;}
 
+    // remember the keys in order to inform the user
+    const int selectedKey = mSelectedKey;
+    mDetectedKey = keynumber;
+    mExpectedKey = selectedKey;
+
     // check if a correct key was found
     if (keynumber < 0)
     {
         LogI("Final key could not be found. Cancel analysis.");
+        if (mAnalyzerRole == ROLE_RECORD_KEYSTROKE) mAnalysisResult = MessageSignalAnalysis::Result::NOT_RECOGNIZED;
         return;
     }
 
     // check if found key equates the keynumber
-    if (keynumber != mSelectedKey)
+    if (keynumber != selectedKey)
     {
         ++mInvalidRecoringCounter;
+        mAnalysisResult = MessageSignalAnalysis::Result::INVALID;
         LogW("Final detected key does not match the selected key. %d invalid recordings. Cancel analysis.", mInvalidRecoringCounter);
         return;
     }
@@ -430,7 +441,10 @@ void SignalAnalyzer::analyzeSignal()
         auto result = mFFTAnalyser.analyse(mPiano, mPowerspectrum, keynumber, getExpectedPitch(keynumber));
 
         if (result.first != FFTAnalyzerErrorTypes::ERR_NONE) // if error
+        {
+            mAnalysisResult = MessageSignalAnalysis::Result::NOT_RECOGNIZED;
             MessageHandler::send<MessageNewFFTCalculated>(result.first);
+        }
         else
         {
             // remember how much this key is out of tune

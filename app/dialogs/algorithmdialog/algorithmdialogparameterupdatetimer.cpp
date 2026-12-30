@@ -43,16 +43,23 @@ AlgorithmDialogParameterUpdateTimer::AlgorithmDialogParameterUpdateTimer(
     timer->start(description.updateIntervalInMS());
 }
 
+QString AlgorithmDialogParameterUpdateTimer::toText(
+        const AlgorithmParameterDescription &description, double value)
+{
+    const int precision = description.getDoublePrecision();
+    if (precision < 0) return QString::number(value);
+    // Zero means that there is no result yet, keep it short
+    if (description.fixedDecimals() and value != 0) return QString::number(value, 'f', precision);
+    return QString::number(value, 'g', precision);
+}
+
 void AlgorithmDialogParameterUpdateTimer::update()
 {
     switch (mParameterDescription.getType()) {
     case AlgorithmParameterDescription::TYPE_DOUBLE:
         if (mParameterDescription.displayLineEdit()) {
-            int prec = mParameterDescription.getDoublePrecision();
             double val = mAlgorithmParameters->getDoubleParameter(mParameterDescription.getID());
-            dynamic_cast<QLineEdit*>(mOutputWidget)->setText(
-                prec >= 0 ? QString::number(val, 'g', prec) : QString::number(val)
-            );
+            dynamic_cast<QLineEdit*>(mOutputWidget)->setText(toText(mParameterDescription, val));
         }
         if (mParameterDescription.displaySpinBox()) {
             dynamic_cast<QDoubleSpinBox*>(mOutputWidget)->setValue(mAlgorithmParameters->getDoubleParameter(mParameterDescription.getID()));

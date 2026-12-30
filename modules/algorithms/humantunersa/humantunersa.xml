@@ -232,7 +232,7 @@
         </description>
     </param>
 
-    <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="10" readOnly="true" updateInterval="300">
+    <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="5" fixedDecimals="true" readOnly="true" updateInterval="300">
         <label>
             <string>Entropy</string>
             <string lang="de">Entropie</string>

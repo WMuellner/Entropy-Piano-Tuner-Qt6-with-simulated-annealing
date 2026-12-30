@@ -438,6 +438,26 @@
         <translation>Mostra o espectro começando à esquerda com a frequência fundamental da tecla, seguida dos seus harmônicos numerados.</translation>
     </message>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="234"/>
+        <source>Curve</source>
+        <translation>Curva</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="235"/>
+        <source>Show or hide the tuning curve during tuning.</source>
+        <translation>Mostra ou oculta a curva de afinação durante a afinação.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Stroboscope</source>
+        <translation>Estroboscópio</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="248"/>
+        <source>Show or hide the stroboscope. You can also press the space key or touch the tuning indicator.</source>
+        <translation>Mostra ou oculta o estroboscópio. Também pode premir a barra de espaço ou tocar no indicador de afinação.</translation>
+    </message>
+    <message>
         <source>Entropy piano tuner</source>
         <translation>Entropy Piano Tuner</translation>
     </message>
@@ -734,6 +754,31 @@
         <translation>A análise de sinal falhou</translation>
     </message>
     <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: signal analysis failed</source>
+        <translation>Não salvo: a análise de sinal falhou</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Please play the key again.</source>
+        <translation>Toque a tecla novamente.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but no key is selected</source>
+        <translation>Não salvo: %1 detectada, mas nenhuma tecla está selecionada</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Not saved: %1 detected, but %2 is selected</source>
+        <translation>Não salvo: %1 detectada, mas %2 está selecionada</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>To record %1, select it on the screen first and play it again.</source>
+        <translation>Para gravar %1, selecione-a primeiro na tela e toque-a novamente.</translation>
+    </message>
+    <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="170"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="252"/>
         <source>Measure pitch</source>
@@ -1018,17 +1063,29 @@
     </message>
 </context>
 <context>
-    <name>TuningIndicatorGroupBox</name>
+    <name>TuningIndicatorView</name>
     <message>
-        <source>Tuning</source>
-        <translation>Afinação</translation>
+        <location filename="../app/drawers/tuningindicatorview.cpp" line="46"/>
+        <source>This display shows how far the string is away from its target in cents. Bring the peak to the center for optimal tuning. If several strings are tuned at once, several peaks may appear. The magenta line marks the overpull. Touch this field to show or hide the stroboscope.</source>
+        <translation>Este visor mostra em cents a distância entre a corda e o seu valor alvo. Leve o pico para o centro para uma afinação ideal. Se várias cordas forem afinadas ao mesmo tempo, podem aparecer vários picos. A linha magenta marca a sobretensão. Toque neste campo para mostrar ou ocultar o estroboscópio.</translation>
+    </message>
+    <message>
+        <location filename="../app/drawers/tuningindicatorview.cpp" line="50"/>
+        <source>This is the stroboscope. Each stripe represents a partial. The string is in tune when the rainbows come to a halt. If they drift to the left the string is too low, if they drift to the right it is too high. If the string is far out of tune, the upper stripes may seem to move in the wrong direction. Touch this field to hide the stroboscope.</source>
+        <translation>Este é o estroboscópio. Cada faixa representa um parcial. A corda está afinada quando os arco-íris param. Se eles se deslocarem para a esquerda, a corda está demasiado baixa; se se deslocarem para a direita, está demasiado alta. Se a corda estiver muito desafinada, as faixas superiores podem parecer mover-se na direção errada. Toque neste campo para ocultar o estroboscópio.</translation>
     </message>
 </context>
 <context>
-    <name>TuningIndicatorView</name>
+    <name>TuningReadout</name>
     <message>
-        <source>This is the tuning indicator. Touch this field to toggle between spectral and stroboscopic mode. In the spectral mode you should bring the peak to the center of the window for optimal tuning. When tuning several strings of unisons at once, several peaks might appear and all of them should be tuned to match the center. In the stroboscopic mode several stripes of drifiting rainbows are shown. The stripes represent the partials. Optimal tuning of single strings is obtained when the rainbows come to a halt.</source>
-        <translation>Este é o indicador de afinação. Toque neste campo para alternar entre o modo espectral e o estroboscópico. No modo espectral, leve o pico ao centro da janela para obter a afinação ideal. Ao afinar várias cordas de um uníssono ao mesmo tempo, podem aparecer vários picos, e todos devem coincidir com o centro. No modo estroboscópico são exibidas várias faixas de arco-íris em movimento. As faixas representam os parciais. A afinação ideal de uma única corda é obtida quando os arco-íris param.</translation>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="74"/>
+        <source>Selected key and its deviation from the target in cents and Hz. The arrow shows whether the string has to be raised or lowered. The overpull is taken into account.</source>
+        <translation>Tecla selecionada e o seu desvio do valor alvo em cents e Hz. A seta mostra se a corda deve ser subida ou descida. A sobretensão é tida em conta.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/tuningreadout.cpp" line="183"/>
+        <source>cent</source>
+        <translation>cents</translation>
     </message>
 </context>
 <context>

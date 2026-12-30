@@ -33,8 +33,21 @@ const double AudioRecorder::LEVEL_TRIGGER = 0.48;
 /// Level above which the input mGain is automatically reduced.
 const double  AudioRecorder::LEVEL_CUTOFF = 0.9;
 
-/// dB shift for off mark (high value = shorter recording)
-const double AudioRecorder::DB_OFF = 2;
+/// Level below which the recording stops ("Off" mark). This value is fixed.
+/// Instead of moving the mark, the gain keeps the background noise below it.
+const double AudioRecorder::LEVEL_STOP = 0.15;
+
+/// Distance in dB between the background noise and the "Off" mark.
+const double AudioRecorder::DB_NOISE_MARGIN = 3;
+
+/// Minimal duration of a keystroke in the recording mode in seconds. High notes
+/// decay quickly. The frequency resolution of the Fourier transform depends on
+/// the duration of the recording, so that very short ones would be inaccurate.
+const int    AudioRecorder::MIN_RECORDING_SECONDS = 3;
+
+/// Maximal duration of a keystroke in the recording mode in seconds. This makes
+/// sure that it ends even if the background noise becomes louder meanwhile.
+const int    AudioRecorder::MAX_RECORDING_SECONDS = 20;
 
 
 //-----------------------------------------------------------------------------
@@ -49,13 +62,15 @@ AudioRecorder::AudioRecorder() :
       mPacketM1(0),             // First intensity moment of a single packet
       mPacketM2(0),             // Second intensity moment of a single packet
       mSlidingLevel(0),         // Sliding VU level of the signal
-      mStopLevel(0.1),          // Level at which recording stops
       mRecording(false),        // Flag for recording
       mRestartable(true),       // Flag if recorder is restartable (retrigger)
       mWaiting(false),          // Wait for analysis to be completed
       mStandby(false),          // Flag for standby mode
       mPacketCounter(0),        // Counter for the number of packages
+      mRecordedPackets(0),      // Duration of the recording in packets
+      mLimitedDuration(false),  // No maximal duration
       mIntensityHistogram(),    // Histogram of intensities for level control
+      mNoiseHistogram(),        // Histogram of intensities between recordings
       mCurrentPacket(0),        // Local audio buffer
       mStroboscope(this)
 {
@@ -109,6 +124,7 @@ void AudioRecorder::resetInputLevelControl()
 
     mGain = 1;
     mIntensityHistogram.clear();
+    mNoiseHistogram.clear();
     mPacketCounter = 0;
 }
 
@@ -255,8 +271,8 @@ void AudioRecorder::pushRawData(const PacketType &data)
 /// This function constructs a histogram of the intensities of all incoming
 /// packages. Typically this histogram has a pronounced peak at the left
 /// edge, representing the background noise of the microphone in periods
-/// of silence. The function locates the edges of the spectrum and adjusts
-/// the noise threshold as well as the gain factor.
+/// of silence. The upper edge determines the gain factor. The gain is limited
+/// in such a way that the noise stays below the "Off" mark, which is fixed.
 ///
 /// \param intensity : Intensity (variance) of the incoming packet.
 /// \param level : Actual level (shown on the VU meter) of the packet.
@@ -280,42 +296,61 @@ void AudioRecorder::automaticControl (double intensity, double level)
     if (level > LEVEL_CUTOFF) mGain *= 0.9;
 
     // compute intensity histogram in decibel
-    double dB = 4.34294 * log(intensity);
-    mIntensityHistogram[MathTools::roundToInteger(dB)]++;
+    const int dB = MathTools::roundToInteger(4.34294 * log(intensity));
+    mIntensityHistogram[dB]++;
 
-    // after 10 packets if the histogram has enough entries
-    if ((++mPacketCounter)%10==0 and mIntensityHistogram.size()>5)
+    if (not mRecording) mNoiseHistogram[dB]++;
+
+    if ((++mPacketCounter)%10 != 0) return;
+
+    // While recording the gain is not raised: otherwise the decaying sound
+    // and the noise would be lifted and the "Off" mark would be reached late.
+    if (not mRecording and mPacketCounter >= 20)
     {
-        // determine left and right boundary in a soft way
-        double norm=0, MIN=0, MAX=0;
+        // determine the upper edge of the histogram in a soft way
+        double norm=0, MAX=0;
         for (auto &e : mIntensityHistogram)
         {
             norm += e.second;
-            MIN += pow(fabs(static_cast<double>(e.first)),10) * e.second;
             MAX += exp(e.first) * e.second;
         }
-        if (norm==0) return;
-        double dBoff = -pow(MIN/norm,1.0/10) + DB_OFF;
-        double dBmax = log(MAX/norm);
+        const double dBmax = log(MAX/norm);
+        double gainTarget = exp(-dBmax/4.34294/2.0);
 
-        // slowly adjust the gain according to the upper edge
-        double gain_target = exp(-dBmax/4.34294/2.0);
-        mGain += 0.02*(gain_target-mGain);
+        // The noise has to stay below the "Off" mark. This limits the gain.
+        const double dBnoise = estimateNoise() + DB_NOISE_MARGIN;
+        const double gainLimit = LEVEL_STOP*LEVEL_STOP * exp(-dBnoise/4.34294/2.0);
+        gainTarget = std::min(gainTarget, gainLimit);
 
-        // slowly adjust the noise cutoff according to the lower edge
-        double newStopLevel = convertIntensityToLevel(exp (dBoff/4.34294));
-        if (newStopLevel < LEVEL_RETRIGGER  and fabs(newStopLevel-mStopLevel)>0.01)
-        {
-            // notify that stop level changed (reposition off level in mainwindow)
-            mStopLevel += 0.1*(newStopLevel-mStopLevel);
-            MessageHandler::send<MessageRecorderEnergyChanged>(
-                        MessageRecorderEnergyChanged::LevelType::LEVEL_OFF, mStopLevel);
-        }
-
-        // After 10 packages decrease the whole histogram by a factor.
-        // This ensures that new data gradually overwrites older data.
-        if (mPacketCounter >= 10) for (auto &e: mIntensityHistogram) e.second /= 1.018;
+        // adjust the gain: slowly upwards, faster downwards
+        mGain += (gainTarget > mGain ? 0.02 : 0.2) * (gainTarget-mGain);
     }
+
+    // Decrease the histograms by a factor.
+    // This ensures that new data gradually overwrites older data.
+    for (auto &e: mIntensityHistogram) e.second /= 1.018;
+    if (not mRecording) for (auto &e: mNoiseHistogram) e.second /= 1.018;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Estimate the background noise between the recordings
+///
+/// The quiet part of the histogram is used, so that decaying strings and
+/// short disturbances between two keystrokes have little influence.
+/// \return Intensity of the noise in dB
+///////////////////////////////////////////////////////////////////////////////
+
+double AudioRecorder::estimateNoise () const
+{
+    double norm = 0, sum = 0;
+    for (auto &e : mNoiseHistogram) norm += e.second;
+    for (auto &e : mNoiseHistogram)
+    {
+        sum += e.second;
+        if (sum >= 0.3*norm) return e.first;
+    }
+    return -100;    // no data yet
 }
 
 
@@ -341,10 +376,22 @@ void AudioRecorder::controlRecordingState (double level)
     // check for recording end
     // ------------------------------------------------------------------------
 
-    if (mRecording and level < mStopLevel)
+    // The recording ends if the level falls below the "Off" mark or if the
+    // maximal duration is reached. In the latter case the level first has to
+    // fall below LEVEL_RETRIGGER before the next recording can start. There is
+    // no limit while tuning, where a string may be struck again and again.
+    if (mRecording) ++mRecordedPackets;
+    // In the recording mode the level is ignored until the minimal duration is
+    // reached.
+    const bool silent  = (level < LEVEL_STOP);
+    const bool tooShort = mLimitedDuration and
+            mRecordedPackets * UPDATE_IN_MILLISECONDS < 1000 * MIN_RECORDING_SECONDS;
+    const bool timeout = mLimitedDuration and
+            mRecordedPackets * UPDATE_IN_MILLISECONDS >= 1000 * MAX_RECORDING_SECONDS;
+    if (mRecording and ((silent and not tooShort) or timeout))
     {
         mRecording   = false;
-        mRestartable = true;
+        mRestartable = silent;
         MessageHandler::send(Message::MSG_RECORDING_ENDED);
         LogI("Recording stopped");
     }
@@ -364,6 +411,7 @@ void AudioRecorder::controlRecordingState (double level)
         if (mRecording) LogI("Recording retriggered")
         else            LogI("Recording started");
         mRecording   = true;
+        mRecordedPackets = 0;
         mRestartable = false;
         mWaiting = true;
         MessageHandler::send(Message::MSG_RECORDING_STARTED);

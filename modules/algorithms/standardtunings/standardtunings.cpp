@@ -33,6 +33,7 @@
 
 #include "core/messages/messagecaluclationprogress.h"
 #include "core/messages/messagehandler.h"
+#include "core/math/mathtools.h"
 
 ALGORITHM_CPP_START(standardtunings)
 
@@ -64,7 +65,7 @@ int intervalSize (const std::string &method) { return method == "twelfth31" ? 19
 ///////////////////////////////////////////////////////////////////////////////
 
 StandardTunings::StandardTunings(const Piano &piano, const AlgorithmFactoryDescription &description) :
-    Algorithm(piano, description),
+    EntropyAlgorithm(piano, description),
     mInharmonicity(piano.getKeyboard().getNumberOfKeys(), 0)
 {
 }
@@ -325,6 +326,59 @@ std::vector<double> StandardTunings::computeTemperament (const std::string &name
 
 
 //-----------------------------------------------------------------------------
+//                                 Entropy
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Check whether the entropy of the tuning can be computed
+///
+/// The entropy depends on the number of keys that are added up. A value of an
+/// incomplete recording could not be compared with others, so all keys have to
+/// be recorded, as for the algorithms which minimize the entropy. Those stop
+/// with an error message if the data is not complete. Here this is no error,
+/// because the tuning curve does not need it. Therefore, the conditions of
+/// AuditoryPreprocessing::checkDataConsistency() are tested here in advance.
+/// \return true if all keys have usable data
+///////////////////////////////////////////////////////////////////////////////
+
+bool StandardTunings::isEntropyComputable ()
+{
+    for (Key &key : mKeys)
+    {
+        const double f = key.getRecordedFrequency();
+        const double B = key.getMeasuredInharmonicity();
+        SpectrumType &spectrum = key.getSpectrum();
+        if (not key.isRecorded() or f < 20 or f > 20000 or B < 0 or B > 1
+                or spectrum.size() != static_cast<size_t>(Key::NumberOfBins)
+                or MathTools::computeNorm(spectrum) == 0) return false;
+    }
+    return true;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Compute the entropy of the recorded piano with the given tuning
+///
+/// Each recorded spectrum is shifted from its recorded pitch to the pitch of
+/// the tuning, then all spectra are added up. As in the other algorithms, the
+/// pitches are rounded to whole cents, the resolution of the spectra.
+///
+/// Attention: This function changes the spectra and the inharmonicity in the
+/// local copy of the piano.
+/// \param pitch : Deviation of all keys from equal temperament in cents (A4=0)
+/// \return Entropy, or 0 if the calculation was cancelled
+///////////////////////////////////////////////////////////////////////////////
+
+double StandardTunings::computeEntropy (const std::vector<double> &pitch)
+{
+    if (not performAuditoryPreprocessing()) return 0;
+    for (int k = 0; k < mNumberOfKeys; ++k)
+        mPitch[k] = MathTools::roundToInteger(pitch[k]);
+    return resetEntropy();
+}
+
+
+//-----------------------------------------------------------------------------
 //                             Worker function
 //-----------------------------------------------------------------------------
 
@@ -332,7 +386,8 @@ std::vector<double> StandardTunings::computeTemperament (const std::string &name
 /// \brief Compute the tuning curve: stretch plus temperament
 ///
 /// As for all algorithms, the computed frequencies refer to A4 = 440 Hz. The
-/// concert pitch of the piano is taken into account when tuning.
+/// concert pitch of the piano is taken into account when tuning. The curve and
+/// its metrics are available at once, the entropy takes a moment longer.
 ///////////////////////////////////////////////////////////////////////////////
 
 void StandardTunings::algorithmWorkerFunction()
@@ -341,6 +396,13 @@ void StandardTunings::algorithmWorkerFunction()
     const std::string temperamentName = mSettings.getStringParameter("temperament");
     LogI("Standard tuning: stretch %s, temperament %s",
          stretchMethod.c_str(), temperamentName.c_str());
+
+    mParameters->setDoubleParameter("entropy", 0);  // no result yet
+
+    // estimateInharmonicity() replaces wrong values. The preprocessing of the
+    // spectra has its own method for this and needs the measured ones.
+    std::vector<double> measuredInharmonicity;
+    for (const Key &key : mKeys) measuredInharmonicity.push_back(key.getMeasuredInharmonicity());
 
     estimateInharmonicity();
     mParameters->setIntParameter("measuredKeys", mNumberOfMeasuredKeys);
@@ -356,15 +418,22 @@ void StandardTunings::algorithmWorkerFunction()
         return;
     }
 
+    std::vector<double> pitch(mNumberOfKeys);
     for (int k = 0; k < mNumberOfKeys; ++k)
     {
         CHECK_CANCEL_THREAD;
-        updateTuningCurve(k, mPiano.getDefiningTempFrequency(k, stretch[k]+temperament[k], 440));
+        pitch[k] = stretch[k] + temperament[k];
+        updateTuningCurve(k, mPiano.getDefiningTempFrequency(k, pitch[k], 440));
     }
 
     // The metrics describe the stretch, so the intended unequal steps of the
     // temperament must not be counted as deviations.
     updateTuningMetrics(temperament);
+
+    for (int k = 0; k < mNumberOfKeys; ++k)
+        mKeys[k].setMeasuredInharmonicity(measuredInharmonicity[k]);
+    if (isEntropyComputable()) mParameters->setDoubleParameter("entropy", computeEntropy(pitch));
+    else LogI("Entropy not computed, because not all keys have been recorded properly.");
     showCalculationProgress(1);
 }
 

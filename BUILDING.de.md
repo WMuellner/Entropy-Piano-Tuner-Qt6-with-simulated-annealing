@@ -30,7 +30,7 @@ Nach Änderungen am Kern oder an einem Algorithmus *qmake* erneut ausführen und
 
 Die `.bat`-Dateien laufen nur unter Windows. Unter Linux und macOS holt `sh setup_dependencies.sh` dieselben Bibliotheken.
 
-Für Linux, macOS und Android gibt es noch keinen bestätigten Bau dieses Forks. Bekannte Hindernisse:
+Für Linux, macOS und Android gibt es noch keinen bestätigten Bau dieses Projekts. Bekannte Hindernisse:
 
 - Außerhalb von Windows sucht der Bau Qwt im Bauordner unter `thirdparty/qwt-lib`, Qwt 6.2.0 legt seine Bibliothek aber im Unterordner `lib` ab.
 - Unter Linux werden Qwt und FFTW aus dem System benutzt, wenn sie dort gefunden werden.

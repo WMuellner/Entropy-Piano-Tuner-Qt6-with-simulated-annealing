@@ -1,14 +1,14 @@
-# Entropy Piano Tuner (Qt6 Fork)
+# Entropy Piano Tuner (Qt 6)
 
 *[English version](README.md)*
 
 Der Entropy Piano Tuner nimmt jede Taste eines Klaviers auf und berechnet eine Stimmung, die zu genau diesem Instrument passt. Dazu macht er die Entropie des gemeinsamen Spektrums aller Tasten möglichst klein. Danach führt er Taste für Taste durch das Stimmen.
 
-Dieses Repository ist ein Fork von [Entropy-Piano-Tuner-Qt6](https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6), der Qt-6-Portierung des ursprünglichen Programms von Haye Hinrichsen und Christoph Wick. Neu sind Rechenverfahren, eine überarbeitete Bedienoberfläche und Fehlerbehebungen.
+Dieses Projekt entwickelt den Entropy Piano Tuner von Haye Hinrichsen und Christoph Wick eigenständig weiter. Grundlage ist die Qt-6-Portierung [smcoppola/Entropy-Piano-Tuner-Qt6](https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6). Neu sind Rechenverfahren, eine überarbeitete Bedienoberfläche und Fehlerbehebungen.
 
 ![Hauptfenster in der Betriebsart Stimmen](docs/images/main-window.png)
 
-## Was dieser Fork ergänzt
+## Was dieses Projekt ergänzt
 
 **Berechnung**
 - **Klavierstimmer-Modus** (Human Tuner, simulierte Abkühlung): eine Abkühlung über alle Tasten und danach eine systematische Suche, mit einstellbarer Abkühlungsgeschwindigkeit, Starttemperatur und Toleranz
@@ -83,7 +83,7 @@ Die Bibliotheken Qwt und qtmidi gehören nicht zu diesem Repository. Die Setup-S
 
 ## Plattformen
 
-Die Erweiterungen dieses Forks wurden unter **Windows** gebaut und benutzt (Qt 6.12, MinGW-w64). Das ursprüngliche Projekt unterstützt weitere Plattformen, für diesen Fork gibt es dort aber noch keinen bestätigten Bau.
+Die Erweiterungen dieses Projekts wurden unter **Windows** gebaut und benutzt (Qt 6.12, MinGW-w64). Das ursprüngliche Projekt unterstützt weitere Plattformen, für diese Weiterentwicklung gibt es dort aber noch keinen bestätigten Bau.
 
 ## Bekannte Einschränkungen
 
@@ -91,6 +91,8 @@ Siehe [ALGORITHMS.de.md](docs/ALGORITHMS.de.md#7-bekannte-einschränkungen).
 
 ## Herkunft und Lizenz
 
-Copyright 2016 Haye Hinrichsen, Christoph Wick. Erweiterungen dieses Forks: 2026, Walter Müllner (basierend auf Haye Hinrichsen).
+Copyright 2016 Haye Hinrichsen, Christoph Wick. Erweiterungen dieses Projekts: 2026, Walter Müllner (basierend auf Haye Hinrichsen).
+
+Wissenschaftliche Grundlage des Verfahrens: Haye Hinrichsen, [Entropy-based Tuning of Musical Instruments](https://arxiv.org/abs/1203.5101), arXiv:1203.5101, Revista Brasileira de Ensino de Física 34 (2), 2012 (englisch).
 
 Das Programm steht unter der **GNU General Public License, Version 3 oder später**, siehe [LICENSE](LICENSE) und [COPYRIGHT](COPYRIGHT). Es gibt keine Gewährleistung. Bestandteile Dritter stehen in [THIRD_PARTY.md](THIRD_PARTY.md).

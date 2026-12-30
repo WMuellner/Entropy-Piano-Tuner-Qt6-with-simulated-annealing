@@ -1,14 +1,14 @@
-# Entropy Piano Tuner (Qt6 Fork)
+# Entropy Piano Tuner (Qt 6)
 
 *[Deutsche Fassung](README.de.md)*
 
 The Entropy Piano Tuner records every key of a piano and computes a tuning that fits this particular instrument. It does so by minimising the entropy of the combined spectrum of all keys. It then guides you through tuning, key by key.
 
-This repository is a fork of [Entropy-Piano-Tuner-Qt6](https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6), the Qt 6 port of the original program by Haye Hinrichsen and Christoph Wick. It adds new calculation methods, a revised user interface and bug fixes.
+This project is an independent continuation of the Entropy Piano Tuner by Haye Hinrichsen and Christoph Wick. It is based on the Qt 6 port [smcoppola/Entropy-Piano-Tuner-Qt6](https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6). It adds new calculation methods, a revised user interface and bug fixes.
 
 ![Main window in Tune mode](docs/images/main-window.png)
 
-## What this fork adds
+## What this project adds
 
 **Calculation**
 - **Human Tuner (simulated annealing):** one cooling run over all keys followed by a systematic search, with adjustable cooling speed, start temperature and tolerance model
@@ -83,7 +83,7 @@ The libraries Qwt and qtmidi are not part of this repository. The setup scripts 
 
 ## Platforms
 
-The extensions of this fork were built and used under **Windows** (Qt 6.12, MinGW-w64). The original project also supports other platforms, but there is no confirmed build of this fork for them yet.
+The extensions of this project were built and used under **Windows** (Qt 6.12, MinGW-w64). The original project also supports other platforms, but there is no confirmed build of this continuation for them yet.
 
 ## Known limitations
 
@@ -91,6 +91,8 @@ See [ALGORITHMS.md](docs/ALGORITHMS.md#7-known-limitations).
 
 ## Origin and licence
 
-Copyright 2016 Haye Hinrichsen, Christoph Wick. Extensions of this fork: 2026, Walter Müllner (based on Haye Hinrichsen).
+Copyright 2016 Haye Hinrichsen, Christoph Wick. Extensions of this project: 2026, Walter Müllner (based on Haye Hinrichsen).
+
+Scientific basis of the method: Haye Hinrichsen, [Entropy-based Tuning of Musical Instruments](https://arxiv.org/abs/1203.5101), arXiv:1203.5101, Revista Brasileira de Ensino de Física 34 (2), 2012.
 
 Licensed under the **GNU General Public License, version 3 or later**, see [LICENSE](LICENSE) and [COPYRIGHT](COPYRIGHT). There is no warranty. Third-party components are listed in [THIRD_PARTY.md](THIRD_PARTY.md).

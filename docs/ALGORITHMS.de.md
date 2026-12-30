@@ -1,4 +1,4 @@
-# Die Algorithmen dieses Forks
+# Die Algorithmen dieses Projekts
 
 *[English version](ALGORITHMS.md)*
 
@@ -7,6 +7,8 @@ Diese Datei erklärt die Rechenverfahren. Die Bedienoberfläche beschreibt die [
 ## 1. Gemeinsame Grundlagen der Entropie-Algorithmen
 
 Der *Klavierstimmer-Modus* (Human Tuner, Abschnitt 2) und der *Entropieminimierer* (Entropy minimizer, Abschnitt 3) bereiten die Daten gleich vor und benutzen dieselbe Startkurve.
+
+Das Grundprinzip, die Stimmung mit der kleinsten Entropie der überlagerten Spektren aller Tasten zu suchen, beschreibt der Originalartikel: Haye Hinrichsen, [Entropy-based Tuning of Musical Instruments](https://arxiv.org/abs/1203.5101), arXiv:1203.5101, Revista Brasileira de Ensino de Física 34 (2), 2012 (englisch).
 
 ### 1.1 Vorbereitung der Aufnahmen
 
@@ -288,7 +290,7 @@ Eine kleinere Entropie bedeutete in diesen Messungen **nicht**, dass Quinten und
 - Die chinesische Beschriftung von *Mehrstufiges Stimmen* ist falsch.
 - Der Hinweis „Knopfdruck zum Starten der Berechnung“ (Press the button to start the calculation) erscheint nie.
 - Im CSV-Export ist die berechnete Frequenz immer auf A4 = 440 Hz bezogen, die gestimmte steht so darin, wie sie gemessen wurde. Bei einem anderen Kammerton lassen sich die beiden Hertz-Werte deshalb nicht direkt vergleichen.
-- *Tonhöhe messen* ist bisher nur mit künstlichen Klaviertönen geprüft, nicht mit einem echten, stark verstimmten Klavier.
+- *Tonhöhe messen* ist an einem echten Klavier mit A4 bei etwa 429 Hz getestet, das sind rund 44 Cent unter 440 Hz. Größere Abweichungen sind bisher nur mit künstlichen Klaviertönen geprüft.
 - `.ept`-Dateien, die mit dem Algorithmus *Standard-Stimmungen* gespeichert sind, lassen sich in Version 2.2.0 nicht öffnen.
 - Die neuen Übersetzungen hat noch kein Muttersprachler geprüft.
 - Gespeichert wird das Spektrum nur bis rund 10,5 kHz. In den höchsten Tasten sind deshalb nach der Aufnahme nur wenige Obertöne zu sehen. Dass die laufende Kurve darüber hinausgeht, ist noch nicht mit einer echten Aufnahme geprüft.

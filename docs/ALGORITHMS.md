@@ -1,4 +1,4 @@
-# Algorithms of this fork
+# Algorithms of this project
 
 *[Deutsche Fassung](ALGORITHMS.de.md)*
 
@@ -7,6 +7,8 @@ This file explains the calculation methods. The user interface is described in t
 ## 1. What the entropy algorithms have in common
 
 *Human Tuner* (section 2) and *Entropy minimizer* (section 3) prepare the data in the same way and use the same initial curve.
+
+The basic principle, searching for the tuning with the smallest entropy of the superimposed spectra of all keys, is described in the original article: Haye Hinrichsen, [Entropy-based Tuning of Musical Instruments](https://arxiv.org/abs/1203.5101), arXiv:1203.5101, Revista Brasileira de Ensino de Física 34 (2), 2012.
 
 ### 1.1 Preparing the recordings
 
@@ -288,7 +290,7 @@ In these measurements a lower entropy did **not** mean that fifths and octaves b
 - The Chinese label of *Staged tuning* is wrong.
 - The hint "Press the button to start the calculation" never appears.
 - In the CSV export the computed frequency always refers to A4 = 440 Hz, while the tuned frequency is given as measured. With a different concert pitch the two values in Hz can therefore not be compared directly.
-- *Measure pitch* has been tested only with artificial piano tones so far, not with a real piano that is far out of tune.
+- *Measure pitch* has been tested on a real piano with A4 at about 429 Hz, which is about 44 cents below 440 Hz. Larger deviations have only been checked with artificial piano tones so far.
 - `.ept` files saved with the algorithm *Standard tunings* cannot be opened in version 2.2.0.
 - The new translations have not been checked by native speakers yet.
 - The spectrum is stored only up to about 10.5 kHz. Therefore only a few overtones of the highest keys are visible after the recording. That the live curve extends beyond this has not been checked with a real recording yet.

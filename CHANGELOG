@@ -1,3 +1,30 @@
+entropypianotuner (unreleased) stable; urgency=medium
+
+  * Standard tunings: the entropy of the selected tuning is displayed,
+    computed from the recorded spectra in the same way as in the algorithms
+    that minimize the entropy. It can be compared for the same recording and
+    does not change the curve. 0 means not computed, because not all keys
+    have been recorded
+  * The entropy is displayed with five decimal places in all algorithms. The
+    calculation still uses the full precision
+  * Recording: the "Off" mark of the level meter is fixed at 15 percent
+    instead of following the background noise. The gain is limited so that the
+    noise stays below the mark if possible, and it is not raised while a key
+    is being recorded. In the recording mode a recording takes at least
+    3 seconds, because short ones are inaccurate, and at most 20 seconds
+  * Recording: a red message above the keyboard tells if a recording has not
+    been saved, for example "Not saved: C4 detected, but G3 is selected".
+    Sounds that could not be evaluated are now reported as well
+  * Tuning: large indicator with the key, an arrow and the deviation in cents
+    and Hz, next to the spectral display (50 cents to each side) and the
+    stroboscope, now visible at the same time. It replaces the spectrum and
+    the small panel. New buttons "Curve" and "Stroboscope" instead of
+    "Overtones" in this mode; the space key shows or hides the stroboscope
+  * The stroboscope takes the overpull into account
+  * Manual: recommendations for the microphone and the audio settings of
+    Windows, standard tunings with few or no recordings, link to the original
+    article by Haye Hinrichsen
+
 entropypianotuner (2.3.0) stable; urgency=medium
 
   * Pianos far out of tune: new function "Measure pitch" (menu Tools and

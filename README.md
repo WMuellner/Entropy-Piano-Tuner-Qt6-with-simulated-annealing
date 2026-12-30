@@ -13,7 +13,7 @@ This project is an independent continuation of the Entropy Piano Tuner by Haye H
 **Calculation**
 - **Human Tuner (simulated annealing):** one cooling run over all keys followed by a systematic search, with adjustable cooling speed, start temperature and tolerance model
 - **Entropy minimizer:** two additional modes, *Staged tuning* (temperament first) and *Systematic search* (no random numbers, always the same result)
-- **Standard tunings:** classical tunings without entropy, with selectable stretch (6:3, 4:2, 2:1, 3:1) and ten temperaments
+- **Standard tunings:** classical tunings without a search for the smallest entropy, with selectable stretch (6:3, 4:2, 2:1, 3:1) and ten temperaments; the entropy is displayed for comparison
 - **Pianos far out of tune:** *Measure pitch* uses A4 to find out how far the piano is off. You can then choose a target and tune roughly without recordings
 - Limits around the initial curve that keep keys from settling a semitone away
 - Much shorter computing time for both algorithms: only the changed part of the entropy is computed, own fast logarithm, no artificial pauses. Examples are given under [Computing time](#computing-time)
@@ -27,6 +27,7 @@ This project is an independent continuation of the Entropy Piano Tuner by Haye H
 - Explanations of the parameters are wrapped onto several lines
 - A click on a key shows its recorded spectrum (blue) and the same spectrum shifted to the computed pitch (red)
 - Optional overtone view of the spectrum: the fundamental of the key at the left, numbered lines at its multiples, so that overtones of high keys and the inharmonicity become visible
+- Large tuning indicator: key, direction, deviation in cents and Hz, with spectral display and stroboscope at the same time
 - *Graphs* window with the same colours as the main window
 - Log viewer that includes the messages of the algorithms
 - Ten languages: de, en, es, fr, it (new), ko, pl, pt, ru, zh
@@ -35,6 +36,8 @@ This project is an independent continuation of the Entropy Piano Tuner by Haye H
 - Qt 6, FFTW 3.3.11, `qmake`
 - Input device and sampling rate can be selected again; initialisation of the audio player fixed
 - Level meter returns to zero when the microphone is switched off
+- The *Off* mark of the level meter is fixed, and a recording takes at least 3 and at most 20 seconds
+- A red message tells when and why a recording has not been saved
 
 All changes are listed in the [CHANGELOG](CHANGELOG).
 
@@ -47,7 +50,7 @@ Measured with the Human Tuner (simulated annealing) on a Windows laptop:
 | before the changes | 26.3 s | 25.9 s |
 | without pauses, smoothing with a table of weights | 14.7 s | 15.4 s |
 | own logarithm in addition (version 2.2.0) | **6.4 s** | **6.5 s** |
-| Entropy, the same in all three states | 6.42802025 | 6.406003454 |
+| Entropy, the same in all three states | 6.42802 | 6.40600 |
 
 Conditions: one piano recording, cooling speed Medium, seed 91, one calculation each, read from the *Run time* field. Other computers and pianos will give other times.
 
@@ -69,7 +72,7 @@ For Windows (64 bit), the program is offered as a ZIP file under [Releases](http
 
 1. Enter the number of keys, concert pitch and piano type (F9).
 2. **Only if the piano is far out of tune:** first choose *Tools → Measure pitch* (button with the tuning fork) and strike A4. Otherwise the keys are recognised wrongly or not at all.
-3. *Record*: play every key separately, with only one string per note sounding.
+3. *Record*: play every key separately, with only one string per note sounding. A measurement or condenser microphone with a frequency response as flat as possible is recommended.
 4. *Calculate*: choose an algorithm and start.
 5. *Tune*: bring key after key to the computed pitch.
 

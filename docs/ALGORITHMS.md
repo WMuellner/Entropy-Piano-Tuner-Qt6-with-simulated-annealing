@@ -145,7 +145,7 @@ The same recording always gives the same result. *Calculation accuracy*, *Seed* 
 
 ## 4. Other algorithms
 
-**Standard tunings** computes classical tunings directly from the measured inharmonicity, without entropy and without random numbers. The same recording with the same settings always gives the same curve. Two settings define it:
+**Standard tunings** computes classical tunings directly from the measured inharmonicity, without searching for the smallest entropy and without random numbers. The same recording with the same settings always gives the same curve. Two settings define it:
 
 | **Stretch** | Which partials coincide without beats |
 |---|---|
@@ -155,10 +155,42 @@ The same recording always gives the same result. *Calculation accuracy*, *Seed* 
 | **Pure twelfths (3:1)** | An octave plus a fifth is pure, slightly more stretch than 2:1 |
 
 - **A stays fixed:** The temperament does not change the note A. As with the other algorithms, the concert pitch is applied only while tuning.
-- **Not all keys are needed:** From the measured keys the program estimates the inharmonicity of all keys, separately for the bass and the treble bridge. For a straight line of its own each section needs at least six measured keys that together span at least twelve keys. With fewer keys the curve of a typical piano is shifted to fit.
+- **Not all keys are needed:** From the measured keys the program estimates the inharmonicity of all keys. The table below shows what happens with few or no recordings.
 - **Keys with measured inharmonicity** and **Keys with estimated inharmonicity** together give the number of keys of the piano, for example 77 and 8 in the test recording with 85 keys. For notes above 2250 Hz, that is from D7 on, the program never measures the inharmonicity, even if the keys were recorded. If the first field is 0 after a calculation, the curve belongs to a typical piano, not to the recorded one.
 - **Figures:** Fifths, octaves and roughness (section 5) describe only the stretch here. The intended differences of the temperament are subtracted first.
 - **Files:** An `.ept` file saved with this algorithm selected cannot be loaded by version 2.2.0.
+
+#### Standard tunings with few or no recordings
+
+| Recordings | What the program uses for the inharmonicity |
+|---|---|
+| **None** | The built-in curve of a typical piano, unchanged |
+| **A few** | The typical curve, shifted up or down so that it fits to the measured keys |
+| **Enough** | A curve of its own from the measurements. This requires at least six measured keys which together span at least twelve keys |
+
+This applies to the bass bridge and the treble bridge separately. The temperament is exact even without a recording, because it does not need the inharmonicity. Only the stretch is an average value in this case. This is suitable for a rough first tuning; for the final tuning the piano should be recorded.
+
+> **Preferably record all keys, also for the standard tunings.** The more keys are measured, the better the program knows the inharmonicity of this piano, and the better the stretch fits it. Single wrong measurements then do hardly any harm, because the program uses medians over many keys. With only a few measured keys, however, a wrong measurement carries much weight and can shift the curve. From D7 on the program never measures the inharmonicity; there it is always estimated from the lower keys.
+
+#### Entropy of the selected tuning
+
+After the calculation the field **Entropy** shows the entropy of the recorded notes with this tuning. The spectra and the formula are the same as in the two entropy algorithms. For **the same recording** the values can therefore be compared directly:
+
+| Algorithm | Piano A | Piano B (85 keys) |
+|---|---|---|
+| Human Tuner | 6.428 | 6.571 |
+| Entropy minimizer, systematic search | 6.438 | 6.591 |
+| Standard tunings, By register, Equal | 6.540 | 6.695 |
+| Standard tunings, By register, Vallotti | 6.547 | 6.708 |
+| Standard tunings, By register, Meantone (1/4 comma) | 6.567 | 6.691 |
+| Piano as recorded | 6.619 | 6.774 |
+
+(Two piano recordings, computed under Linux.)
+
+- **Lower does not automatically mean better sounding.** The entropy algorithms search for the smallest value, which is why they are the lowest here.
+- **Only with a complete recording:** if a key is missing or its data cannot be used, the field stays at 0. This means "not computed". A value from fewer keys would not be comparable. The tuning curve is computed nevertheless.
+- **Display only:** the entropy does not change the tuning curve. It appears a little later than the other results.
+- **Not comparable** are values from different recordings, that is from different pianos or with different microphones.
 
 #### Which temperament with which stretch?
 
@@ -209,11 +241,11 @@ This pattern repeats in every octave. The slight rise from bass to treble is the
 
 ## 5. Result fields and figures
 
-After a calculation the algorithm dialog shows results. These fields cannot be edited and look different from the settings. A value of 0 means that there is no result yet. The three figures at the end of the list therefore stay at 0 during the calculation and are filled in only when it has finished.
+After a calculation the algorithm dialog shows results. These fields cannot be edited and look different from the settings. A value of 0 means that there is no result yet. The entropy of the standard tunings can also stay at 0 after the calculation if not all keys have been recorded. The three figures at the end of the list therefore stay at 0 during the calculation and are filled in only when it has finished.
 
 | Field | Meaning | In |
 |---|---|---|
-| **Entropy** | Current value of the entropy, updated continuously | both |
+| **Entropy** | Current value of the entropy with five decimal places, updated continuously. For the standard tunings computed only at the end, see section 4 | all three |
 | **Temperature** | Current temperature of the cooling | Human Tuner |
 | **Current Stage** | See 2.1 | Human Tuner |
 | **Keys with measured inharmonicity** | Keys whose measured value was used, see section 4 | Standard tunings |
@@ -270,7 +302,7 @@ The run time in the program is thus much longer than the time of the computing p
 | before the changes | 26.3 s | 25.9 s |
 | without pauses, smoothing with a table of weights | 14.7 s | 15.4 s |
 | own logarithm in addition | **6.4 s** | **6.5 s** |
-| Entropy, the same in all three states | 6.42802025 | 6.406003454 |
+| Entropy, the same in all three states | 6.42802 | 6.40600 |
 
 The steps are explained in section 1.4.
 

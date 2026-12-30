@@ -145,7 +145,7 @@ Dieselbe Aufnahme ergibt immer dasselbe Ergebnis. *Berechnungsgenauigkeit*, *Sta
 
 ## 4. Weitere Algorithmen
 
-**Standard-Stimmungen (Standard tunings)** berechnet klassische Stimmungen direkt aus der gemessenen Inharmonizität, ohne Entropie und ohne Zufall. Dieselbe Aufnahme mit denselben Einstellungen ergibt immer dieselbe Kurve. Zwei Einstellungen legen sie fest:
+**Standard-Stimmungen (Standard tunings)** berechnet klassische Stimmungen direkt aus der gemessenen Inharmonizität, ohne Suche nach der kleinsten Entropie und ohne Zufall. Dieselbe Aufnahme mit denselben Einstellungen ergibt immer dieselbe Kurve. Zwei Einstellungen legen sie fest:
 
 | **Streckung** (Stretch) | Welche Teiltöne schwebungsfrei zusammenfallen |
 |---|---|
@@ -155,10 +155,42 @@ Dieselbe Aufnahme ergibt immer dasselbe Ergebnis. *Berechnungsgenauigkeit*, *Sta
 | **Reine Duodezimen (3:1)** <br>Pure twelfths | Oktave plus Quinte ist rein, etwas mehr Streckung als 2:1 |
 
 - **A bleibt fest:** Die Temperierung ändert den Ton A nicht. Den Kammerton rechnet das Programm wie bei den anderen Algorithmen erst beim Stimmen ein.
-- **Nicht alle Tasten nötig:** Aus den gemessenen Tasten schätzt das Programm die Inharmonizität aller Tasten, für Bass- und Diskantsteg getrennt. Für eine eigene Gerade braucht es je Bereich mindestens sechs gemessene Tasten, die zusammen mindestens zwölf Tasten überspannen. Bei weniger Tasten verschiebt es den Verlauf eines typischen Klaviers passend.
+- **Nicht alle Tasten nötig:** Aus den gemessenen Tasten schätzt das Programm die Inharmonizität aller Tasten. Was bei wenigen oder fehlenden Aufnahmen geschieht, zeigt die Tabelle weiter unten.
 - **Tasten mit gemessener Inharmonizität** und **Tasten mit geschätzter Inharmonizität** (Keys with measured / estimated inharmonicity) ergeben zusammen die Tastenzahl des Klaviers, in der Testaufnahme mit 85 Tasten zum Beispiel 77 und 8. Bei Tönen über 2250 Hz, also ab D7, misst das Programm die Inharmonizität nie, auch wenn die Tasten aufgenommen sind. Steht das erste Feld nach einer Berechnung auf 0, gehört die Kurve zu einem typischen Klavier, nicht zum aufgenommenen.
 - **Kennzahlen:** Quinten, Oktaven und Unruhe (Abschnitt 5) beschreiben hier nur die Streckung. Die gewollten Unterschiede der Temperierung werden vorher abgezogen.
 - **Dateien:** Eine `.ept`-Datei, die mit diesem Algorithmus als gewähltem gespeichert wurde, kann Version 2.2.0 nicht laden.
+
+#### Standard-Stimmungen ohne oder mit wenigen Aufnahmen
+
+| Aufnahmen | Was das Programm für die Inharmonizität nimmt |
+|---|---|
+| **Keine** | Die eingebaute Kurve eines typischen Klaviers, unverändert |
+| **Wenige** | Die typische Kurve, nach oben oder unten verschoben, damit sie zu den gemessenen Tasten passt |
+| **Genug** | Eine eigene Kurve aus den Messungen. Nötig sind mindestens sechs gemessene Tasten, die zusammen mindestens zwölf Tasten überspannen |
+
+Das gilt für Bass- und Diskantsteg getrennt. Die Temperierung ist auch ohne Aufnahme exakt, denn sie braucht die Inharmonizität nicht. Nur die Streckung ist dann ein Durchschnittswert. Das eignet sich zum groben Vorstimmen, für die endgültige Stimmung sollte man das Klavier aufnehmen.
+
+> **Am besten alle Tasten aufnehmen, auch für die Standard-Stimmungen.** Je mehr Tasten gemessen sind, desto genauer kennt das Programm die Inharmonizität dieses Klaviers, und desto besser passt die Streckung zu ihm. Einzelne Fehlmessungen schaden dann kaum, weil das Programm mit Medianen (mittleren Werten) über viele Tasten rechnet. Bei nur wenigen gemessenen Tasten hat eine falsche Messung dagegen viel Gewicht und kann die Kurve verschieben. Ab D7 misst das Programm die Inharmonizität nie, dort wird sie immer aus den tieferen Tasten geschätzt.
+
+#### Entropie der gewählten Stimmung
+
+Nach der Berechnung zeigt das Feld **Entropie** (Entropy), welche Entropie die aufgenommenen Töne mit dieser Stimmung haben. Spektren und Formel sind dieselben wie bei den beiden Entropie-Algorithmen. Bei **derselben Aufnahme** kann man die Werte deshalb direkt vergleichen:
+
+| Algorithmus | Klavier A | Klavier B (85 Tasten) |
+|---|---|---|
+| Klavierstimmer-Modus | 6,428 | 6,571 |
+| Entropieminimierer, systematische Suche | 6,438 | 6,591 |
+| Standard-Stimmungen, Nach Lage, gleichstufig | 6,540 | 6,695 |
+| Standard-Stimmungen, Nach Lage, Vallotti | 6,547 | 6,708 |
+| Standard-Stimmungen, Nach Lage, mitteltönig (1/4 Komma) | 6,567 | 6,691 |
+| Klavier, wie aufgenommen | 6,619 | 6,774 |
+
+(Zwei Klavieraufnahmen, gerechnet unter Linux.)
+
+- **Niedriger heißt nicht automatisch besser klingend.** Die Entropie-Algorithmen suchen gezielt nach dem kleinsten Wert, deshalb liegen sie hier am niedrigsten.
+- **Nur mit vollständiger Aufnahme:** Fehlt eine Taste oder sind ihre Daten unbrauchbar, bleibt das Feld auf 0. Das heißt „nicht berechnet“. Ein Wert aus weniger Tasten wäre nicht vergleichbar. Die Stimmkurve wird trotzdem berechnet.
+- **Nur Anzeige:** Die Entropie ändert die Stimmkurve nicht. Sie erscheint etwas später als die übrigen Ergebnisse.
+- **Nicht vergleichbar** sind Werte aus verschiedenen Aufnahmen, also von verschiedenen Klavieren oder mit verschiedenen Mikrofonen.
 
 #### Welche Temperierung mit welcher Streckung?
 
@@ -209,11 +241,11 @@ Dieses Muster wiederholt sich in jeder Oktave. Der leichte Anstieg vom Bass zum 
 
 ## 5. Ergebnisfelder und Kennzahlen
 
-Der Algorithmus-Dialog zeigt nach einer Berechnung Ergebnisse an. Diese Felder kann man nicht bearbeiten, und sie sind optisch von den Einstellungen abgesetzt. Der Wert 0 heißt: noch kein Ergebnis. Die drei Kennzahlen am Ende der Liste stehen deshalb während der Berechnung auf 0 und werden erst nach ihrem Ende gefüllt.
+Der Algorithmus-Dialog zeigt nach einer Berechnung Ergebnisse an. Diese Felder kann man nicht bearbeiten, und sie sind optisch von den Einstellungen abgesetzt. Der Wert 0 heißt: noch kein Ergebnis. Bei der Entropie der Standard-Stimmungen kann er auch nach der Berechnung stehen bleiben, wenn nicht alle Tasten aufgenommen sind. Die drei Kennzahlen am Ende der Liste stehen deshalb während der Berechnung auf 0 und werden erst nach ihrem Ende gefüllt.
 
 | Feld | Bedeutung | Bei |
 |---|---|---|
-| **Entropie** <br>Entropy | Aktueller Wert der Entropie, wird laufend angezeigt | beiden |
+| **Entropie** <br>Entropy | Aktueller Wert der Entropie mit fünf Nachkommastellen, wird laufend angezeigt. Bei den Standard-Stimmungen erst am Ende berechnet, siehe Abschnitt 4 | allen drei |
 | **Temperatur (SA)** <br>Temperature | Aktuelle Temperatur der Abkühlung | Klavierstimmer-Modus |
 | **Aktuelle Phase** <br>Current Stage | Siehe 2.1 | Klavierstimmer-Modus |
 | **Tasten mit gemessener Inharmonizität** <br>Keys with measured inharmonicity | Tasten, deren Messwert in die Rechnung einging, siehe Abschnitt 4 | Standard-Stimmungen |
@@ -270,7 +302,7 @@ Die Laufzeit im Programm ist also deutlich länger als die Zeit des Rechenteils 
 | vor den Änderungen | 26,3 s | 25,9 s |
 | ohne Pausen, Glätten mit Gewichtstabelle | 14,7 s | 15,4 s |
 | zusätzlich mit eigenem Logarithmus | **6,4 s** | **6,5 s** |
-| Entropie, bei allen drei Ständen gleich | 6,42802025 | 6,406003454 |
+| Entropie, bei allen drei Ständen gleich | 6,42802 | 6,40600 |
 
 Die Schritte sind in Abschnitt 1.4 erklärt.
 

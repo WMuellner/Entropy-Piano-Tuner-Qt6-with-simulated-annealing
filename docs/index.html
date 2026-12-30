@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entropy Piano Tuner: Klavier stimmen mit Software (Qt 6, Windows)</title>
+  <meta name="description" content="Freie Software zum Klavierstimmen: nimmt jede Taste auf, berechnet eine passende Stimmung für genau dieses Klavier und führt Taste für Taste durch das Stimmen.">
+  <link rel="canonical" href="https://wmuellner.github.io/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/">
+  <link rel="alternate" hreflang="de" href="https://wmuellner.github.io/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/">
+  <link rel="alternate" hreflang="en" href="https://wmuellner.github.io/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/en.html">
+  <link rel="alternate" hreflang="x-default" href="https://wmuellner.github.io/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/en.html">
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 800px;
+      margin: 40px auto;
+      padding: 0 20px;
+      line-height: 1.6;
+      color: #222;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      margin-top: 16px;
+      border: 1px solid #ccc;
+    }
+    a.button {
+      display: inline-block;
+      margin: 8px 8px 0 0;
+      padding: 10px 18px;
+      background-color: #0969da;
+      color: #fff;
+      border: 1px solid #0969da;
+      text-decoration: none;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    a.second {
+      background-color: #fff;
+      color: #0969da;
+    }
+  </style>
+</head>
+<body>
+  <p><a href="en.html" hreflang="en" lang="en">English version</a></p>
+  <h1>Entropy Piano Tuner (Qt 6)</h1>
+  <p>Der Entropy Piano Tuner ist eine freie Software zum Klavierstimmen. Er nimmt jede Taste eines Klaviers auf und berechnet daraus eine Stimmung, die zu genau diesem Instrument passt. Danach führt er Taste für Taste durch das Stimmen.</p>
+  <p>
+    <a class="button" href="https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/releases/latest">Download für Windows (64 Bit)</a>
+    <a class="button second" href="https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing">Quelltext auf GitHub</a>
+  </p>
+  <img src="images/main-window.png" width="1920" height="1027" alt="Hauptfenster des Entropy Piano Tuners in der Betriebsart Stimmen">
+
+  <h2>Was das Programm kann</h2>
+  <ul>
+    <li><strong>Stimmung nach dem Entropie-Verfahren berechnen</strong>, mit simulierter Abkühlung (Simulated Annealing) oder systematischer Suche</li>
+    <li><strong>Standard-Stimmungen:</strong> gleichstufig und neun historische Temperierungen, zum Beispiel Vallotti, Werckmeister III und mitteltönig, mit wählbarer Streckung</li>
+    <li><strong>Stark verstimmte Klaviere:</strong> mit A4 die jetzige Tonhöhe messen und ein passendes Ziel wählen</li>
+    <li><strong>Spektrum und Obertöne</strong> jeder aufgenommenen Taste ansehen</li>
+    <li><strong>Zehn Sprachen</strong>, darunter Deutsch und Englisch</li>
+  </ul>
+
+  <h2>Dokumentation</h2>
+  <ul>
+    <li><a href="Entropy_Piano_Tuner_Qt6_Dokumentation-DE.pdf">Handbuch (PDF)</a></li>
+    <li><a href="ALGORITHMS.de.html">Die Algorithmen erklärt</a></li>
+    <li><a href="https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/blob/main/CHANGELOG">Alle Änderungen (CHANGELOG, englisch)</a></li>
+  </ul>
+
+  <h2>Plattformen</h2>
+  <p>Für Windows (64 Bit) gibt es eine ZIP-Datei: entpacken und <code>entropypianotuner.exe</code> starten. Auf anderen Systemen muss man das Programm selbst bauen. Einen bestätigten Bau dieser Weiterentwicklung gibt es dort noch nicht.</p>
+
+  <h2>Herkunft und Lizenz</h2>
+  <p>Dieses Projekt ist eine eigenständige Weiterentwicklung des Entropy Piano Tuners von Haye Hinrichsen und Christoph Wick. Wissenschaftliche Grundlage: Haye Hinrichsen, <a href="https://arxiv.org/abs/1203.5101">Entropy-based Tuning of Musical Instruments</a> (2012). Lizenz: GNU General Public License, Version 3 oder neuer, ohne Gewährleistung.</p>
+</body>
+</html>

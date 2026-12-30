@@ -129,7 +129,7 @@ void PageEnvironmentGeneral::apply()
             SettingsForQt::getSingleton().getLanguageId())
     {
         QMessageBox::information(this, tr("Information"),
-                                 tr("The language change will take effect after a restart of the entropy piano tuner."));
+                                 tr("The language change will take effect after a restart of the Entropy Tuner."));
         SettingsForQt::getSingleton().setLanguageId(mLanguageSelection->currentData().toString().toStdString());
     }
 

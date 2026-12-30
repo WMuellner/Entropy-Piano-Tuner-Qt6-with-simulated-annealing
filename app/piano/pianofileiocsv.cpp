@@ -59,6 +59,10 @@ void PianoFileIOCsv::write(QIODevice *device, const Piano &piano) const {
     else
       return 1200.0 * std::log(f / fA4 / ET) / std::log(2.0);
   };
+  // The computed frequencies are stored with respect to A4 = 440 Hz. Convert
+  // them to the concert pitch, so that they can be compared with the tuned
+  // frequencies. The deviations in cents are not affected.
+  const double pitchFactor = piano.getConcertPitch() / 440.0;
   for (int i = 0; i < piano.getKeyboard().getNumberOfKeys(); ++i) {
     const Key &key = piano.getKeyboard()[i];
     stream << QString("%1,").arg(i + 1)
@@ -67,7 +71,7 @@ void PianoFileIOCsv::write(QIODevice *device, const Piano &piano) const {
            << QString("%1,").arg(cents(i, key.getRecordedFrequency(),
                                        Akey.getRecordedFrequency()),
                                  6, 'g', 5)
-           << QString("%1,").arg(key.getComputedFrequency(), 8, 'g', 5)
+           << QString("%1,").arg(key.getComputedFrequency() * pitchFactor, 8, 'g', 5)
            << QString("%1,").arg(cents(i, key.getComputedFrequency(),
                                        Akey.getComputedFrequency()),
                                  6, 'g', 5)

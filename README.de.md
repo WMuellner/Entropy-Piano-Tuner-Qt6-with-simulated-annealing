@@ -1,8 +1,8 @@
-# Entropy Piano Tuner (Qt 6)
+# Entropy Tuner (Qt 6)
 
 *[English version](README.md)*
 
-Der Entropy Piano Tuner nimmt jede Taste eines Klaviers auf und berechnet eine Stimmung, die zu genau diesem Instrument passt. Dazu macht er die Entropie des gemeinsamen Spektrums aller Tasten möglichst klein. Danach führt er Taste für Taste durch das Stimmen.
+Der Entropy Tuner ist eine freie Software zum Klavierstimmen. Bis Version 2.4.0 hieß er Entropy Piano Tuner. Für die Entropie-Stimmung nimmt er jede Taste eines Klaviers auf und berechnet daraus eine Stimmung, die zu genau diesem Instrument passt. Dazu macht er die Entropie des gemeinsamen Spektrums aller Tasten möglichst klein. Die Standard-Stimmungen gehen auch mit wenigen oder ganz ohne Aufnahmen. Je mehr Tasten aufgenommen sind, desto genauer richtet sich die Streckung nach dem eigenen Klavier. Danach führt das Programm Taste für Taste durch das Stimmen.
 
 Dieses Projekt entwickelt den Entropy Piano Tuner von Haye Hinrichsen und Christoph Wick eigenständig weiter. Grundlage ist die Qt-6-Portierung [smcoppola/Entropy-Piano-Tuner-Qt6](https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6). Neu sind Rechenverfahren, eine überarbeitete Bedienoberfläche und Fehlerbehebungen.
 
@@ -38,6 +38,7 @@ Dieses Projekt entwickelt den Entropy Piano Tuner von Haye Hinrichsen und Christ
 - Die Pegelanzeige geht auf null zurück, wenn das Mikrofon ausgeschaltet wird
 - Die Marke *Off* der Pegelanzeige steht fest, und eine Aufnahme dauert mindestens 3 und höchstens 20 Sekunden
 - Eine rote Meldung sagt, wenn und warum eine Aufnahme nicht gespeichert wurde
+- Schutz vor falschen Aufnahmen: Husten oder Klopfen wird meist verworfen, und zu tiefe Tasten werden mit den schon aufgenommenen Nachbartasten verglichen
 
 Alle Änderungen stehen im [CHANGELOG](CHANGELOG) (englisch).
 
@@ -72,7 +73,7 @@ Für Windows (64 Bit) gibt es das Programm als ZIP-Datei unter [Releases](https:
 
 1. Tastenzahl, Kammerton und Klaviertyp eintragen (F9).
 2. **Nur bei stark verstimmtem Klavier:** zuerst *Werkzeuge → Tonhöhe messen* (Tools → Measure pitch, Knopf mit der Stimmgabel) und A4 anschlagen. Sonst werden die Tasten falsch oder gar nicht erkannt.
-3. *Aufnahme* (Record): jede Taste einzeln anschlagen, je Ton nur eine Saite klingen lassen. Empfohlen ist ein Mess- oder Kondensatormikrofon mit möglichst linearem Frequenzgang.
+3. *Aufnahme* (Record): jede Taste einzeln und der Reihe nach anschlagen (für Standard-Stimmungen genügen weniger), je Ton nur eine Saite klingen lassen. Empfohlen ist ein Mess- oder Kondensatormikrofon mit möglichst linearem Frequenzgang.
 4. *Berechnen* (Calculate): Algorithmus wählen und starten.
 5. *Stimmen* (Tune): Taste für Taste an die berechnete Tonhöhe heranführen.
 
@@ -86,7 +87,7 @@ Die Bibliotheken Qwt und qtmidi gehören nicht zu diesem Repository. Die Setup-S
 
 ## Plattformen
 
-Die Erweiterungen dieses Projekts wurden unter **Windows** gebaut und benutzt (Qt 6.12, MinGW-w64). Das ursprüngliche Projekt unterstützt weitere Plattformen, für diese Weiterentwicklung gibt es dort aber noch keinen bestätigten Bau.
+Die Erweiterungen dieses Projekts wurden unter **Windows** gebaut und benutzt (Qt 6.12, MinGW-w64). Das ursprüngliche Projekt unterstützt weitere Plattformen, für diese Weiterentwicklung gibt es dort aber noch keinen bestätigten Bau. Eine Android-App ist in Arbeit und noch nicht veröffentlicht.
 
 ## Bekannte Einschränkungen
 

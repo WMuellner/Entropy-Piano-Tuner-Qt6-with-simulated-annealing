@@ -31,7 +31,9 @@
 #include <QTextDocument>
 #include <QTextOption>
 #include <QGraphicsTextItem>
+#include <algorithm>
 #include <cmath>
+#include <utility>
 
 //-----------------------------------------------------------------------------
 //                              Constructor
@@ -135,6 +137,8 @@ void GraphicsViewAdapterForQt::resizeEvent(QResizeEvent *event) {
 void GraphicsViewAdapterForQt::clear() {
   GraphicsViewAdapter::clear();
   mScene.clear();
+  mLeftScaleLabels.clear();
+  mRightScaleLabels.clear();
 }
 
 //-----------------------------------------------------------------------------
@@ -243,6 +247,39 @@ qreal GraphicsViewAdapterForQt::scaleLabelWidth() {
     return std::ceil(QFontMetricsF(scaleFont()).horizontalAdvance("+100")) + 2.0;
 }
 
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Hide the labels of the scales which would overlap.
+///
+/// The labels have a fixed size in pixels while their distance depends on the
+/// height of the panel. Starting in the middle (0 cent) and going outwards, a
+/// label is shown only if there is enough space to the labels already shown.
+/// This has to be called whenever a label is added or the panel is resized.
+///////////////////////////////////////////////////////////////////////////////
+
+void GraphicsViewAdapterForQt::updateScaleLabels() {
+    const qreal scale = transform().m22();       // pixels per scene unit
+    const qreal middle = 0.5 * mSceneRect.height();
+
+    for (auto *labels : {&mLeftScaleLabels, &mRightScaleLabels}) {
+        labels->removeAll(nullptr);              // labels deleted meanwhile
+        std::stable_sort(labels->begin(), labels->end(),
+                         [middle](const auto &a, const auto &b) {
+            return std::abs(a->y() - middle) < std::abs(b->y() - middle);
+        });
+
+        QList<qreal> shown;
+        for (const auto &label : std::as_const(*labels)) {
+            // The bounding box contains some space above and below the digits
+            const qreal needed = 0.85 * label->boundingRect().height();
+            const qreal y = label->y() * scale;
+            const bool fits = std::all_of(shown.cbegin(), shown.cend(),
+                                          [=](qreal other) { return std::abs(y - other) >= needed; });
+            label->setVisible(fits);
+            if (fits) shown.append(y);
+        }
+    }
+}
+
 GraphicsItem *GraphicsViewAdapterForQt::drawText(double x, double y,
                                                  const std::string &text,
                                                  PenType pen,
@@ -286,6 +323,12 @@ GraphicsItem *GraphicsViewAdapterForQt::drawText(double x, double y,
         textItem->setTransform(QTransform::fromTranslate(-(boxWidthPx + 3.0), offsetY));
     } else {
         textItem->setTransform(QTransform::fromTranslate(3.0, offsetY));
+    }
+
+    // Labels of the scales on both sides of the panel must not overlap
+    if (style == TEXT_AT_SCALE && (x < 0.0 || x > 1.0)) {
+        (x < 0.0 ? mLeftScaleLabels : mRightScaleLabels).append(textItem);
+        updateScaleLabels();
     }
 
     return new GraphicsItemForQt(this, textItem);

@@ -391,7 +391,9 @@ public slots:
 
 
 private slots:
-    void onVersionUpdate(VersionInformation information);
+    void onUpdateAvailable(const QString &version);
+    void onUpToDate();
+    void onVersionCheckFailed();
 
     void onMidiInputDeviceCreated(const QMidiInput *input);
     void onMidiMessageReceived(const QMidiMessage &message);

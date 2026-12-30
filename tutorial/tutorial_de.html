@@ -13,10 +13,10 @@
 	</style>
 </head>
 <body lang="de-DE" text="#000000" dir="ltr" style="background: transparent">
-<h1 align="center"><i>Entropy Piano Tuner</i></h1>
+<h1 align="center"><i>Entropy Tuner</i></h1>
 <p align="center"><font color="#800000"><font size="4" style="font-size: 14pt"><i><b>Schnelleinstieg</b></i></font></font></p>
 <p align="center"><i>Willkommen beim entropiebasierten
-Klavierstimmen. Mit dem Entropy Piano Tuner (EPT) können Sie ein
+Klavierstimmen. Mit dem Entropy Tuner können Sie ein
 <a href="http://www.sbfisica.org.br/rbef/pdf/342301.pdf">neues
 elektronisches Verfahren</a> zum Stimmen von Klavieren testen, mit
 der die Unordnung (Entropie) der Frequenzspektren minimiert wird.
@@ -79,11 +79,11 @@ machen. Ausführliche Informationen finden Sie in der
 
 <p style="margin-top: 0.42cm"><a name="installation"></a><font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b><br>Technische
 Voraussetzungen und Installation</b></font></font></p>
-<p><b>Computer: </b><span style="font-weight: normal">Der EPT</span>
+<p><b>Computer: </b><span style="font-weight: normal">Der Entropy Tuner</span>
 <span style="font-weight: normal">läuft auf fast allen gängigen
 Laptops und Tablets und sogar auf Mobiltelefonen. </span>
 </p>
-<p><b>Mikrofon:</b> Für den Einsatz des EPTs benötigen Sie ein
+<p><b>Mikrofon:</b> Für den Einsatz von Entropy Tuner benötigen Sie ein
 qualitativ gutes Mikrofon. Zu empfehlen ist ein rauscharmes
 Kondensatormikrofon mit linearem Frequenzgang. Eingebaute Mikrofone
 in Handys oder Tablets können zwar zum Testen der Anwendung
@@ -98,11 +98,11 @@ das Mikrofon zu vermeiden.</p>
 MIDI-Keyboard anschließen, mit dem Töne selektiert und im
 Originalklang simuliert werden können. Ein MIDI-Keyboard ist aber in
 der Regel zum Stimmen nicht erforderlich.</p>
-<p><b>Installation:</b> Diese Version des Entropy Piano Tuner wurde bisher unter Windows gebaut und getestet. Eine Fassung für Android ist für später geplant. Den Quelltext und, sofern vorhanden, fertige Pakete finden Sie im <a href="https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing">Repository auf GitHub</a>.</p>
+<p><b>Installation:</b> Diese Version des Entropy Tuner wurde bisher unter Windows gebaut und getestet. Eine Fassung für Android ist für später geplant. Den Quelltext und, sofern vorhanden, fertige Pakete finden Sie im <a href="https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing">Repository auf GitHub</a>.</p>
 <p style="margin-top: 0.42cm; page-break-after: avoid"><a name="preparation"></a>
 <font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>Vorbereitung</b></font></font></p>
 <p>Schließen Sie das Mikrofon an Ihren Computer an und starten Sie
-den EPT. Vergewissern Sie sich, dass das Aussteuerungsanzeige auf das
+den Entropy Tuner. Vergewissern Sie sich, dass die Aussteuerungsanzeige auf das
 Mikrofon reagiert und sich automatisch anpasst. Wenn Sie ein
 Instrument zum ersten Mal stimmen, wählen Sie <i>Datei-Neu</i><span style="font-variant: normal"><span style="font-style: normal">,
 wählen Sie die Frequenz des Kammertons</span></span> und geben Sie
@@ -122,6 +122,7 @@ Schritten:</p>
 <p style="margin-top: 0.42cm; page-break-after: avoid"><a name="recording"></a>
 <font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>1.
 Aufnahme</b></font></font></p>
+<p>Ist das Klavier stark verstimmt, wählen Sie vor der Aufnahme <i>Werkzeuge-Tonhöhe messen</i> und schlagen Sie das A4 an. Das Programm berücksichtigt die gemessene Abweichung dann beim Erkennen der Tasten.</p>
 <p style="margin-top: 0.42cm; page-break-after: avoid">Klicken Sie
 nun auf „Aufnahme“ und schlagen Sie alle Tasten des Klaviers
 nacheinander von links nach rechts an, um die Töne aufzunehmen. Die
@@ -131,18 +132,18 @@ Die angeschlagene Taste wird automatisch erkannt. Über den Tasten
 erscheint das Obertonspektrum als rote Linie.</p>
 <p style="margin-top: 0.42cm">Bitte halten Sie die Klaviertaste
 gedrückt, bis das rote Aufnahmesymbol verschwindet, und warten Sie
-anschließen die Verarbeitung des Signals ab. Wenn Sie einen
+anschließend die Verarbeitung des Signals ab. Wenn Sie einen
 Kopfhörer verwenden, ertönt nach jeder erfolgreichen Aufnahme ein
 kurzer Kontrollton in gleicher Höhe. Die Taste wird mit einem grünen
-Haken markiert. 
-</p>
+Haken markiert.
+Eine Aufnahme dauert mindestens 3 und höchstens 20 Sekunden. Eine rote Meldung über der Klaviatur zeigt an, wenn ein Ton nicht gespeichert wurde.</p>
 <p style="margin-top: 0.42cm">Wenn Sie einen Ton nochmal aufnehmen
 wollen, selektieren Sie die entsprechende Taste durch einen Mausklick
 oder durch Betätigung der Richtungstasten. Wenn die Taste nicht
 korrekt erkannt wird, z.B. bei den sehr tiefen und sehr hohen Tönen,
 kann die Erkennung auch durch einen zweifachen Mausklick erzwungen
 werden.</p>
-<p style="margin-top: 0.42cm">Der ETP zeit oben rechts die Qualität
+<p style="margin-top: 0.42cm">Der Entropy Tuner zeigt oben rechts die Qualität
 des aufgenommenen Signals an. Diese muss nicht maximal sein, sollte
 aber von Taste zu Taste gleichmäßig variieren. Es empfiehlt sich,
 nur eine Saite pro Ton aufzunehmen und die anderen zu dämpfen.</p>
@@ -160,14 +161,7 @@ akustisch überprüfen.</p>
 <p style="margin-top: 0.42cm; page-break-after: avoid"><a name="calculating"></a>
 <font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>2.
 Berechnung</b></font></font></p>
-<p style="margin-top: 0.42cm; page-break-after: avoid">Gehen Sie in
-den Berechnungsmodus und starten Sie die Berechnung. Im
-Stimmkurvenfenster kann man den Berechnungsvorgang mitverfolgen,
-wobei eine Stimmkurve entsteht, die durch die dunkelgrünen Marker
-repräsentiert wird. Wenn keine wesentlichen Änderungen mehr
-stattfinden und Sie die Stimmkurve für plausibel halten, können Sie
-den Berechnungsvorgang abbrechen. 
-</p>
+<p style="margin-top: 0.42cm; page-break-after: avoid">Gehen Sie in den Berechnungsmodus und starten Sie die Berechnung. Für ein neues Klavier ist der Algorithmus „Klavierstimmer-Modus, mit simulierter Abkühlung“ voreingestellt. Mit dem Knopf „Info“ können Sie einen anderen Algorithmus wählen und Einstellungen ändern. Im Stimmkurvenfenster kann man den Berechnungsvorgang mitverfolgen, wobei eine Stimmkurve entsteht, die durch die dunkelgrünen Marker repräsentiert wird. Warten Sie, bis das Programm das Ende der Berechnung meldet.</p>
 <p style="margin-top: 0.42cm">Sie können anschließend mit einem
 MIDI-Keyboard die neu berechnete Stimmung ausprobieren. Dabei
 imitiert der synthetisch erzeugte Klang die gemessene Inharmonizität.
@@ -180,15 +174,11 @@ Sie das Projekt.</p>
 <font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>3.
 Stimmen</b></font></font></p>
 <p style="margin-top: 0.42cm; page-break-after: avoid">Zum Stimmen
-gehen Sie in den Stimmmodus. Der EPT arbeitet hier wie ein
+gehen Sie in den Stimmmodus. Der Entropy Tuner arbeitet hier wie ein
 konventionelles Stimmgerät. Allerdings arbeitet die
 Frequenzerkennung nur dann fehlerfrei, wenn die aufgenommenen Töne
 tatsächlich von dem zu stimmenden Instrument stammen.</p>
-<p style="margin-top: 0.42cm">Bringen Sie zum Stimmen die rechteckige
-Markierung in die Mitte des Signalanalysators bzw. die rote
-Markierung in den grün hinterlegten Bereich. Bei mehreren Saiten pro
-Ton empfiehlt es sich, zuerst eine Saite zu stimmen und dann die
-jeweils anderen relativ dazu nach Gehör zu stimmen.</p>
+<p style="margin-top: 0.42cm">Links sehen Sie in großer Schrift die Taste und die Abweichung in Cent und Hertz. Zeigt der Pfeil nach oben, ist die Saite zu tief, zeigt er nach unten, ist sie zu hoch. Bringen Sie die Spitze der Kurve in der Spektralanzeige in den grün hinterlegten Bereich. Zusätzlich können Sie mit dem Knopf „Stroboskop“ ein Stroboskop einblenden: Je langsamer sich das Muster bewegt, desto genauer stimmt die Saite. Bei mehreren Saiten pro Ton empfiehlt es sich, zuerst eine Saite zu stimmen und dann die jeweils anderen relativ dazu nach Gehör zu stimmen.</p>
 <p style="margin-top: 0.42cm">Der aktuell gestimmte Ton wird im
 Stimmmodus automatisch erkannt. Im Kopfhörer entsteht dabei ein
 synthetisch erzeugter Klang, der mit der zu stimmenden Saite
@@ -198,7 +188,7 @@ Durch Anklicken kann auch eine Taste fest vorgegeben werden.</p>
 <font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>Lizenz
 / Haftungsausschluss</b></font></font></p>
 <p style="margin-top: 0.42cm; page-break-after: avoid">Der
-Entropy Piano Tuner (EPT) ist <b>kostenlos</b> erhältlich und darf
+Entropy Tuner ist <b>kostenlos</b> erhältlich und darf
 für private und gewerbliche Zwecke verwendet werden. Es handelt sich
 um eine <span style="font-weight: normal">quelloffene</span>
 Software, die unter der <a href="https://gnu.org/licenses/gpl.html">GNU-GPL-Lizenz</a>
@@ -209,6 +199,7 @@ Berufsausbildung erfordert. Durch unsachgemäßes Stimmen kann Ihr
 Instrument schwer</b></font><font color="#800000"> </font><font color="#800000"><b>beschädigt
 werden. Die Anwendung der Software geschieht auf eigene Gefahr. </b></font>
 </p>
+<p>Entropy Tuner basiert auf dem Entropy Piano Tuner von Haye Hinrichsen und Christoph Wick.</p>
 <p style="margin-top: 0.42cm"><font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>Feedback</b></font></font></p>
 <p>Wenn Sie Rückmeldungen und Anregungen haben, schreiben Sie uns bitte auf der <a href="https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/issues">Issues-Seite</a> des Projekts auf GitHub.</p>
 </body>

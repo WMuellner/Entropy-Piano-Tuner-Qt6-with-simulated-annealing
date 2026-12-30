@@ -77,6 +77,7 @@ void AutoScaledToKeyboardGraphicsView::updateVisibleRect() {
                                        : mSceneRect);
     scene()->setSceneRect(visibleRect);
     fitInView(visibleRect, Qt::IgnoreAspectRatio);
+    updateScaleLabels();
 }
 
 void AutoScaledToKeyboardGraphicsView::showEvent(QShowEvent *event) {

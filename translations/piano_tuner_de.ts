@@ -6,12 +6,12 @@
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="49"/>
         <source>About</source>
-        <translation>Über den EPT</translation>
+        <translation>Über Entropy Tuner</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="58"/>
-        <source>Entropy Piano Tuner</source>
-        <translation>Entropy Piano Tuner</translation>
+        <source>Entropy Tuner</source>
+        <translation>Entropy Tuner</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="75"/>
@@ -30,8 +30,12 @@
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="91"/>
-        <source>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg. All rights reserved.</source>
-        <translation>Copyright %1 Lehrstuhl. für Theor. Phys. III, Universität Würzburg. Alle Rechte vorbehalten.</translation>
+        <source>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg.</source>
+        <translation>Copyright %1 Lehrstuhl für Theor. Phys. III, Universität Würzburg.</translation>
+    </message>
+    <message>
+        <source>Modifications: Copyright %1 %2</source>
+        <translation>Änderungen: Copyright %1 %2</translation>
     </message>
     <message>
         <source>Copyright 2016 Dept. of Theor. Phys. III, University of Würzburg. All rights reserved.</source>
@@ -550,8 +554,8 @@
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
-        <source>Entropy piano tuner</source>
-        <translation>Entropy Piano Tuner</translation>
+        <source>Entropy Tuner</source>
+        <translation>Entropy Tuner</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="47"/>
@@ -597,7 +601,7 @@
         <location filename="../app/mainwindow/mainwindow.ui" line="143"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="217"/>
         <source>About</source>
-        <translation>Über den EPT</translation>
+        <translation>Über Entropy Tuner</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="148"/>
@@ -867,19 +871,24 @@
         <translation>Sie müssen die Datei speichern, bevor Sie diese teilen können.</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/mainwindow.cpp" line="814"/>
-        <source>A new update is available!</source>
-        <translation>Eine neue Aktualisierung ist verfügbar!</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Check for updates</source>
+        <translation>Nach neuer Version suchen</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/mainwindow.cpp" line="815"/>
-        <source>The online app version is %1. Do you want to install this update?</source>
-        <translation>Die Onlineversion der App ist %1. Wollen Sie dieses Update installieren?</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Version %1 is available, version %2 is installed. Do you want to open the download page in the browser?</source>
+        <translation>Version %1 ist verfügbar, installiert ist Version %2. Möchten Sie die Download-Seite im Browser öffnen?</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/mainwindow.cpp" line="833"/>
-        <source>The maintenance tool could not be started automatically. To update the program you have to start the maintenance tool manually.</source>
-        <translation>Das Wartungswerkzeug konnte nicht automatisch gestartet werden. Um das Programm zu aktualisieren, müssen Sie das Wartungswerkzeug manuell starten.</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>The installed version %1 is up to date.</source>
+        <translation>Die installierte Version %1 ist aktuell.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>The latest version could not be determined. Do you want to open the download page in the browser?</source>
+        <translation>Die neueste Version konnte nicht ermittelt werden. Möchten Sie die Download-Seite im Browser öffnen?</translation>
     </message>
     <message>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="72"/>
@@ -1259,8 +1268,8 @@
         <translation>Anwendung kann nicht gestartet werden</translation>
     </message>
     <message>
-        <source>The Entropy Piano Tuner could not be started because another instance is already running.</source>
-        <translation>Der Entropy Piano Tuner konnte nicht gestartet werden, weil er bereits läuft.</translation>
+        <source>The Entropy Tuner could not be started because another instance is already running.</source>
+        <translation>Der Entropy Tuner konnte nicht gestartet werden, weil er bereits läuft.</translation>
     </message>
 </context>
 <context>
@@ -1544,7 +1553,7 @@
     </message>
     <message>
         <location filename="../app/options/environment/optionspageenvironmentgeneralpage.cpp" line="110"/>
-        <source>The language change will take effect after a restart of the entropy piano tuner.</source>
+        <source>The language change will take effect after a restart of the Entropy Tuner.</source>
         <translation>Die Änderung der Sprache wird erst nach einem Neustart des Programms wirksam.</translation>
     </message>
     <message>

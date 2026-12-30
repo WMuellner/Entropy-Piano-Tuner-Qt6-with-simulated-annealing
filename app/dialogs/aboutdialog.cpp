@@ -55,7 +55,7 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
 
   titleLayout->addWidget(
       new QLabel(QString("<h1>%1 %2</h1>")
-                     .arg(tr("Entropy Piano Tuner"), EPT_VERSION_STRING)));
+                     .arg(tr("Entropy Tuner"), EPT_VERSION_STRING)));
   titleLayout->addStretch();
 
   QLabel *webpage = new QLabel(QString::fromStdString(
@@ -100,10 +100,13 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
       "href=\"https://github.com/kshoji/USB-MIDI-Driver\">USB-Midi-Driver</a>");
 #endif
 
+  // Year of the original program as in the headers of its source files, not the
+  // year of the build. The changes are named in modifiedVersionText.
   const QString copyrightText =
-      tr("Copyright %1 Dept. of Theor. Phys. III, University of Würzburg. All "
-         "rights reserved.")
-          .arg(compileTime.toString("yyyy"));
+      tr("Copyright %1 Dept. of Theor. Phys. III, University of Würzburg.")
+          .arg("2016");
+  const QString modificationsCopyrightText =
+      tr("Modifications: Copyright %1 %2").arg("2026", "Walter Müllner");
   const QString licenseText =
       tr("This software is licensed under the terms of the %1. The source code "
          "can be accessed at %2.")
@@ -114,11 +117,13 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
               QString::fromStdString("<a href=\"" +
                                      serverinfo::REPOSITORY_ADDRESS +
                                      "\">GitHub</a>"));
+  // This program is based on the Entropy Piano Tuner, name the original here
   const QString originalVersionText =
       tr("Original version: %1, Qt 6 port: %2")
           .arg(
               "<a "
-              "href=\"https://gitlab.com/tp3/Entropy-Piano-Tuner\">GitLab</a>",
+              "href=\"https://gitlab.com/tp3/Entropy-Piano-Tuner\">Entropy Piano "
+              "Tuner (GitLab)</a>",
               "<a "
               "href=\"https://github.com/smcoppola/"
               "Entropy-Piano-Tuner-Qt6\">GitHub</a>");
@@ -139,11 +144,12 @@ AboutDialog::AboutDialog(QWidget *parent, QString iconPostfix)
   completeText.append("<html><img src=\"" + iconPath +
                       "\" style=\"float: left;\"/>");
 
-  completeText.append(makeParagraphTags(buildText));
   completeText.append(makeParagraphTags(buildByText));
   completeText.append(makeParagraphTags(modifiedVersionText));
+  completeText.append(makeParagraphTags(buildText));
   completeText.append(makeParagraphTags(dependenciesText));
   completeText.append(makeParagraphTags(copyrightText));
+  completeText.append(makeParagraphTags(modificationsCopyrightText));
   completeText.append(makeParagraphTags(licenseText));
   completeText.append(makeParagraphTags(originalVersionText));
   completeText.append(makeParagraphTags(warrantyText));

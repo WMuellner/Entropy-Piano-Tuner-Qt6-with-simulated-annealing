@@ -173,7 +173,7 @@ void CalculationProgressGroup::handleMessage(MessagePtr m)
             // no percentage available: show activity only
             mCalculationProgressBar->setRange(0, 0);
             // on very small screens there is not enough space for the longer text
-            if (!DisplaySizeDefines::getSingleton()->isGEq(DS_XSMALL))
+            if (!DisplaySizeDefines::getSingleton()->isLEq(DS_XSMALL))
             {
                 mStatusLabel->setText(tr("Minimizing the entropy") + " - " + tr("duration not predictable"));
             }

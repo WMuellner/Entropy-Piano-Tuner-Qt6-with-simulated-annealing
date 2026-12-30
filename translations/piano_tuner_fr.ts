@@ -10,9 +10,9 @@
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="58"/>
-        <source>Entropy Piano Tuner</source>
+        <source>Entropy Tuner</source>
         <translatorcomment>Je n&apos;ai pas trouvé de traduction me paraissant pertinante...</translatorcomment>
-        <translation>Entropy Piano Tuner</translation>
+        <translation>Entropy Tuner</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="75"/>
@@ -31,8 +31,12 @@
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="91"/>
-        <source>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg. All rights reserved.</source>
-        <translation>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg. Tous droits réservés.</translation>
+        <source>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg.</source>
+        <translation>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg.</translation>
+    </message>
+    <message>
+        <source>Modifications: Copyright %1 %2</source>
+        <translation>Modifications : Copyright %1 %2</translation>
     </message>
     <message>
         <source>Copyright 2016 Dept. of Theor. Phys. III, University of Würzburg. All rights reserved.</source>
@@ -549,8 +553,8 @@ Please check my translation, not shure of this one</translatorcomment>
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
-        <source>Entropy piano tuner</source>
-        <translation>Entropy Piano Tuner</translation>
+        <source>Entropy Tuner</source>
+        <translation>Entropy Tuner</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="47"/>
@@ -866,19 +870,24 @@ Please check my translation, not shure of this one</translatorcomment>
         <translation>Vous devez sauver le fichier avant de pouvoir le partager.</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/mainwindow.cpp" line="814"/>
-        <source>A new update is available!</source>
-        <translation>Une nouvelle mise à jour est disponible !</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Check for updates</source>
+        <translation>Rechercher une nouvelle version</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/mainwindow.cpp" line="815"/>
-        <source>The online app version is %1. Do you want to install this update?</source>
-        <translation>La version de l&apos;application disponible en ligne est %1. Voulez-vous installer cette mise à jour ?</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Version %1 is available, version %2 is installed. Do you want to open the download page in the browser?</source>
+        <translation>La version %1 est disponible, la version %2 est installée. Voulez-vous ouvrir la page de téléchargement dans le navigateur ?</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/mainwindow.cpp" line="833"/>
-        <source>The maintenance tool could not be started automatically. To update the program you have to start the maintenance tool manually.</source>
-        <translation>L&apos;outil de maintenance n&apos;a pas pu être démarré automatiquement. Pour mettre à jour le programme vous devez démarrer l&apos;outil de maintenance manuellement.</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>The installed version %1 is up to date.</source>
+        <translation>La version installée %1 est à jour.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>The latest version could not be determined. Do you want to open the download page in the browser?</source>
+        <translation>La dernière version n'a pas pu être déterminée. Voulez-vous ouvrir la page de téléchargement dans le navigateur ?</translation>
     </message>
     <message>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="72"/>
@@ -1260,8 +1269,8 @@ Please check the translation.</translatorcomment>
         <translation>Impossible de démarrer l&apos;application</translation>
     </message>
     <message>
-        <source>The Entropy Piano Tuner could not be started because another instance is already running.</source>
-        <translation>Entropy Piano Tuner n&apos;a pas pu être démarré car une autre instance est déjà en cours d&apos;exécution.</translation>
+        <source>The Entropy Tuner could not be started because another instance is already running.</source>
+        <translation>Entropy Tuner n&apos;a pas pu être démarré car une autre instance est déjà en cours d&apos;exécution.</translation>
     </message>
 </context>
 <context>
@@ -1545,7 +1554,7 @@ Please check the translation.</translatorcomment>
     </message>
     <message>
         <location filename="../app/options/environment/optionspageenvironmentgeneralpage.cpp" line="110"/>
-        <source>The language change will take effect after a restart of the entropy piano tuner.</source>
+        <source>The language change will take effect after a restart of the Entropy Tuner.</source>
         <translation>Le changement de langue prendra effet après un redémarrage du programme.</translation>
     </message>
     <message>

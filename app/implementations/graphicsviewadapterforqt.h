@@ -22,6 +22,9 @@
 
 #include <QGraphicsView>
 #include <QGraphicsScene>
+#include <QGraphicsTextItem>
+#include <QList>
+#include <QPointer>
 
 #include "prerequisites.h"
 
@@ -122,10 +125,13 @@ public:
     static qreal scaleLabelWidth();     ///< Space needed by the labels in pixels
 
 protected:
+    void updateScaleLabels();           ///< Hide labels that would overlap
 
     DrawerBase *mDrawer;        ///< The drawer of this GraphicsViewAdapterForQt
     QGraphicsScene mScene;      ///< The QGraphicsScene
     QRectF mSceneRect;          ///< The scene rect
+    QList<QPointer<QGraphicsTextItem>> mLeftScaleLabels;   ///< Labels left of the panel
+    QList<QPointer<QGraphicsTextItem>> mRightScaleLabels;  ///< Labels right of the panel
     virtual GraphicsItem* drawText(double x, double y, const std::string &text, PenType pen = PEN_THIN_DARK_GRAY,
                            TextStyle style = TEXT_AT_SCALE) override;
 

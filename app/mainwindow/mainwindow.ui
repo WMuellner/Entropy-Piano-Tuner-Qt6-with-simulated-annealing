@@ -11,7 +11,7 @@
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Entropy piano tuner</string>
+   <string>Entropy Tuner</string>
   </property>
   <property name="windowIcon">
    <iconset resource="../../media/media.qrc">

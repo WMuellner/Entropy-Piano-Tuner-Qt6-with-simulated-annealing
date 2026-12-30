@@ -8,8 +8,8 @@
         <translation>Sobre</translation>
     </message>
     <message>
-        <source>Entropy Piano Tuner</source>
-        <translation>Entropy Piano Tuner</translation>
+        <source>Entropy Tuner</source>
+        <translation>Entropy Tuner</translation>
     </message>
     <message>
         <source>Built on %1</source>
@@ -52,8 +52,12 @@
         <translation type="obsolete">Copyright 2015 Dept. of Theor. Phys. III, University of Würzburg. Todos os direitos reservados.  {2016 ?}</translation>
     </message>
     <message>
-        <source>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg. All rights reserved.</source>
-        <translation>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg. Todos os direitos reservados. </translation>
+        <source>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg.</source>
+        <translation>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg.</translation>
+    </message>
+    <message>
+        <source>Modifications: Copyright %1 %2</source>
+        <translation>Modificações: Copyright %1 %2</translation>
     </message>
     <message>
         <source>Modified version, %1: %2 (based on %3)</source>
@@ -458,8 +462,8 @@
         <translation>Mostra ou oculta o estroboscópio. Também pode premir a barra de espaço ou tocar no indicador de afinação.</translation>
     </message>
     <message>
-        <source>Entropy piano tuner</source>
-        <translation>Entropy Piano Tuner</translation>
+        <source>Entropy Tuner</source>
+        <translation>Entropy Tuner</translation>
     </message>
     <message>
         <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;This windows displays the tuning curve.&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
@@ -694,16 +698,24 @@
         <translation type="vanished">Log</translation>
     </message>
     <message>
-        <source>A new update is available!</source>
-        <translation>Uma nova atualização está disponível!</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Check for updates</source>
+        <translation>Procurar nova versão</translation>
     </message>
     <message>
-        <source>The online app version is %1. Do you want to install this update?</source>
-        <translation>A versão on-line  é %1. Você quer instalar esta atualização?</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Version %1 is available, version %2 is installed. Do you want to open the download page in the browser?</source>
+        <translation>A versão %1 está disponível; a versão instalada é a %2. Deseja abrir a página de download no navegador?</translation>
     </message>
     <message>
-        <source>The maintenance tool could not be started automatically. To update the program you have to start the maintenance tool manually.</source>
-        <translation>A ferramenta de manutenção não pôde ser iniciado automaticamente. Para atualizar o programa que você tem que iniciar a ferramenta de manutenção manualmente.</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>The installed version %1 is up to date.</source>
+        <translation>A versão instalada %1 está atualizada.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>The latest version could not be determined. Do you want to open the download page in the browser?</source>
+        <translation>Não foi possível determinar a versão mais recente. Deseja abrir a página de download no navegador?</translation>
     </message>
     <message>
         <source>Export</source>
@@ -1056,8 +1068,8 @@
         <translation>Não é possível iniciar o aplicativo</translation>
     </message>
     <message>
-        <source>The Entropy Piano Tuner could not be started because another instance is already running.</source>
-        <translation>Não foi possível iniciar o Entropy Piano Tuner porque outra instância já está em execução.</translation>
+        <source>The Entropy Tuner could not be started because another instance is already running.</source>
+        <translation>Não foi possível iniciar o Entropy Tuner porque outra instância já está em execução.</translation>
     </message>
 </context>
 <context>
@@ -1293,8 +1305,8 @@
         <translation>Informação</translation>
     </message>
     <message>
-        <source>The language change will take effect after a restart of the entropy piano tuner.</source>
-        <translation>A mudança de idioma será ativada após reiniciar o Entropy Piano Tuner.</translation>
+        <source>The language change will take effect after a restart of the Entropy Tuner.</source>
+        <translation>A mudança de idioma será ativada após reiniciar o Entropy Tuner.</translation>
     </message>
     <message>
         <source>Reactivate warnings</source>

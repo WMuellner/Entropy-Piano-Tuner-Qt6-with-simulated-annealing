@@ -319,14 +319,10 @@ Eine kleinere Entropie bedeutete in diesen Messungen **nicht**, dass Quinten und
 
 ## 7. Bekannte Einschränkungen
 
-- Die chinesische Beschriftung von *Mehrstufiges Stimmen* ist falsch.
-- Der Hinweis „Knopfdruck zum Starten der Berechnung“ (Press the button to start the calculation) erscheint nie.
-- Im CSV-Export ist die berechnete Frequenz immer auf A4 = 440 Hz bezogen, die gestimmte steht so darin, wie sie gemessen wurde. Bei einem anderen Kammerton lassen sich die beiden Hertz-Werte deshalb nicht direkt vergleichen.
 - *Tonhöhe messen* ist an einem echten Klavier mit A4 bei etwa 429 Hz getestet, das sind rund 44 Cent unter 440 Hz. Größere Abweichungen sind bisher nur mit künstlichen Klaviertönen geprüft.
+- Beim Aufnehmen vergleicht das Programm zu tiefe Saiten mit den schon aufgenommenen Nachbartasten. Das ist mit Klavieraufnahmen aus dem Internet geprüft, die künstlich verstimmt wurden, aber noch nicht an einem echten Klavier.
 - `.ept`-Dateien, die mit dem Algorithmus *Standard-Stimmungen* gespeichert sind, lassen sich in Version 2.2.0 nicht öffnen.
 - Die neuen Übersetzungen hat noch kein Muttersprachler geprüft.
 - Gespeichert wird das Spektrum nur bis rund 10,5 kHz. In den höchsten Tasten sind deshalb nach der Aufnahme nur wenige Obertöne zu sehen. Dass die laufende Kurve darüber hinausgeht, ist noch nicht mit einer echten Aufnahme geprüft.
-- Auf sehr kleinen Anzeigeflächen können sich die Zahlen der Cent-Skala überlappen.
-- Das eingebaute Tutorial beschreibt noch einen älteren Programmstand. Die Aktualisierungsprüfung hat keine Adresse eingetragen und meldet deshalb keine neuen Versionen.
-- Die Erweiterungen wurden im vollständigen Programm unter **Windows** gebaut und benutzt. Für Linux, macOS und Android gibt es noch keinen bestätigten Bau dieses Standes.
+- Die Erweiterungen wurden im vollständigen Programm unter **Windows** gebaut und benutzt. Für Linux und macOS gibt es noch keinen bestätigten Bau dieses Standes. Eine Android-App ist in Arbeit.
 

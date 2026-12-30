@@ -11,8 +11,8 @@
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="58"/>
-        <source>Entropy Piano Tuner</source>
-        <translation>Entropy Piano Tuner</translation>
+        <source>Entropy Tuner</source>
+        <translation>Entropy Tuner</translation>
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="75"/>
@@ -31,8 +31,12 @@
     </message>
     <message>
         <location filename="../app/dialogs/aboutdialog.cpp" line="91"/>
-        <source>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg. All rights reserved.</source>
-        <translation>Copyright %1 Würzburg대학교 물리학과 TP3 All right reserved.</translation>
+        <source>Copyright %1 Dept. of Theor. Phys. III, University of Würzburg.</source>
+        <translation>Copyright %1 Würzburg대학교 물리학과 TP3.</translation>
+    </message>
+    <message>
+        <source>Modifications: Copyright %1 %2</source>
+        <translation>수정 부분: Copyright %1 %2</translation>
     </message>
     <message>
         <source>Copyright 2016 Dept. of Theor. Phys. III, University of Würzburg. All rights reserved.</source>
@@ -552,8 +556,8 @@
         <location filename="../app/mainwindow/mainwindow.ui" line="14"/>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="189"/>
         <location filename="../app/mainwindow/mainwindow.cpp" line="571"/>
-        <source>Entropy piano tuner</source>
-        <translation>Entropy Piano Tuner</translation>
+        <source>Entropy Tuner</source>
+        <translation>Entropy Tuner</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.ui" line="47"/>
@@ -881,19 +885,24 @@
         <translation>공유하기 전에 저장하십시오.</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/mainwindow.cpp" line="814"/>
-        <source>A new update is available!</source>
-        <translation>새로운 업데이트가 있습니다!</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Check for updates</source>
+        <translation>새 버전 확인</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/mainwindow.cpp" line="815"/>
-        <source>The online app version is %1. Do you want to install this update?</source>
-        <translation>새로운 버전 %1 이 존재합니다.업데이트 하시겠습니까?</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>Version %1 is available, version %2 is installed. Do you want to open the download page in the browser?</source>
+        <translation>버전 %1을(를) 사용할 수 있습니다. 설치된 버전은 %2입니다. 브라우저에서 다운로드 페이지를 여시겠습니까?</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/mainwindow.cpp" line="833"/>
-        <source>The maintenance tool could not be started automatically. To update the program you have to start the maintenance tool manually.</source>
-        <translation>유지보수 프로그램이 자동으로 실행되지 않았습니다.업데이트를 위해 수동으로 유지보수 프로그램을 실행하십시오.</translation>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>The installed version %1 is up to date.</source>
+        <translation>설치된 버전 %1은(는) 최신 버전입니다.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp"/>
+        <source>The latest version could not be determined. Do you want to open the download page in the browser?</source>
+        <translation>최신 버전을 확인할 수 없습니다. 브라우저에서 다운로드 페이지를 여시겠습니까?</translation>
     </message>
     <message>
         <location filename="../app/implementations/projectmanagerforqt.cpp" line="72"/>
@@ -1257,8 +1266,8 @@
         <translation>프로그램을 시작할 수 없습니다</translation>
     </message>
     <message>
-        <source>The Entropy Piano Tuner could not be started because another instance is already running.</source>
-        <translation>다른 인스턴스가 이미 실행 중이므로 Entropy Piano Tuner를 시작할 수 없습니다.</translation>
+        <source>The Entropy Tuner could not be started because another instance is already running.</source>
+        <translation>다른 인스턴스가 이미 실행 중이므로 Entropy Tuner를 시작할 수 없습니다.</translation>
     </message>
 </context>
 <context>
@@ -1538,7 +1547,7 @@
     </message>
     <message>
         <location filename="../app/options/environment/optionspageenvironmentgeneralpage.cpp" line="110"/>
-        <source>The language change will take effect after a restart of the entropy piano tuner.</source>
+        <source>The language change will take effect after a restart of the Entropy Tuner.</source>
         <translation>언어 변경을 완료하려면 프로그램을 다시 시작하세요.</translation>
     </message>
     <message>

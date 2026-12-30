@@ -21,14 +21,6 @@
 
 namespace serverinfo {
 
-std::string getDownloadsFileAddress(const std::string &filename) {
-    return SERVER_DOWNLOADS_ADDRESS + "/" + filename;
-}
-
-std::string getVersionFileAddress() {
-    return getDownloadsFileAddress(VERSION_FILENAME);
-}
-
 std::string getManualFileAddress(const std::string &langCode) {
     // the documentation is available in German and English
     if (langCode == "de") {

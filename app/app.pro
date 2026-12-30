@@ -144,6 +144,9 @@ ios {
 
 win32 {
     RC_ICONS = $$EPT_APPSTORE_DIR/icons/entropytuner.ico
+    # visible name in the file properties and in the task manager
+    QMAKE_TARGET_PRODUCT = "Entropy Tuner"
+    QMAKE_TARGET_DESCRIPTION = "Entropy Tuner"
     DEFINES += NOMINMAX
 }
 

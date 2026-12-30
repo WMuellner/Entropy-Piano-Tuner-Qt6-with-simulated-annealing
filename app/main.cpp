@@ -78,6 +78,9 @@ int main(int argc, char *argv[])
   // basic application properties (needed for settings)
   QCoreApplication::setOrganizationName("tp3");
   QCoreApplication::setOrganizationDomain(serverinfo::SERVER_DOMAIN.c_str());
+  // Internal name, not shown to the user: QSettings uses it to find the stored
+  // settings. Keep the old name, otherwise all users lose their settings. The
+  // visible name "Entropy Tuner" is set in MainWindow and AboutDialog.
   QCoreApplication::setApplicationName("Entropy Piano Tuner");
 
   // =========================================================================================
@@ -135,7 +138,7 @@ int main(int argc, char *argv[])
     // TunerApplication::tr (instead of a.tr) allows lupdate to find the texts
     QMessageBox::warning(
         nullptr, TunerApplication::tr("Application can not be started"),
-        TunerApplication::tr("The Entropy Piano Tuner could not be started "
+        TunerApplication::tr("The Entropy Tuner could not be started "
                              "because another instance is already running."));
     return 0;
   }

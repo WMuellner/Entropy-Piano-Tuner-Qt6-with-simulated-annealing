@@ -319,14 +319,10 @@ In these measurements a lower entropy did **not** mean that fifths and octaves b
 
 ## 7. Known limitations
 
-- The Chinese label of *Staged tuning* is wrong.
-- The hint "Press the button to start the calculation" never appears.
-- In the CSV export the computed frequency always refers to A4 = 440 Hz, while the tuned frequency is given as measured. With a different concert pitch the two values in Hz can therefore not be compared directly.
 - *Measure pitch* has been tested on a real piano with A4 at about 429 Hz, which is about 44 cents below 440 Hz. Larger deviations have only been checked with artificial piano tones so far.
+- While recording, the program compares flat strings with the neighbouring keys already recorded. This has been checked with piano recordings from the internet that were detuned artificially, but not on a real piano yet.
 - `.ept` files saved with the algorithm *Standard tunings* cannot be opened in version 2.2.0.
 - The new translations have not been checked by native speakers yet.
 - The spectrum is stored only up to about 10.5 kHz. Therefore only a few overtones of the highest keys are visible after the recording. That the live curve extends beyond this has not been checked with a real recording yet.
-- On very small display areas the numbers of the cent scale can overlap.
-- The built-in tutorial still describes an older state of the program. The update check has no address configured and therefore does not report new versions.
-- The extensions were built and used in the complete program under **Windows**. For Linux, macOS and Android there is no confirmed build of this state yet.
+- The extensions were built and used in the complete program under **Windows**. For Linux and macOS there is no confirmed build of this state yet. An Android app is in progress.
 

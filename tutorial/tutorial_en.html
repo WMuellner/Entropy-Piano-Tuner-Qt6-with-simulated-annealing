@@ -13,10 +13,10 @@
 	</style>
 </head>
 <body lang="de-DE" text="#000000" dir="ltr" style="background: transparent">
-<h1 lang="en-US" align="center"><i>Entropy Piano Tuner</i></h1>
+<h1 lang="en-US" align="center"><i>Entropy Tuner</i></h1>
 <p lang="en-US" align="center"><font color="#800000"><font size="4" style="font-size: 14pt"><i><b>Quickstart
 Guide</b></i></font></font></p>
-<p><span lang="en-US"><i>Welcome to the Entropy Piano Tuner (EPT).
+<p><span lang="en-US"><i>Welcome to the Entropy Tuner.
 This application allows you to test a <a href="http://www.sbfisica.org.br/rbef/pdf/342301.pdf">new
 electronic method</a> for piano tuning which minimizes the disorder
 (entropy) of the frequency spectra. This is a short guide for getting
@@ -80,7 +80,7 @@ started. For detailed information please download the <a href="https://github.co
 <font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b><br>Hardware
 requirements and installation</b></font></font></p>
 <p lang="en-US"><b>Computer: </b><span style="font-weight: normal">The
-EPT</span> <span style="font-weight: normal">runs on most</span>
+Entropy Tuner</span> <span style="font-weight: normal">runs on most</span>
 <span style="font-weight: normal">laptop and</span> <span style="font-weight: normal">tablet
 computers</span> <span style="font-weight: normal">and even on mobile
 phones. </span>
@@ -98,10 +98,10 @@ avoid unintended feedback via the microphone.</p>
 MIDI keyboard to your device which allows you to play and hear the
 computed tune in advance. However, a MIDI keyboard is not required
 for tuning.</p>
-<p><b>Installation:</b> This version of Entropy Piano Tuner has so far been built and tested on Windows. An Android version is planned for later. The source code and, where available, ready-made packages can be found in the <a href="https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing">repository on GitHub</a>.</p>
+<p><b>Installation:</b> This version of Entropy Tuner has so far been built and tested on Windows. An Android version is planned for later. The source code and, where available, ready-made packages can be found in the <a href="https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing">repository on GitHub</a>.</p>
 <p lang="en-US" style="margin-top: 0.42cm; page-break-after: avoid"><font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>First
 steps</b></font></font></p>
-<p><span lang="en-US">Connect your microphone and start the EPT</span><span lang="en-US">.
+<p><span lang="en-US">Connect your microphone and start the Entropy Tuner</span><span lang="en-US">.
 Make sure that the VU meter responds to the microphone and that the
 </span><span lang="en-US">input </span><span lang="en-US">level </span><span lang="en-US">is</span><span lang="en-US">
 automatically </span><span lang="en-US">adjusted</span><span lang="en-US">.
@@ -124,6 +124,7 @@ tuning procedure:</span></p>
 <p lang="en-US" style="margin-top: 0.42cm; page-break-after: avoid"><a name="recording"></a>
 <font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>1.
 Recording</b></font></font></p>
+<p lang="en-US">If the piano is far out of tune, choose <i>Tools-Measure pitch</i> before recording and strike A4. The program then takes the measured offset into account when recognizing the keys.</p>
 <p lang="en-US">Select the recording mode and strike all keys of your
 piano subsequently from the left to the right in order to record the
 keys. The recording starts whenever the VU meter passes the 'on' mark
@@ -134,13 +135,14 @@ spectrum with the partials as a red line.</p>
 recording symbol disappears and wait until the data has been
 processed. If you use a headphone a successful recording will
 acknowledged by  a brief echo of the same pitch. The corresponding
-key will be marked by a green tick.</p>
+key will be marked by a green tick.
+A recording takes at least 3 and at most 20 seconds. A red message above the keyboard tells you if a tone has not been saved.</p>
 <p lang="en-US">If you decide to record a certain note again select
 the corresponding key by a mouse click or by using the arrow keys. If
 the key is not correctly recognized, e.g. in the bass or in the
 treble, it is possible to force the recognition by clicking the key
 twice or by hitting the enter key.</p>
-<p lang="en-US">After each recording the EPT displays the quality of
+<p lang="en-US">After each recording the Entropy Tuner displays the quality of
 the recorded signal. There is no need for this quality to be maximal,
 but it should vary smoothly from key to key. For tones with several
 strings it is recommended to record only one string while muting the
@@ -157,14 +159,9 @@ possible to verify the recorded keys acoustically.</p>
 <p lang="en-US" style="margin-top: 0.42cm; page-break-after: avoid"><a name="calculating"></a>
 <font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>2.
 Calculation</b></font></font></p>
-<p lang="en-US">Go to the calculation mode, select the entropy
-minimizer and start the calculation. In the tuning curve window you
-can monitor how the tuning process evolves. As you can see, the
-algorithm creates a tuning represented by green markers. If there are
-no major changes any more you may stop the calculation process. 
-</p>
+<p lang="en-US">Go to the calculation mode and start the calculation. For a new piano the algorithm "Human Tuner, with simulated annealing" is preselected. The button "Info" allows you to select another algorithm and to change its settings. In the tuning curve window you can monitor how the tuning process evolves. As you can see, the algorithm creates a tuning represented by green markers. Please wait until the program reports that the calculation has finished.</p>
 <p lang="en-US">Now it is possible to test the calculated tune by
-playing on the MIDI keyboard. Here the EPT synthesizes artificial
+playing on the MIDI keyboard. Here the Entropy Tuner synthesizes artificial
 sounds according to the recorded ones, taking inharmonicity into
 account. If you find that certain keys are clearly out of tune, you
 can correct them by moving the green markers around with the help of
@@ -174,17 +171,12 @@ your project.</p>
 <p lang="en-US" style="margin-top: 0.42cm; page-break-after: avoid"><a name="tuning"></a>
 <font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>3.
 Tuning</b></font></font></p>
-<p lang="en-US">Now switch to the tuning mode. Here the EPT works in
+<p lang="en-US">Now switch to the tuning mode. Here the Entropy Tuner works in
 the same way as an ordinary tuning device. However, since
 inharmonicity is taken into account, it works only with the same
 instrument that was recorded.</p>
-<p lang="en-US">To tune a string simply try to bring the rectangular
-marker in the Analyzer-Window to the center. Alternative, try to move
-the red markers to the region in the center which is highlighted in
-green color. For keys with several strings per tone it is recommended
-to first tune one of them and then to tune the other aurally relative
-to the first one.</p>
-<p lang="en-US">In the tuning mode the EPT recognizes the tuned key
+<p lang="en-US">On the left you see the key and its deviation in cents and Hertz in large letters. If the arrow points upwards the string is too low, if it points downwards the string is too high. Move the peak of the curve in the spectral display to the region in the center which is highlighted in green color. In addition you can show a stroboscope with the button "Stroboscope": the slower the pattern moves, the more accurately the string is tuned. For keys with several strings per tone it is recommended to first tune one of them and then to tune the other aurally relative to the first one.</p>
+<p lang="en-US">In the tuning mode the Entropy Tuner recognizes the tuned key
 automatically. At the same time a synthetic sound is generated in the
 headphone which should coincide with the sound of the string. Again
 it is possible to select a particular key and to force its
@@ -192,7 +184,7 @@ recognition.</p>
 <p lang="en-US" style="margin-top: 0.42cm; page-break-after: avoid"><a name="license"></a>
 <font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>License
 / Disclaimer</b></font></font></p>
-<p><span lang="en-US">The Entropy Piano Tuner is completely </span><span lang="en-US"><b>free
+<p><span lang="en-US">The Entropy Tuner is completely </span><span lang="en-US"><b>free
 of charge</b></span> <span lang="en-US">and may be used for private
 as well as for professional purposes. It is published as an </span><span lang="en-US"><span style="font-weight: normal">open
 source</span></span> <span lang="en-US">software under the <a href="https://gnu.org/licenses/gpl.html">GNU-GPL
@@ -203,6 +195,7 @@ many years of comprehensive professional training. Improper tuning
 may inflict serious damage to your instrument. Please note that you
 are using this program at your own risk. </b></span></font>
 </p>
+<p>Entropy Tuner is based on the Entropy Piano Tuner by Haye Hinrichsen and Christoph Wick.</p>
 <p lang="en-US" style="margin-top: 0.42cm; page-break-after: avoid"><font face="Albany, sans-serif"><font size="4" style="font-size: 14pt"><b>Feedback</b></font></font></p>
 <p>If you have questions or comments, please use the <a href="https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/issues">issues page</a> of the project on GitHub.</p>
 <p><br/>

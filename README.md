@@ -1,8 +1,8 @@
-# Entropy Piano Tuner (Qt 6)
+# Entropy Tuner (Qt 6)
 
 *[Deutsche Fassung](README.de.md)*
 
-The Entropy Piano Tuner records every key of a piano and computes a tuning that fits this particular instrument. It does so by minimising the entropy of the combined spectrum of all keys. It then guides you through tuning, key by key.
+The Entropy Tuner is free software for tuning pianos. Up to version 2.4.0 it was called Entropy Piano Tuner. For the entropy tuning it records every key of a piano and computes a tuning that fits this particular instrument. It does so by minimising the entropy of the combined spectrum of all keys. The standard tunings also work with few recordings or none at all. The more keys are recorded, the more closely the stretch follows your own piano. The program then guides you through tuning, key by key.
 
 This project is an independent continuation of the Entropy Piano Tuner by Haye Hinrichsen and Christoph Wick. It is based on the Qt 6 port [smcoppola/Entropy-Piano-Tuner-Qt6](https://github.com/smcoppola/Entropy-Piano-Tuner-Qt6). It adds new calculation methods, a revised user interface and bug fixes.
 
@@ -38,6 +38,7 @@ This project is an independent continuation of the Entropy Piano Tuner by Haye H
 - Level meter returns to zero when the microphone is switched off
 - The *Off* mark of the level meter is fixed, and a recording takes at least 3 and at most 20 seconds
 - A red message tells when and why a recording has not been saved
+- Protection against wrong recordings: coughing or knocking is usually discarded, and flat keys are compared with the neighbouring keys already recorded
 
 All changes are listed in the [CHANGELOG](CHANGELOG).
 
@@ -72,7 +73,7 @@ For Windows (64 bit), the program is offered as a ZIP file under [Releases](http
 
 1. Enter the number of keys, concert pitch and piano type (F9).
 2. **Only if the piano is far out of tune:** first choose *Tools → Measure pitch* (button with the tuning fork) and strike A4. Otherwise the keys are recognised wrongly or not at all.
-3. *Record*: play every key separately, with only one string per note sounding. A measurement or condenser microphone with a frequency response as flat as possible is recommended.
+3. *Record*: play every key separately and in order (fewer are enough for the standard tunings), with only one string per note sounding. A measurement or condenser microphone with a frequency response as flat as possible is recommended.
 4. *Calculate*: choose an algorithm and start.
 5. *Tune*: bring key after key to the computed pitch.
 
@@ -86,7 +87,7 @@ The libraries Qwt and qtmidi are not part of this repository. The setup scripts 
 
 ## Platforms
 
-The extensions of this project were built and used under **Windows** (Qt 6.12, MinGW-w64). The original project also supports other platforms, but there is no confirmed build of this continuation for them yet.
+The extensions of this project were built and used under **Windows** (Qt 6.12, MinGW-w64). The original project also supports other platforms, but there is no confirmed build of this continuation for them yet. An Android app is in progress and has not been published yet.
 
 ## Known limitations
 

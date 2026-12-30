@@ -136,7 +136,7 @@
             <string lang="pl">Strojenie etapowe (najpierw temperacja)</string>
             <string lang="pt">Afinação por etapas (temperamento primeiro)</string>
             <string lang="ru">Поэтапная настройка (сначала темперация)</string>
-            <string lang="zh">熵最小化器</string>
+            <string lang="zh">分阶段调律（先分律，后扩展）</string>
         </label>
         <description>
             <string>First optimizes the central temperament (B3–G5) with fixed A4, then tunes bass and treble against the locked center, and finally fine-tunes all keys together.</string>

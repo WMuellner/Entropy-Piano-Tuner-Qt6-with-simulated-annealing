@@ -60,8 +60,10 @@ public:
     static DisplaySize inchToDisplaySize(double inch);
     static const std::unique_ptr<DisplaySizeDefines> &getSingleton();
 
-    bool isLEq(DisplaySize ds) const {return ds <= mDisplaySize;}
-    bool isGEq(DisplaySize ds) const {return ds >= mDisplaySize;}
+    /// True if the present display is not larger than ds
+    bool isLEq(DisplaySize ds) const {return mDisplaySize <= ds;}
+    /// True if the present display is not smaller than ds
+    bool isGEq(DisplaySize ds) const {return mDisplaySize >= ds;}
 
     double getSmallIconSize();
     double getMediumIconSize();

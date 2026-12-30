@@ -25,21 +25,18 @@
 namespace serverinfo {
 
 static const std::string SERVER_DOMAIN = "localhost";
-static const std::string SERVER_ADDRESS = "http://" + SERVER_DOMAIN;
-static const std::string SERVER_NAME = "www." + SERVER_DOMAIN;
-static const std::string SERVER_DOWNLOADS_ADDRESS = "";
 static const std::string REPOSITORY_ADDRESS =
     "https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing";
 static const std::string SERVER_DOCUMENTATION_ADDRESS =
     REPOSITORY_ADDRESS + "/blob/main/docs";
-static const std::string MAIL_ADDRESS = "";
+// Page with the latest release, opened in the browser
+static const std::string LATEST_RELEASE_ADDRESS =
+    REPOSITORY_ADDRESS + "/releases/latest";
+// The same information for the program (see VersionCheck)
+static const std::string LATEST_RELEASE_API_ADDRESS =
+    "https://api.github.com/repos/WMuellner/"
+    "Entropy-Piano-Tuner-Qt6-with-simulated-annealing/releases/latest";
 
-static const std::string VERSION_FILENAME = "version.xml";
-static const std::string MAC_X86_64_DMG = "EntropyPianoTuner_MacOsX_x86_64.dmg";
-
-extern std::string EPT_EXTERN
-getDownloadsFileAddress(const std::string &filename);
-extern std::string EPT_EXTERN getVersionFileAddress();
 extern std::string EPT_EXTERN getManualFileAddress(const std::string &langCode);
 
 } // namespace serverinfo

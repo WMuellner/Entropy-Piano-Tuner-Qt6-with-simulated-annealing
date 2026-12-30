@@ -19,103 +19,68 @@
 
 #include "versioncheck.h"
 
-#include <QXmlStreamReader>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QUrl>
+#include <QVersionNumber>
 
-#include "core/system/eptexception.h"
-#include "core/system/version.h"
 #include "core/system/log.h"
 #include "core/system/serverinfo.h"
+#include "core/system/version.h"
 
-VersionCheck::VersionCheck(QObject *parent) : QNetworkAccessManager(parent)
+VersionCheck::VersionCheck(QObject *parent)
+    : QObject(parent)
 {
-#if CONFIG_ENABLE_UPDATE_TOOL
-    QUrl versionFileUrl(serverinfo::getVersionFileAddress().c_str());
-
-    QObject::connect(this, SIGNAL(finished(QNetworkReply*)), this, SLOT(onNetworkReply(QNetworkReply*)));
-    this->get(QNetworkRequest(versionFileUrl));
-#else
-    deleteLater();
-#endif
 }
 
+void VersionCheck::start()
+{
+    if (mRunning) return;
+    mRunning = true;
 
-void VersionCheck::onNetworkReply(QNetworkReply *reply) {
-#if CONFIG_ENABLE_UPDATE_TOOL
-    if (reply->error() == QNetworkReply::NoError) {
-        int httpstatuscode = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toUInt();
-        switch(httpstatuscode) {
-        case 301: { // redirecting
-            QUrl redirect = reply->attribute(QNetworkRequest::RedirectionTargetAttribute).toUrl().toString();
-            this->get(QNetworkRequest(redirect));
-            break;
-        }
-        case 200:  // status code ok
-            if (reply->isReadable()) {
-                QString replyString = QString::fromUtf8(reply->readAll().data());
+    QNetworkRequest request(QUrl(QString::fromStdString(serverinfo::LATEST_RELEASE_API_ADDRESS)));
+    // GitHub rejects requests without a user agent
+    request.setHeader(QNetworkRequest::UserAgentHeader, "EntropyTuner/" EPT_VERSION_STRING);
+    request.setRawHeader("Accept", "application/vnd.github+json");
+    request.setTransferTimeout(10000);      // milliseconds
 
-                QXmlStreamReader reader(replyString);
+    QNetworkReply *reply = mNetwork.get(request);
+    connect(reply, &QNetworkReply::finished, this, [this, reply]() { onFinished(reply); });
+}
 
-                bool ok = false;
-                int appRolling = -1, depsRolling = -1;
-                QString appVersion, depsVersion;
+void VersionCheck::onFinished(QNetworkReply *reply)
+{
+    mRunning = false;
+    reply->deleteLater();
 
-                // read root
-                while (!reader.atEnd()) {
-                  reader.readNextStartElement();
-                  if (!reader.isStartElement()) {
-                      continue;
-                  }
-                  if (reader.hasError()) {
-                      LogE("Error during parsing xml-document");
-                      return;
-                  }
-
-                  if (reader.name() == "app") {
-                    appRolling = reader.attributes().value("rolling").toInt(&ok);
-                    if (!ok) {LogE("Empty rolling element"); return;}
-                    appVersion = reader.attributes().value("string").toString();
-                  } else if (reader.name() == "dependencies") {
-                    depsRolling = reader.attributes().value("rolling").toInt(&ok);
-                    if (!ok) {LogE("Empty rolling element"); return;}
-                    depsVersion = reader.attributes().value("string").toString();
-                  }
-                }
-
-                // all info read
-                if (appVersion.isEmpty() || depsVersion.isEmpty()) {
-                    LogW("Required nodes not found. Requesting update.");
-                    emit updateAvailable({"Unknown", "Unknown"});
-                } else {
-                    VersionInformation info = {appVersion, depsVersion};
-
-                    if (appRolling < 0 || depsRolling < 0) {
-                        LogW("Required attributes not found. Requesting update.");
-                        emit updateAvailable(info);
-                    } else if (appRolling > EPT_VERSION_ROLLING || depsRolling > EPT_DEPS_VERSION_ROLLING) {
-                        LogD("Update available");
-                        emit updateAvailable(info);
-                    } else {
-                        LogV("No update available.");
-                    }
-                }
-            } else {
-                LogE("File not readable");
-            }
-            // we did our job, delete us
-            this->deleteLater();
-        break;
-        default:
-            LogD("Invalid network status. Code (%i)", httpstatuscode);
-            break;
-        }
-    } else {
-        LogD("No network reply: %s.", reply->errorString().toStdString().c_str());
+    if (reply->error() != QNetworkReply::NoError)
+    {
+        LogW("Check for updates failed: %s", reply->errorString().toStdString().c_str());
+        emit failed();
+        return;
     }
 
-    reply->deleteLater();
-#else
-    Q_UNUSED(reply);
-#endif  // CONFIG_ENABLE_UPDATE_TOOL
-
+    const QString version = parseVersion(reply->readAll());
+    if (version.isEmpty())
+    {
+        LogW("Check for updates failed: no version in the answer of the server");
+        emit failed();
+    }
+    else if (isNewer(version, EPT_VERSION_STRING)) emit updateAvailable(version);
+    else emit upToDate();
 }
 
+QString VersionCheck::parseVersion(const QByteArray &json)
+{
+    // The tags of the releases are named "v2.5.0"
+    QString tag = QJsonDocument::fromJson(json).object().value("tag_name").toString();
+    if (tag.startsWith('v')) tag.remove(0, 1);
+    return QVersionNumber::fromString(tag).isNull() ? QString() : tag;
+}
+
+bool VersionCheck::isNewer(const QString &version, const QString &installed)
+{
+    return QVersionNumber::fromString(version) > QVersionNumber::fromString(installed);
+}

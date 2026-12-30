@@ -20,28 +20,50 @@
 #ifndef VERSIONCHECK_H
 #define VERSIONCHECK_H
 
-#include <QObject>
-#include <QNetworkReply>
 #include <QNetworkAccessManager>
+#include <QObject>
+#include <QString>
 
 #include "prerequisites.h"
 
-struct VersionInformation {
-    QString mAppVersion;
-    QString mDepsVersion;
-};
+class QNetworkReply;
 
-class VersionCheck : public QNetworkAccessManager
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Asks GitHub for the latest published version of the program.
+///
+/// Nothing is requested automatically: start() is called only if the user
+/// selects "Check for updates" in the help menu. No data about the user or
+/// the piano is transmitted. Exactly one of the signals is emitted for each
+/// call of start().
+///////////////////////////////////////////////////////////////////////////////
+
+class VersionCheck : public QObject
 {
     Q_OBJECT
 public:
-    explicit VersionCheck(QObject *parent = 0);
+    explicit VersionCheck(QObject *parent = nullptr);
+
+    /// Send the request. Ignored while the previous one is still running.
+    void start();
+
+    /// \brief Extract the version from the answer of the server
+    /// \param json : Description of the latest release (GitHub REST API)
+    /// \return Version without the leading "v", empty if there is none
+    static QString parseVersion(const QByteArray &json);
+
+    /// \brief Compare two versions numerically, so that 2.10.0 > 2.9.0
+    static bool isNewer(const QString &version, const QString &installed);
 
 signals:
-    void updateAvailable(VersionInformation info);
+    void updateAvailable(const QString &version);   ///< There is a newer version
+    void upToDate();                                ///< The program is up to date
+    void failed();                                  ///< No usable answer
 
-private slots:
-    void onNetworkReply(QNetworkReply *reply);
+private:
+    void onFinished(QNetworkReply *reply);
+
+    QNetworkAccessManager mNetwork;
+    bool mRunning = false;
 };
 
 #endif // VERSIONCHECK_H

@@ -365,6 +365,21 @@ MainWindow::MainWindow(QWidget *parent)
   ui->actionShare->setVisible(true);
 #endif // __ANDROID__
 
+#ifndef Q_OS_ANDROID
+  // Asks GitHub for the latest release, only if the user selects this entry
+  VersionCheck *versionCheck = new VersionCheck(this);
+  connect(versionCheck, &VersionCheck::updateAvailable, this,
+          &MainWindow::onUpdateAvailable);
+  connect(versionCheck, &VersionCheck::upToDate, this, &MainWindow::onUpToDate);
+  connect(versionCheck, &VersionCheck::failed, this,
+          &MainWindow::onVersionCheckFailed);
+  QAction *updateAction =
+      new QAction(QIcon(":/media/icons/update-information.png"),
+                  tr("Check for updates"), this);
+  connect(updateAction, &QAction::triggered, versionCheck, &VersionCheck::start);
+  ui->menuHelp->insertAction(ui->actionAbout, updateAction);
+#endif // Q_OS_ANDROID
+
 #if EPT_WHATS_THIS_ENABLED
   QAction *whatsThisAction = QWhatsThis::createAction(this);
   whatsThisAction->setIcon(QIcon(":/media/icons/help-context.png"));
@@ -473,11 +488,6 @@ void MainWindow::start() {
   }
 
   updateWindowTitle();
-
-  // check for updates
-  VersionCheck *versionChecker = new VersionCheck(this);
-  QObject::connect(versionChecker, SIGNAL(updateAvailable(VersionInformation)),
-                   this, SLOT(onVersionUpdate(VersionInformation)));
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
@@ -814,7 +824,7 @@ void MainWindow::updateWindowTitle() {
   QString pianoName(
       QString::fromStdWString(mCore->getPianoManager()->getPiano().getName()));
 
-  QString title = tr("Entropy piano tuner");
+  QString title = tr("Entropy Tuner");
   if (pianoName.isEmpty() == false) {
     title = "[" + pianoName + "] - " + title;
   }
@@ -1100,45 +1110,31 @@ void MainWindow::onToggleTuningIndictator() {
 
 void MainWindow::onExport() { mCore->getProjectManager()->onExport(); }
 
-void MainWindow::onVersionUpdate(VersionInformation information) {
-  QMessageBox mb;
-  mb.setText(tr("A new update is available!"));
-  mb.setInformativeText(
-      tr("The online app version is %1. Do you want to install this update?")
-          .arg(information.mAppVersion));
-  mb.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
-  if (mb.exec() == QMessageBox::Yes) {
-#ifdef Q_OS_MACX
-    // download new dmg file
-    if (!QDesktopServices::openUrl(QUrl::fromUserInput(
-            serverinfo::getDownloadsFileAddress(serverinfo::MAC_X86_64_DMG)
-                .c_str()))) {
-      LogW("Online installer file for mac could not be found.");
-      QDesktopServices::openUrl(
-          QUrl::fromUserInput(serverinfo::SERVER_ADDRESS.c_str()));
-    } else {
-      this->close();
-    }
-#else
-#ifdef QT_NO_PROCESS
-    // no processes allowed on this device, usually mobile devices (e.g.
-    // WinRT/WinPhone)
-#else
-    // run maintenace tool in updater mode
-    if (QProcess::startDetached("maintenancetool",
-                                QStringList() << "--updater") == false) {
-      LogW("Maintenace tool could not be started.");
-      QMessageBox::warning(this, tr("Warning"),
-                           tr("The maintenance tool could not be started "
-                              "automatically. To update the program you have "
-                              "to start the maintenance tool manually."));
-    } else {
-      // close the program for the installer
-      this->close();
-    }
-#endif // QT_NO_PROCESS
+void MainWindow::onUpdateAvailable(const QString &version) {
+  if (QMessageBox::question(
+          this, tr("Check for updates"),
+          tr("Version %1 is available, version %2 is installed. Do you want to "
+             "open the download page in the browser?")
+              .arg(version, QString(EPT_VERSION_STRING))) == QMessageBox::Yes) {
+    QDesktopServices::openUrl(
+        QUrl(QString::fromStdString(serverinfo::LATEST_RELEASE_ADDRESS)));
+  }
+}
 
-#endif // Q_OS_MACX
+void MainWindow::onUpToDate() {
+  QMessageBox::information(
+      this, tr("Check for updates"),
+      tr("The installed version %1 is up to date.").arg(QString(EPT_VERSION_STRING)));
+}
+
+void MainWindow::onVersionCheckFailed() {
+  // The browser may work although the program has no access to the internet
+  if (QMessageBox::question(
+          this, tr("Check for updates"),
+          tr("The latest version could not be determined. Do you want to open "
+             "the download page in the browser?")) == QMessageBox::Yes) {
+    QDesktopServices::openUrl(
+        QUrl(QString::fromStdString(serverinfo::LATEST_RELEASE_ADDRESS)));
   }
 }
 

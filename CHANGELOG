@@ -1,3 +1,34 @@
+entropypianotuner (2.5.0) stable; urgency=medium
+
+  * The program is now called "Entropy Tuner" in the window title, the menus,
+    the dialogs and the tutorial. The names of the program file and of the
+    project file stay the same
+  * Recording: noises such as coughing or knocking are usually discarded, also
+    if the key has been fixed by hand. New message "Not saved: no piano tone
+    recognized"
+  * Recording: if a part of the piano is flat, the sound is compared with the
+    neighboring keys already recorded, so that it no longer replaces the key
+    below. Sudden jumps of more than about 80 cents still require selecting
+    the key by hand. Not yet tested on a real piano
+  * Fixed: keys fixed by hand and more than about 40 cents out of tune were
+    saved with a wrong frequency. Such keys should be recorded again
+  * Fixed: switching off the microphone did not abort a running recording. It
+    is now discarded, and the level meter shows "Microphone off"
+  * Fixed: the automatic key selection could cut off the beginning of a
+    recording
+  * New menu entry "Check for updates" (menu Help): compares the installed
+    version with the latest release on GitHub, only when selected
+  * CSV export: the computed frequencies refer to the concert pitch of the
+    piano instead of 440 Hz
+  * Fixed: the hint "Press the button to start the calculation" never appeared
+  * Fixed: numbers of the cent scale could overlap on small display areas
+  * Fixed: Chinese label of the staged tuning
+  * Tutorial updated in all ten languages: measuring the pitch, recording,
+    algorithms and tuning indicator
+  * About dialog: copyright of the original program with the year 2016
+
+ -- Walter Müllner (based on Haye Hinrichsen)  Thu, 31 Dec 2026
+
 entropypianotuner (2.4.0) stable; urgency=medium
 
   * Standard tunings: the entropy of the selected tuning is displayed,

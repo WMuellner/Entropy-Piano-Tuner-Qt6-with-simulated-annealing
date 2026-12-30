@@ -48,14 +48,5 @@
 #   define CONFIG_MENU_ICONS 1
 #endif
 
-// update check
-#ifndef CONFIG_ENABLE_UPDATE_TOOL
-#   define CONFIG_ENABLE_UPDATE_TOOL     0
-#else
-// set update tool to 1
-#   undef CONFIG_ENABLE_UPDATE_TOOL
-#   define CONFIG_ENABLE_UPDATE_TOOL     1
-#endif
-
 #endif // QTCONFIG_H
 

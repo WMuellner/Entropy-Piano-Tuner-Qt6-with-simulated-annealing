@@ -66,7 +66,9 @@ void Algorithm::workerFunction_impl()
     updateRunTime();
 
     // Do not keep showing the metrics of the previous calculation
-    for (const char *id : {"fifthDeviation", "octaveDeviation", "curveRoughness"})
+    for (const char *id : {"fifthDeviation", "octaveDeviation", "curveRoughness",
+                           "entropyRecorded", "fifthDeviationRecorded",
+                           "octaveDeviationRecorded", "curveRoughnessRecorded"})
         setResultParameter(id, 0);
 
     // Call the worker function of the algorithm from here
@@ -198,7 +200,7 @@ void Algorithm::setResultParameter (const std::string &id, double value)
 
 
 ///////////////////////////////////////////////////////////////////////////////
-/// \brief Compute metrics of the final tuning curve (root mean square, in cents)
+/// \brief Compute metrics of a tuning (root mean square, in cents)
 ///
 /// - fifthDeviation: 3rd partial of the lower key against the 2nd partial of
 ///   the upper key, compared with the equally tempered fifth.
@@ -216,19 +218,24 @@ void Algorithm::setResultParameter (const std::string &id, double value)
 /// The fifths and the roughness only make sense for equal temperament. If an
 /// algorithm uses another temperament on purpose, its deviation from equal
 /// temperament is subtracted first, so that the metrics describe the stretch.
+/// \param frequencies : Frequency of each key, 0 if it is unknown. A common factor
+/// (concert pitch) has no influence, because only intervals are evaluated.
 /// \param temperament : Deviation of each key from equal temperament in cents.
 /// Leave it empty for equal temperament.
+/// \param suffix : Appended to the names of the parameters
 ///////////////////////////////////////////////////////////////////////////////
 
-void Algorithm::updateTuningMetrics (const std::vector<double> &temperament)
+void Algorithm::computeTuningMetrics (const std::vector<double> &frequencies,
+                                      const std::vector<double> &temperament,
+                                      const std::string &suffix)
 {
     auto cents = [] (double ratio) { return 1200.0 * std::log(ratio) / std::log(2.0); };
 
-    // Deviation of the computed pitch from the temperament
-    auto pitch = [this,cents,&temperament] (int k)
+    // Deviation of the pitch from the temperament
+    auto pitch = [this,cents,&frequencies,&temperament] (int k)
     {
         const double offset = temperament.empty() ? 0.0 : temperament.at(k);
-        return cents(mKeyboard[k].getComputedFrequency() / 440.0)
+        return cents(frequencies.at(k) / 440.0)
                - 100.0*(k-mKeyNumberOfA4) - offset;
     };
 
@@ -239,10 +246,10 @@ void Algorithm::updateTuningMetrics (const std::vector<double> &temperament)
         return 0.5 * cents((1+n*n*B)/(1+B));
     };
 
-    auto isValid = [this] (int k)
+    auto isValid = [this,&frequencies] (int k)
     {
         return k >= 0 and k < mNumberOfKeys
-               and mKeyboard[k].getComputedFrequency() > 0
+               and frequencies.at(k) > 0
                and mKeyboard[k].getMeasuredInharmonicity() > 0;
     };
 
@@ -277,9 +284,31 @@ void Algorithm::updateTuningMetrics (const std::vector<double> &temperament)
     octaves = rms(octaves, numberOfOctaves);
     roughness = rms(roughness, numberOfTriples);
 
-    setResultParameter("fifthDeviation", fifths);
-    setResultParameter("octaveDeviation", octaves);
-    setResultParameter("curveRoughness", roughness);
-    LogI("Tuning curve: fifths %lf, octaves %lf, roughness %lf cents (rms)",
-         fifths, octaves, roughness);
+    setResultParameter("fifthDeviation" + suffix, fifths);
+    setResultParameter("octaveDeviation" + suffix, octaves);
+    setResultParameter("curveRoughness" + suffix, roughness);
+    LogI("%s: fifths %lf, octaves %lf, roughness %lf cents (rms)",
+         suffix.empty() ? "Tuning curve" : "Recording", fifths, octaves, roughness);
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Compute the metrics of the final tuning curve and of the recording
+///
+/// The recorded state of the piano is evaluated in the same way as the tuning
+/// curve, with the same inharmonicity and the same temperament. Otherwise the
+/// values could not be compared.
+/// \param temperament : see computeTuningMetrics()
+///////////////////////////////////////////////////////////////////////////////
+
+void Algorithm::updateTuningMetrics (const std::vector<double> &temperament)
+{
+    std::vector<double> computed, recorded;
+    for (const Key &key : mKeys)
+    {
+        computed.push_back(key.getComputedFrequency());
+        recorded.push_back(key.isRecorded() ? key.getRecordedFrequency() : 0);
+    }
+    computeTuningMetrics(computed, temperament, "");
+    computeTuningMetrics(recorded, temperament, "Recorded");
 }

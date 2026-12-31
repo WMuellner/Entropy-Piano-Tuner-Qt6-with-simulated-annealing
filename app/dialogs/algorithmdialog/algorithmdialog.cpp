@@ -74,6 +74,24 @@ static void showAsResult(QLineEdit *le, bool readOnly) {
   le->setPalette(palette);
 }
 
+// Headings of the columns for the computed and for the recorded state. Both
+// labels get the same share of the width as the fields below them.
+static QLayout *createColumnHeadings(const QString &computed,
+                                     const QString &recorded) {
+  QHBoxLayout *layout = new QHBoxLayout;
+  for (const QString &text : {computed, recorded}) {
+    QLabel *label = new QLabel(text);
+    label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    label->setMinimumWidth(label->sizeHint().width());
+    label->setIndent(2);  // text margin of a line edit
+    QFont font = label->font();
+    font.setBold(true);
+    label->setFont(font);
+    layout->addWidget(label, 1);
+  }
+  return layout;
+}
+
 // Qt only wraps tool tips that are rich text, so pass the plain text as such
 static QString wrappedToolTip(const QString &plainText) {
   return QStringLiteral("<qt>") + plainText.toHtmlEscaped() +
@@ -309,6 +327,7 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
     paramsBox->setLayout(paramsBoxLayout);
     applyFormLayoutFormat(paramsBoxLayout);
     QMap<QString, QList<QWidget *>> rowWidgets; // all widgets of a parameter
+    bool columnHeadingsShown = false;
     for (const AlgorithmParameterDescription &param : info.getParameters()) {
       QWidget *dataWidget = nullptr;
       QHBoxLayout *dataLayout = new QHBoxLayout;
@@ -336,8 +355,33 @@ void AlgorithmDialog::algorithmSelectionChanged(int index) {
                                                 param.getDoubleMaxValue(),
                                                 prec));
           le->setText(AlgorithmDialogParameterUpdateTimer::toText(param, value));
-          dataLayout->addWidget(le);
+          dataLayout->addWidget(le, 1);
           dataWidget = le;
+
+          if (param.hasRecordedValue()) {
+            // second column: the same value for the recorded state of the piano
+            if (!columnHeadingsShown) {
+              columnHeadingsShown = true;
+              paramsBoxLayout->addRow(
+                  new QLabel, createColumnHeadings(tr("Calculated"),
+                                                   tr("Recording")));
+            }
+            AlgorithmParameterDescription recorded(param);
+            recorded.getID() = param.getRecordedValueID();
+            QLineEdit *recordedEdit = new QLineEdit();
+            recordedEdit->setReadOnly(true);
+            showAsResult(recordedEdit, true);
+            recordedEdit->setText(AlgorithmDialogParameterUpdateTimer::toText(
+                recorded, description.getDoubleParameter(recorded.getID())));
+            recordedEdit->setToolTip(
+                wrappedToolTip(QString::fromStdWString(param.getDescription())));
+            dataLayout->addWidget(recordedEdit, 1);
+            if (param.updateIntervalInMS() >= 0) {
+              new AlgorithmDialogParameterUpdateTimer(
+                  recorded, mCurrentAlgorithmParameters, recordedEdit,
+                  scrollContentWidget);
+            }
+          }
         }
 
         if (param.displaySpinBox()) {

@@ -232,32 +232,6 @@
         </description>
     </param>
 
-    <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="5" fixedDecimals="true" readOnly="true" updateInterval="300">
-        <label>
-            <string>Entropy</string>
-            <string lang="de">Entropie</string>
-            <string lang="es">Entropía</string>
-            <string lang="fr">Entropie</string>
-            <string lang="it">Entropia</string>
-            <string lang="ko">엔트로피</string>
-            <string lang="pl">Entropia</string>
-            <string lang="pt">Entropia</string>
-            <string lang="ru">Энтропия</string>
-            <string lang="zh">熵</string>
-        </label>
-        <description>
-            <string>This value displays the current computed value of the entropy. A value of 0 states that there was no calculation yet.</string>
-            <string lang="de">Dieser Wert zeigt den aktuell berechneten Wert der Entropie an. Ein Wert von 0 besagt, dass noch keine Berechnung durchgeführt wurde.</string>
-            <string lang="es">Este valor muestra el valor calculado actual de la entropía. Un valor de 0 indica que aún no se ha realizado ningún cálculo.</string>
-            <string lang="fr">Cette valeur affiche la valeur calculée actuelle de l'entropie. Une valeur de 0 indique qu'aucun calcul n'a encore été effectué.</string>
-            <string lang="it">Questo valore mostra l'entropia attualmente calcolata. Un valore di 0 indica che non è ancora stato eseguito alcun calcolo.</string>
-            <string lang="ko">이 값은 현재 계산된 엔트로피 값을 표시합니다. 값이 0이면 아직 계산이 수행되지 않았음을 나타냅니다.</string>
-            <string lang="pl">Ta wartość wyświetla aktualnie obliczoną wartość entropii. Wartość 0 oznacza, że nie przeprowadzono jeszcze żadnych obliczeń.</string>
-            <string lang="pt">Este valor exibe o valor calculado atual da entropia. Um valor de 0 indica que ainda não foi realizado nenhum cálculo.</string>
-            <string lang="ru">Это значение отображает текущее вычисленное значение энтропии. Значение 0 означает, что вычисления еще не проводились.</string>
-            <string lang="zh">此值显示当前计算的熵值。值为 0 表示尚未进行计算。</string>
-        </description>
-    </param>
     <param id="phase" type="list" default="ready" readOnly="true" updateInterval="200">
         <label>
             <string>Current Stage</string>
@@ -384,7 +358,33 @@
 	    </description>
 	</param>
 
-    <param id="fifthDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+    <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="5" fixedDecimals="true" readOnly="true" recordedValue="true" updateInterval="300">
+        <label>
+            <string>Entropy</string>
+            <string lang="de">Entropie</string>
+            <string lang="es">Entropía</string>
+            <string lang="fr">Entropie</string>
+            <string lang="it">Entropia</string>
+            <string lang="ko">엔트로피</string>
+            <string lang="pl">Entropia</string>
+            <string lang="pt">Entropia</string>
+            <string lang="ru">Энтропия</string>
+            <string lang="zh">熵</string>
+        </label>
+        <description>
+            <string>This value displays the current computed value of the entropy. A value of 0 states that there was no calculation yet.</string>
+            <string lang="de">Dieser Wert zeigt den aktuell berechneten Wert der Entropie an. Ein Wert von 0 besagt, dass noch keine Berechnung durchgeführt wurde.</string>
+            <string lang="es">Este valor muestra el valor calculado actual de la entropía. Un valor de 0 indica que aún no se ha realizado ningún cálculo.</string>
+            <string lang="fr">Cette valeur affiche la valeur calculée actuelle de l'entropie. Une valeur de 0 indique qu'aucun calcul n'a encore été effectué.</string>
+            <string lang="it">Questo valore mostra l'entropia attualmente calcolata. Un valore di 0 indica che non è ancora stato eseguito alcun calcolo.</string>
+            <string lang="ko">이 값은 현재 계산된 엔트로피 값을 표시합니다. 값이 0이면 아직 계산이 수행되지 않았음을 나타냅니다.</string>
+            <string lang="pl">Ta wartość wyświetla aktualnie obliczoną wartość entropii. Wartość 0 oznacza, że nie przeprowadzono jeszcze żadnych obliczeń.</string>
+            <string lang="pt">Este valor exibe o valor calculado atual da entropia. Um valor de 0 indica que ainda não foi realizado nenhum cálculo.</string>
+            <string lang="ru">Это значение отображает текущее вычисленное значение энтропии. Значение 0 означает, что вычисления еще не проводились.</string>
+            <string lang="zh">此值显示当前计算的熵值。值为 0 表示尚未进行计算。</string>
+        </description>
+    </param>
+    <param id="fifthDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" recordedValue="true" updateInterval="500">
         <label>
             <string>Fifths: deviation (cents)</string>
             <string lang="de">Quinten-Abweichung (Cent)</string>
@@ -411,7 +411,7 @@
         </description>
     </param>
 
-    <param id="octaveDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+    <param id="octaveDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" recordedValue="true" updateInterval="500">
         <label>
             <string>Octaves: deviation (cents)</string>
             <string lang="de">Oktaven-Abweichung (Cent)</string>
@@ -438,7 +438,7 @@
         </description>
     </param>
 
-    <param id="curveRoughness" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+    <param id="curveRoughness" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" recordedValue="true" updateInterval="500">
         <label>
             <string>Curve roughness (cents)</string>
             <string lang="de">Kurven-Unruhe (Cent)</string>

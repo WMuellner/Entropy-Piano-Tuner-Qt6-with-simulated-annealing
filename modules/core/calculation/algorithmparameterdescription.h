@@ -70,6 +70,12 @@ public:
     bool fixedDecimals() const {return mFixedDecimals;}
     bool &fixedDecimals() {return mFixedDecimals;}
 
+    /// Result only: show the same value for the recorded state of the piano beside
+    /// it. The algorithm writes it to the parameter getRecordedValueID().
+    bool hasRecordedValue() const {return mHasRecordedValue;}
+    bool &hasRecordedValue() {return mHasRecordedValue;}
+    std::string getRecordedValueID() const {return mID + "Recorded";}
+
     // int parameters
     // ----------------------------------------------------------------------------
     int getIntDefaultValue() const {return mIntDefaultValue;}
@@ -126,6 +132,7 @@ private:
     double mDoubleMaxValue;
     int    mDoublePrecision;
     bool   mFixedDecimals;
+    bool   mHasRecordedValue;
 
     int    mIntDefaultValue;
     int    mIntMinValue;

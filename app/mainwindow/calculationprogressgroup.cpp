@@ -162,7 +162,8 @@ void CalculationProgressGroup::handleMessage(MessagePtr m)
             if (!mCalculationInProgress) {return;}
             onResetCalculation();
             mCalculationInProgress = false;
-            QMessageBox::information(this, tr("Calculation finished"), tr("The calculation finished successfully! Now you can switch to the tuning mode and tune your piano."));
+            QMessageBox::information(this, tr("Calculation finished"), "<p>" + tr("The calculation finished successfully! Now you can switch to the tuning mode and tune your piano.") + "</p>"
+                                     + createMetricsTable());
             break;
         case MessageCaluclationProgress::CALCULATION_PROGRESSED:
             if (!mCalculationInProgress) {return;}
@@ -270,6 +271,8 @@ void CalculationProgressGroup::onStartCalculation()
     // there, even if "Apply" has not been pressed.
     if (mAlgorithmDialog) mAlgorithmDialog->applyClicked();
 
+    mStartedAlgorithm = CalculationManager::getSingleton().getCurrentAlgorithmId();
+
     CalculationAdapter::startCalculation();
 }
 
@@ -339,6 +342,72 @@ void CalculationProgressGroup::setProgressPercent(int percent)
         mCalculationProgressBar->setRange(0, 100);
     }
     mCalculationProgressBar->setValue(qBound(0, percent, 100));
+}
+
+
+//-----------------------------------------------------------------------------
+//                  Table with the metrics of the calculation
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Compare the metrics of the tuning curve with those of the recording
+///
+/// The algorithm has written its results to its parameters. The labels are taken
+/// from the xml file of the algorithm. If it does not distinguish between the
+/// calculated and the recorded state, there is only one column without heading.
+/// \return Rich text, empty if the algorithm does not compute any metrics
+///////////////////////////////////////////////////////////////////////////////
+
+QString CalculationProgressGroup::createMetricsTable() const
+{
+    if (mStartedAlgorithm.empty()) return QString();
+    const auto info = CalculationManager::getSingleton().loadAlgorithmInformation(mStartedAlgorithm);
+    const Piano &piano = PianoManager::getSingletonPtr()->getPiano();
+    const auto results = piano.getAlgorithmParameters().getOrCreate(mStartedAlgorithm);
+
+    auto cell = [&results](const AlgorithmParameterDescription &param, const std::string &id)
+    {
+        const double value = results->getDoubleParameter(id);
+        // Zero means that there is no result, e.g. no entropy if keys are missing
+        const QString text = (value == 0 ? QString("-")
+            : QString::number(value, 'f', param.fixedDecimals() ? param.getDoublePrecision() : 1));
+        return "<td align=\"right\">" + text + "</td>";
+    };
+
+    QString rows;
+    bool compared = false;
+    for (const AlgorithmParameterDescription &param : info->getParameters())
+    {
+        const std::string &id = param.getID();
+        if (id != "entropy" and id != "fifthDeviation" and id != "octaveDeviation"
+                and id != "curveRoughness") continue;
+        rows += "<tr><td>" + QString::fromStdWString(param.getLabel()).toHtmlEscaped() + "</td>"
+                + cell(param, id);
+        if (param.hasRecordedValue())
+        {
+            compared = true;
+            rows += cell(param, param.getRecordedValueID());
+        }
+        rows += "</tr>";
+    }
+    if (rows.isEmpty()) return QString();
+
+    QString table = "<table cellpadding=\"3\">";
+    if (compared)
+    {
+        table += "<tr><td></td><td align=\"right\"><b>" + tr("Calculated") + "</b></td>"
+                 "<td align=\"right\"><b>" + tr("Recording") + "</b></td></tr>";
+    }
+    table += rows + "</table><p>";
+
+    // The curves are normalized to A4 = 440 Hz, so show the recorded pitch as well
+    const Keyboard &keyboard = piano.getKeyboard();
+    const Key &keyA4 = piano.getKey(keyboard.getKeyNumberOfA4());
+    if (keyA4.isRecorded() and keyA4.getRecordedFrequency() > 0)
+    {
+        table += tr("A4 in the recording: %1 Hz").arg(keyA4.getRecordedFrequency(), 0, 'f', 1) + "<br>";
+    }
+    return table + tr("The values of the recording include its measurement errors. The numbers do not rate the sound.") + "</p>";
 }
 
 

@@ -101,6 +101,8 @@ protected:
     void   findSpectralSections();
     double resetEntropy();
     double recomputeEntropy();
+    bool   isEntropyComputable();
+    double updateRecordedEntropy();
     double computeTrialEntropy(int keynumber, int pitch);
     void   acceptTrial();
 

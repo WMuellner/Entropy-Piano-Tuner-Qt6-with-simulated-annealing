@@ -77,7 +77,6 @@ private:
     double intervalStretch (const std::string &method, int keynumber) const;
     std::vector<double> computeStretch (const std::string &method) const;
     std::vector<double> computeTemperament (const std::string &name) const;
-    bool   isEntropyComputable ();
     double computeEntropy (const std::vector<double> &pitch);
 
     std::vector<double> mInharmonicity;     ///< Smooth inharmonicity B of all keys

@@ -237,7 +237,7 @@ This pattern repeats in every octave. The slight rise from bass to treble is the
 
 **Pitch Raise** produces an approximate tuning curve, as needed to raise a badly out-of-tune piano roughly at first. The inharmonicity in bass and treble is approximated separately by one straight line each (on a logarithmic scale). At least two recorded keys in each of the two sections are enough. There are no settings. Here, too, the target is not set by the algorithm but by the concert pitch in the piano data sheet. How far single keys have to be overpulled is shown in *Tune* mode, whichever algorithm was used, as soon as the piano deviates from the target by more than 5 cents on average. Enough keys have to be measured there, with no more than seven missing keys in a row.
 
-**Reset to recording** uses the recorded pitches as the tuning curve, converted to A4 = 440 Hz. Nothing is improved: the curve shows the state of the piano at the time of the recording. There are no settings. Up to version 2.2.0 the entry was misleadingly called *Example algorithm*.
+**Reset to recording** uses the recorded pitches as the tuning curve, converted to A4 = 440 Hz. Nothing is improved: the curve shows the state of the piano at the time of the recording. The entropy and the figures of the recording are shown as well, see section 5. There are no settings. Up to version 2.2.0 the entry was misleadingly called *Example algorithm*.
 
 ## 5. Result fields and figures
 
@@ -258,6 +258,30 @@ After a calculation the algorithm dialog shows results. These fields cannot be e
 "Average" means the root mean square. The three figures cover lower keys from A2 to A5 and are rounded to 0.1 cent.
 
 > **Not a quality rating.** These figures describe the curve, they do not rate the sound. They are computed from the tuning curve and the measured inharmonicity, so they are uncertain for poor recordings. A perfectly equal-tempered curve would have a roughness of 0 without fitting the piano any better.
+
+### Comparing calculation and recording
+
+For the Human Tuner, the Entropy minimizer and the Standard tunings, the entropy and the three figures are shown twice side by side: on the left **Calculated** for the new tuning curve, on the right **Recording** for the state in which the piano was recorded. Both columns appear in the algorithm dialog and in the message at the end of the calculation. The message also shows the recorded pitch of A4 in hertz, because both curves are converted to A4 = 440 Hz for the comparison.
+
+*Reset to recording* computes the same values for the recording only. This shows, for example, the state of a freshly tuned piano without calculating a new tuning. The existing tuning curve is replaced.
+
+Example (Human Tuner, cooling *Medium*, start temperature 0.10, seed 91, recording with 88 keys):
+
+| | Calculated | Recording |
+|---|---|---|
+| Entropy | 6.42802 | 6.61942 |
+| Fifths: deviation (cents) | 4.8 | 4.7 |
+| Octaves: deviation (cents) | 4.3 | 4.8 |
+| Curve roughness (cents) | 12.4 | 8.1 |
+
+Please note when comparing:
+
+- **Measurement errors:** The values of the recording include the measurement errors of the single keys. In a trial computation, random errors of 2 cents per key raised the deviation of the fifths of a smooth curve from 0.7 to 2.9 cents. The figures do not show whether a deviation comes from the piano or from the measurement.
+- **Entropy:** The two entropy algorithms search for a small value for exactly this recording. A lower value of the calculation is therefore to be expected and does not prove that it sounds better than the work of a piano tuner.
+- **Different recordings:** The entropies of two recordings, for example before and after tuning, cannot be compared. Fifths, octaves and roughness can then be compared only roughly.
+- **Different algorithms:** The Standard tunings smooth the measured inharmonicity. Their *Recording* column can therefore differ slightly from that of the other algorithms.
+- **Historical temperament:** For the Standard tunings, fifths and roughness in both columns refer to the selected temperament. A piano tuned in equal temperament gets larger values there without being badly tuned.
+- **Missing keys:** If not all keys have been recorded, there is no entropy for the recording.
 
 ## 6. Measurements
 

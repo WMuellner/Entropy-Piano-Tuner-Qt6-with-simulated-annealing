@@ -22,6 +22,7 @@
 //=============================================================================
 
 #include "resettorecording.h"
+#include "core/calculation/auditorypreprocessing.h"
 #include "core/system/log.h"
 
 ALGORITHM_CPP_START(resettorecording)
@@ -37,7 +38,7 @@ ALGORITHM_CPP_START(resettorecording)
 ///////////////////////////////////////////////////////////////////////////////
 
 ResetToRecording::ResetToRecording(const Piano &piano, const AlgorithmFactoryDescription &description) :
-    Algorithm(piano, description)
+    EntropyAlgorithm(piano, description)
 {
 }
 
@@ -54,6 +55,8 @@ void ResetToRecording::algorithmWorkerFunction()
 {
     LogI("Algorithm ResetToRecording carried out, copying the recorded pitches to the tuning curve.")
 
+    mParameters->setDoubleParameter("entropy", 0);  // no result yet
+
     const int A4key = mPiano.getKeyboard().getKeyNumberOfA4();
     double fA4 = mPiano.getKey(A4key).getRecordedFrequency();
     // if A4 was not recorded then fall back to 440 Hz
@@ -62,9 +65,25 @@ void ResetToRecording::algorithmWorkerFunction()
     // Copy all recorded values, normalizing them to the wanted ConcertPitch
     for (int i = 0; i < mNumberOfKeys; ++i)
     {
+        CHECK_CANCEL_THREAD;
         msleep(10);
         updateTuningCurve(i, mPiano.getKey(i).getRecordedFrequency()/fA4*440);
     }
+
+    // The entropy needs all keys. The other metrics also work with some of them,
+    // but missing inharmonicity values have to be estimated in both cases.
+    if (isEntropyComputable())
+    {
+        if (not performAuditoryPreprocessing()) return;     // cancelled
+        mParameters->setDoubleParameter("entropy", updateRecordedEntropy());
+    }
+    else
+    {
+        LogI("Entropy not computed, because not all keys have been recorded properly.");
+        AuditoryPreprocessing(mPiano).extrapolateInharmonicity();
+    }
+    updateTuningMetrics();
+    showCalculationProgress(1);
 }
 
 ALGORITHM_CPP_END

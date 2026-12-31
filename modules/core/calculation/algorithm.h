@@ -86,6 +86,9 @@ protected:
     const int mKeyNumberOfA4;   ///< Number of A4
 
 private:
+    void  computeTuningMetrics      (const std::vector<double> &frequencies,
+                                     const std::vector<double> &temperament,
+                                     const std::string &suffix);
     void  setResultParameter        (const std::string &id, double value);
 
     std::chrono::steady_clock::time_point mStartTime; ///< Start of the calculation

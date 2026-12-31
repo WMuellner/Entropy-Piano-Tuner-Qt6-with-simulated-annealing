@@ -25,6 +25,7 @@
 #define RESETTORECORDING_H
 
 #include "core/calculation/algorithmplugin.h"
+#include "core/calculation/entropyalgorithm.h"
 
 // Algorithms are always protected by their own namespace:
 ALGORITHM_H_START(resettorecording)
@@ -39,11 +40,16 @@ ALGORITHM_H_START(resettorecording)
 /// ConcertPitch in the settings should be the same as the recorded A4.
 /// If A4 was recorded it is assumed that A4=440Hz.
 ///
+/// Afterwards, the same metrics as for a computed tuning curve are determined
+/// (entropy, fifths, octaves, roughness). They describe the state of the piano at
+/// the time of the recording, including the errors of the measurement. The
+/// base class provides the preprocessing of the spectra.
+///
 /// This algorithm shows the coder how algorithms can be implemented. It can
 /// also be used by the users to copy or shift an existing tune.
 ///////////////////////////////////////////////////////////////////////////////
 
-class ResetToRecording : public Algorithm
+class ResetToRecording : public EntropyAlgorithm
 {
 public:
     // constructor to copy the original piano
@@ -52,6 +58,10 @@ public:
 protected:
     // the implementation of the worker function (sole required function)
     virtual void algorithmWorkerFunction() override final;
+
+    // Required by the base class, but nothing is searched here
+    virtual void minimizeEntropy () override final {}
+    virtual int  getTolerance (int) override final { return 0; }
 };
 
 ALGORITHM_H_END(ResetToRecording)

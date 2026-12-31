@@ -55,6 +55,9 @@ void SingleAlgorithmParameters::loadDefaultParams() {
     for (const AlgorithmParameterDescription &param : info->getParameters()) {
         switch (param.getType()) {
         case AlgorithmParameterDescription::TYPE_DOUBLE:
+            // Value of the recorded state, zero means that there is no result yet
+            if (param.hasRecordedValue() and not hasDoubleParameter(param.getRecordedValueID()))
+                setDoubleParameter(param.getRecordedValueID(), 0);
             if (hasDoubleParameter(param.getID())) {continue;}
             setDoubleParameter(param.getID(), param.getDoubleDefaultValue());
             break;

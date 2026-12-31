@@ -300,7 +300,7 @@
         </description>
     </param>
 
-    <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="5" fixedDecimals="true" readOnly="true" updateInterval="300">
+    <param id="entropy" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="5" fixedDecimals="true" readOnly="true" recordedValue="true" updateInterval="300">
         <label>
             <string>Entropy</string>
             <string lang="de">Entropie</string>
@@ -327,7 +327,7 @@
         </description>
     </param>
 
-    <param id="fifthDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+    <param id="fifthDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" recordedValue="true" updateInterval="500">
         <label>
             <string>Fifths: deviation (cents)</string>
             <string lang="de">Quinten-Abweichung (Cent)</string>
@@ -354,7 +354,7 @@
         </description>
     </param>
 
-    <param id="octaveDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+    <param id="octaveDeviation" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" recordedValue="true" updateInterval="500">
         <label>
             <string>Octaves: deviation (cents)</string>
             <string lang="de">Oktaven-Abweichung (Cent)</string>
@@ -381,7 +381,7 @@
         </description>
     </param>
 
-    <param id="curveRoughness" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" updateInterval="500">
+    <param id="curveRoughness" type="double" default="0" slider="false" spinBox="false" lineEdit="true" precision="4" readOnly="true" recordedValue="true" updateInterval="500">
         <label>
             <string>Curve roughness without temperament (cents)</string>
             <string lang="de">Kurven-Unruhe ohne Temperierung (Cent)</string>

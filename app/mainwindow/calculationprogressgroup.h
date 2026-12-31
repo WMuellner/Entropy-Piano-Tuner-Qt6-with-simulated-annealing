@@ -78,8 +78,10 @@ private slots:
 
 private:
     void setProgressPercent(int percent);
+    QString createMetricsTable() const;
 
     bool mCalculationInProgress;            ///< Flag: calculation is in progress.
+    std::string mStartedAlgorithm;          ///< Id of the algorithm started last
     QLabel *mStatusLabel;                   ///< Pointer to the status label
     QProgressBar *mCalculationProgressBar;  ///< Pointer to the progress bar
     QPushButton *mStartCancelButton;        ///< Pointer to the start and cancel button

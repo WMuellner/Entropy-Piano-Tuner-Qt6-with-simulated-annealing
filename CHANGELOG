@@ -1,3 +1,15 @@
+entropypianotuner (next version) unreleased; urgency=medium
+
+  * The entropy and the figures for fifths, octaves and curve roughness are
+    also computed for the recorded state of the piano. The algorithm dialog
+    and the message at the end of the calculation show both side by side:
+    "Calculated" on the left, "Recording" on the right. The tuning curves do
+    not change
+  * The message at the end of the calculation shows the recorded pitch of A4
+  * "Reset to recording" shows the entropy and the figures of the recording
+
+ -- Walter Müllner (based on Haye Hinrichsen)  (date to be added)
+
 entropypianotuner (2.5.0) stable; urgency=medium
 
   * The program is now called "Entropy Tuner" in the window title, the menus,

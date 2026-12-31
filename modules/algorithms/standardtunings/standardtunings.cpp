@@ -330,33 +330,6 @@ std::vector<double> StandardTunings::computeTemperament (const std::string &name
 //-----------------------------------------------------------------------------
 
 ///////////////////////////////////////////////////////////////////////////////
-/// \brief Check whether the entropy of the tuning can be computed
-///
-/// The entropy depends on the number of keys that are added up. A value of an
-/// incomplete recording could not be compared with others, so all keys have to
-/// be recorded, as for the algorithms which minimize the entropy. Those stop
-/// with an error message if the data is not complete. Here this is no error,
-/// because the tuning curve does not need it. Therefore, the conditions of
-/// AuditoryPreprocessing::checkDataConsistency() are tested here in advance.
-/// \return true if all keys have usable data
-///////////////////////////////////////////////////////////////////////////////
-
-bool StandardTunings::isEntropyComputable ()
-{
-    for (Key &key : mKeys)
-    {
-        const double f = key.getRecordedFrequency();
-        const double B = key.getMeasuredInharmonicity();
-        SpectrumType &spectrum = key.getSpectrum();
-        if (not key.isRecorded() or f < 20 or f > 20000 or B < 0 or B > 1
-                or spectrum.size() != static_cast<size_t>(Key::NumberOfBins)
-                or MathTools::computeNorm(spectrum) == 0) return false;
-    }
-    return true;
-}
-
-
-///////////////////////////////////////////////////////////////////////////////
 /// \brief Compute the entropy of the recorded piano with the given tuning
 ///
 /// Each recorded spectrum is shifted from its recorded pitch to the pitch of
@@ -432,7 +405,12 @@ void StandardTunings::algorithmWorkerFunction()
 
     for (int k = 0; k < mNumberOfKeys; ++k)
         mKeys[k].setMeasuredInharmonicity(measuredInharmonicity[k]);
-    if (isEntropyComputable()) mParameters->setDoubleParameter("entropy", computeEntropy(pitch));
+    if (isEntropyComputable())
+    {
+        const double H = computeEntropy(pitch);
+        mParameters->setDoubleParameter("entropy", H);
+        if (H > 0) updateRecordedEntropy();     // zero means cancelled
+    }
     else LogI("Entropy not computed, because not all keys have been recorded properly.");
     showCalculationProgress(1);
 }

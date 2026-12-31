@@ -135,6 +135,7 @@ AlgorithmParameterDescription AlgorithmInformationParser::parseAlgorithmParamete
         reader.queryRealAttributeRef("max", parameter.getDoubleMaxValue());
         reader.queryIntAttributeRef("precision", parameter.getDoublePrecision());
         reader.queryBoolAttributeRef("fixedDecimals", parameter.fixedDecimals());
+        reader.queryBoolAttributeRef("recordedValue", parameter.hasRecordedValue());
     } else if (type == "int") {
         parameter.setType(AlgorithmParameterDescription::TYPE_INT);
 

@@ -114,6 +114,14 @@
         <source>Version:</source>
         <translation>Versão:</translation>
     </message>
+    <message>
+        <source>Calculated</source>
+        <translation>Calculado</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Gravação</translation>
+    </message>
 </context>
 <context>
     <name>CalculationProgressGroup</name>
@@ -200,6 +208,22 @@
     <message>
         <source>duration not predictable</source>
         <translation>duração não previsível</translation>
+    </message>
+    <message>
+        <source>Calculated</source>
+        <translation>Calculado</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Gravação</translation>
+    </message>
+    <message>
+        <source>A4 in the recording: %1 Hz</source>
+        <translation>A4 na gravação: %1 Hz</translation>
+    </message>
+    <message>
+        <source>The values of the recording include its measurement errors. The numbers do not rate the sound.</source>
+        <translation>Os valores da gravação incluem os seus erros de medição. Os números não avaliam o som.</translation>
     </message>
 </context>
 <context>

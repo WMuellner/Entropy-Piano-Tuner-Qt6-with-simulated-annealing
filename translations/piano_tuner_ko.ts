@@ -137,6 +137,14 @@
         <source>Reset the parameter to its default value</source>
         <translation>파라미터를 기본값으로 재설정</translation>
     </message>
+    <message>
+        <source>Calculated</source>
+        <translation>계산</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>녹음</translation>
+    </message>
 </context>
 <context>
     <name>CalculationProgressGroup</name>
@@ -244,6 +252,22 @@
     <message>
         <source>duration not predictable</source>
         <translation>소요 시간 예측 불가</translation>
+    </message>
+    <message>
+        <source>Calculated</source>
+        <translation>계산</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>녹음</translation>
+    </message>
+    <message>
+        <source>A4 in the recording: %1 Hz</source>
+        <translation>녹음의 A4: %1 Hz</translation>
+    </message>
+    <message>
+        <source>The values of the recording include its measurement errors. The numbers do not rate the sound.</source>
+        <translation>녹음 값에는 측정 오차가 포함되어 있습니다. 이 수치는 소리를 평가하지 않습니다.</translation>
     </message>
 </context>
 <context>

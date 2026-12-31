@@ -224,6 +224,8 @@ void EntropyAlgorithm::algorithmWorkerFunction()
 
     if (success)
     {
+        updateRecordedEntropy();
+
         LogI("Compute initial condition");
         showPhase("initial_curve");
         ComputeInitialTuningCurve();
@@ -781,6 +783,59 @@ double EntropyAlgorithm::resetEntropy()
     setAllSpectralComponents();
     return recomputeEntropy();
 }
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Check whether the entropy of the tuning can be computed
+///
+/// The entropy depends on the number of keys that are added up. A value of an
+/// incomplete recording could not be compared with others, so all keys have to
+/// be recorded, as for the algorithms which minimize the entropy. Those stop
+/// with an error message if the data is not complete. For algorithms which only
+/// display the entropy this is no error. They call this function first, which
+/// tests the conditions of AuditoryPreprocessing::checkDataConsistency().
+/// \return true if all keys have usable data
+///////////////////////////////////////////////////////////////////////////////
+
+bool EntropyAlgorithm::isEntropyComputable ()
+{
+    for (Key &key : mKeys)
+    {
+        const double f = key.getRecordedFrequency();
+        const double B = key.getMeasuredInharmonicity();
+        SpectrumType &spectrum = key.getSpectrum();
+        if (not key.isRecorded() or f < 20 or f > 20000 or B < 0 or B > 1
+                or spectrum.size() != static_cast<size_t>(Key::NumberOfBins)
+                or MathTools::computeNorm(spectrum) == 0) return false;
+    }
+    return true;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Compute the entropy of the piano as it was recorded
+///
+/// The entropy is computed from the same preprocessed spectra as the entropy of
+/// the tuning curve, so both values can be compared. All keys are shifted by the
+/// same amount so that A4 has the pitch 440 Hz, as in the tuning curve. The result
+/// is written to the parameter "entropyRecorded".
+///
+/// Attention: Call this function after the preprocessing. It overwrites mPitch
+/// and the accumulator.
+/// \return Entropy of the recorded state
+///////////////////////////////////////////////////////////////////////////////
+
+double EntropyAlgorithm::updateRecordedEntropy()
+{
+    const double pitchA4 = getRecordedPitchET440(mKeyNumberOfA4);
+    for (int k = 0; k < mNumberOfKeys; ++k)
+        mPitch[k] = MathTools::roundToInteger(getRecordedPitchET440(k) - pitchA4);
+    const double H = resetEntropy();
+    if (mParameters->hasDoubleParameter("entropyRecorded"))
+        mParameters->setDoubleParameter("entropyRecorded", H);
+    LogI("Entropy of the recording: H=%lf", H);
+    return H;
+}
+
 
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief Compute the entropy of the current accumulator from scratch

@@ -237,7 +237,7 @@ Dieses Muster wiederholt sich in jeder Oktave. Der leichte Anstieg vom Bass zum 
 
 **Frequenzanhebung (Pitch Raise)** erzeugt eine ungefähre Stimmkurve, wie man sie braucht, um ein stark verstimmtes Klavier zunächst grob anzuheben. Dazu wird die Inharmonizität in Bass und Diskant getrennt durch je eine Gerade (im logarithmischen Maßstab) angenähert. Es genügen mindestens zwei aufgenommene Tasten in jedem der beiden Bereiche. Einstellungen gibt es nicht. Den Zielton legt auch hier nicht der Algorithmus fest, sondern der Kammerton im Klavierdatenblatt. Um wie viel man einzelne Tasten überziehen muss, zeigt das Programm unabhängig vom gewählten Algorithmus in der Betriebsart *Stimmen* an, sobald das Klavier im Mittel mehr als 5 Cent vom Ziel abweicht. Dafür müssen dort genügend Tasten gemessen sein, mit höchstens sieben fehlenden Tasten hintereinander.
 
-**Auf Aufnahme zurücksetzen (Reset to recording)** übernimmt die aufgenommenen Tonhöhen als Stimmkurve, umgerechnet auf A4 = 440 Hz. Verbessert wird dabei nichts: Die Kurve zeigt den Zustand des Klaviers bei der Aufnahme. Einstellungen gibt es nicht. Bis Version 2.2.0 hieß der Eintrag irreführend *Beispielalgorithmus* (Example algorithm).
+**Auf Aufnahme zurücksetzen (Reset to recording)** übernimmt die aufgenommenen Tonhöhen als Stimmkurve, umgerechnet auf A4 = 440 Hz. Verbessert wird dabei nichts: Die Kurve zeigt den Zustand des Klaviers bei der Aufnahme. Dazu werden die Entropie und die Kennzahlen der Aufnahme angezeigt, siehe Abschnitt 5. Einstellungen gibt es nicht. Bis Version 2.2.0 hieß der Eintrag irreführend *Beispielalgorithmus* (Example algorithm).
 
 ## 5. Ergebnisfelder und Kennzahlen
 
@@ -258,6 +258,30 @@ Der Algorithmus-Dialog zeigt nach einer Berechnung Ergebnisse an. Diese Felder k
 „Mittel“ ist hier das quadratische Mittel. Die drei Kennzahlen gelten für untere Tasten von A2 bis A5 und sind auf 0,1 Cent gerundet.
 
 > **Kein Gütemaß.** Die Kennzahlen beschreiben die Kurve, sie bewerten nicht den Klang. Sie werden aus der Stimmkurve und der gemessenen Inharmonizität berechnet und sind bei einer schlechten Aufnahme unsicher. Eine völlig gleichstufige Kurve hätte die Unruhe 0, ohne deshalb besser zum Klavier zu passen.
+
+### Berechnung und Aufnahme vergleichen
+
+Beim Klavierstimmer-Modus, beim Entropieminimierer und bei den Standard-Stimmungen gibt es die Entropie und die drei Kennzahlen zweimal nebeneinander: links **Berechnet** (Calculated) für die neue Stimmkurve, rechts **Aufnahme** (Recording) für den Zustand, in dem das Klavier aufgenommen wurde. Beide Spalten stehen im Algorithmus-Dialog und in der Meldung am Ende der Berechnung. Die Meldung nennt außerdem die aufgenommene Tonhöhe von A4 in Hertz, denn für den Vergleich werden beide Kurven auf A4 = 440 Hz umgerechnet.
+
+*Auf Aufnahme zurücksetzen* rechnet dieselben Werte nur für die Aufnahme aus. Damit sieht man zum Beispiel den Zustand eines frisch gestimmten Klaviers, ohne eine neue Stimmung zu berechnen. Die bisherige Stimmkurve wird dabei ersetzt.
+
+Beispiel (Klavierstimmer-Modus, Abkühlung *Mittel*, Starttemperatur 0,10, Seed 91, Aufnahme mit 88 Tasten):
+
+| | Berechnet | Aufnahme |
+|---|---|---|
+| Entropie | 6,42802 | 6,61942 |
+| Quinten-Abweichung (Cent) | 4,8 | 4,7 |
+| Oktaven-Abweichung (Cent) | 4,3 | 4,8 |
+| Kurven-Unruhe (Cent) | 12,4 | 8,1 |
+
+Beim Vergleichen ist zu beachten:
+
+- **Messfehler:** Die Werte der Aufnahme enthalten die Messfehler der einzelnen Tasten. In einer Proberechnung hoben zufällige Fehler von 2 Cent je Taste die Quinten-Abweichung einer glatten Kurve von 0,7 auf 2,9 Cent. Ob eine Abweichung vom Klavier oder von der Messung kommt, zeigen die Zahlen nicht.
+- **Entropie:** Die beiden Entropie-Algorithmen suchen gezielt nach einem kleinen Wert für genau diese Aufnahme. Dass die Berechnung hier niedriger liegt, ist also zu erwarten und beweist nicht, dass sie besser klingt als die Arbeit eines Klavierstimmers.
+- **Verschiedene Aufnahmen:** Die Entropien zweier Aufnahmen, etwa vor und nach dem Stimmen, sind nicht vergleichbar. Quinten, Oktaven und Unruhe lassen sich dann nur grob vergleichen.
+- **Verschiedene Algorithmen:** Die Standard-Stimmungen glätten die gemessene Inharmonizität. Ihre Spalte *Aufnahme* kann deshalb etwas anders ausfallen als bei den anderen Algorithmen.
+- **Historische Temperierung:** Bei den Standard-Stimmungen gelten Quinten und Unruhe in beiden Spalten gegenüber der gewählten Temperierung. Ein gleichstufig gestimmtes Klavier bekommt dort größere Werte, ohne schlecht gestimmt zu sein.
+- **Fehlende Tasten:** Sind nicht alle Tasten aufgenommen, gibt es für die Aufnahme keine Entropie.
 
 ## 6. Messwerte
 

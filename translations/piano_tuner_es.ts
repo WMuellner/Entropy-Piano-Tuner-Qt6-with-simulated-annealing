@@ -135,6 +135,14 @@
         <source>Reset the parameter to its default value</source>
         <translation>Restablecer el parámetro a su valor por defecto</translation>
     </message>
+    <message>
+        <source>Calculated</source>
+        <translation>Calculado</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Grabación</translation>
+    </message>
 </context>
 <context>
     <name>CalculationProgressGroup</name>
@@ -242,6 +250,22 @@
     <message>
         <source>duration not predictable</source>
         <translation>duración no previsible</translation>
+    </message>
+    <message>
+        <source>Calculated</source>
+        <translation>Calculado</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Grabación</translation>
+    </message>
+    <message>
+        <source>A4 in the recording: %1 Hz</source>
+        <translation>A4 en la grabación: %1 Hz</translation>
+    </message>
+    <message>
+        <source>The values of the recording include its measurement errors. The numbers do not rate the sound.</source>
+        <translation>Los valores de la grabación incluyen sus errores de medición. Las cifras no juzgan el sonido.</translation>
     </message>
 </context>
 <context>

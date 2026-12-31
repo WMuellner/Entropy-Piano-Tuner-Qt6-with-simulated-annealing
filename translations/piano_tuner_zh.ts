@@ -135,6 +135,14 @@
         <source>Reset the parameter to its default value</source>
         <translation>重置参数为默认值</translation>
     </message>
+    <message>
+        <source>Calculated</source>
+        <translation>计算值</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>录音</translation>
+    </message>
 </context>
 <context>
     <name>CalculationProgressGroup</name>
@@ -243,6 +251,22 @@
     <message>
         <source>duration not predictable</source>
         <translation>时长无法预测</translation>
+    </message>
+    <message>
+        <source>Calculated</source>
+        <translation>计算值</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>录音</translation>
+    </message>
+    <message>
+        <source>A4 in the recording: %1 Hz</source>
+        <translation>录音中的 A4：%1 Hz</translation>
+    </message>
+    <message>
+        <source>The values of the recording include its measurement errors. The numbers do not rate the sound.</source>
+        <translation>录音的数值包含测量误差。这些数字不评价音质。</translation>
     </message>
 </context>
 <context>

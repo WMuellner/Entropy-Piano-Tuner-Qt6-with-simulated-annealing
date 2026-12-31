@@ -40,7 +40,7 @@
 
 FFTAnalyzer::FFTAnalyzer() :
     mOptimalSuperposition(),            // Array for peak superposition
-    mCurrentKernelKey(nullptr)          // Initially no kernel
+    mCurrentKernelSpectrum()            // Initially no kernel
 {}
 
 //-----------------------------------------------------------------------------
@@ -267,11 +267,13 @@ FrequencyDetectionResult FFTAnalyzer::detectFrequencyOfKnownKey (
     {
 
 
-        // create the kernel of the key, if the key changed
-        if (&key != mCurrentKernelKey)
+        // Create the kernel of the key, if the key changed. The spectra have to be
+        // compared, not the addresses: The key is a temporary copy, and the copy of
+        // another key may be placed at the same address afterwards.
+        if (key.getSpectrum() != mCurrentKernelSpectrum)
         {
             mCurrentKernel = constructKernel(key.getSpectrum());
-            mCurrentKernelKey = &key;
+            mCurrentKernelSpectrum = key.getSpectrum();
         }
 
         // compute the deviation

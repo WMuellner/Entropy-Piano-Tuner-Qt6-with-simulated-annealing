@@ -70,7 +70,7 @@ private:
     SpectrumType mOptimalSuperposition;         ///< Superposition of the partials
     FFT_Implementation mFFT;                    ///< Instance of FFT implementation
     SpectrumType mCurrentKernel;                ///< The current kernel for the key detection
-    const Key *mCurrentKernelKey;               ///< The key of which mCurrentKernel belongs to
+    SpectrumType mCurrentKernelSpectrum;        ///< The recorded spectrum mCurrentKernel was made of
 
 
 private:    

@@ -55,6 +55,10 @@ const double SignalAnalyzer::TONALITY_DURATION = 0.6;
 const double SignalAnalyzer::MINIMAL_TONALITY = 0.7;
 const double SignalAnalyzer::MINIMAL_TONALITY_TREBLE = 0.3;
 
+// Determined in the same way for the tuning mode. The strongest line of a piano
+// tone was usually found 30 dB or more above its surroundings.
+const double SignalAnalyzer::MINIMAL_PROMINENCE = 25;
+
 //-----------------------------------------------------------------------------
 //                              Constructor
 //-----------------------------------------------------------------------------
@@ -514,6 +518,12 @@ void SignalAnalyzer::analyzeSignal()
         FrequencyDetectionResult result = mFFTAnalyser.detectFrequencyOfKnownKey(
                     mPowerspectrum, mPiano, *key, keynumber, roughFrequency);
 
+        // The method above always finds a maximum, even if there is only noise. If
+        // there is no string at this frequency, nothing is sent. The indicator then
+        // keeps the last valid value and the key is not marked as tuned.
+        if (result->error == FFTAnalyzerErrorTypes::ERR_NONE and
+            computeProminence(result->detectedFrequency, 25) < MINIMAL_PROMINENCE) return;
+
         if (result->error != FFTAnalyzerErrorTypes::ERR_NONE) // if error
             MessageHandler::send<MessageNewFFTCalculated>(result->error);
         else
@@ -775,6 +785,70 @@ bool SignalAnalyzer::isTone (int keynumber)
 }
 
 
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Compute how clearly a string stands out from its surroundings
+///
+/// Used in the tuning mode, where the indicator has to react quickly and where
+/// the frequency of the string is already known. A string produces sharp lines
+/// at its partials, whereas the spectrum of a noise is broad. For each of the
+/// first partials the strongest line near the expected position is compared with
+/// the typical level (median) half way down and up to the neighboring partials.
+/// The best partial counts, because the fundamental may be missing in the bass
+/// and the higher partials in the treble.
+/// \param frequency : Fundamental frequency in Hz where the string is expected
+/// \param cents : Tolerance of the position in cents
+/// \return Distance in dB. If the sound is still too short to tell the partials
+/// apart, the result is 0.
+///////////////////////////////////////////////////////////////////////////////
+
+double SignalAnalyzer::computeProminence (double frequency, double cents)
+{
+    // No lock: recordSignal() already holds mDataBufferMutex (see computeTonality)
+    FFTWVector signal = mDataBuffer.getOrderedData();
+    const size_t size = signal.size();
+    if (size < 2 or frequency <= 0) return 0;
+
+    // Remove the mean value and apply a Hann window. Without the window even a
+    // pure tone would be smeared out over the whole spectrum.
+    const double mean = std::accumulate(signal.begin(), signal.end(), 0.0) / size;
+    for (size_t i=0; i<size; ++i)
+        signal[i] = (signal[i]-mean) * 0.5 * (1-cos(MathTools::TWO_PI*i/(size-1)));
+    FFTWVector power;
+    PerformFFT(signal, power);
+
+    const int partials = 8;             // number of partials to be checked
+    const double maximalFrequency = 10000;
+    const double binsPerHz = static_cast<double>(size) / mAudioRecorder->getSampleRate();
+    const double tolerance = pow(2.0, cents/1200) - 1;
+    const double B = mPiano->getExpectedInharmonicity(frequency);
+    const int last = static_cast<int>(power.size()) - 1;
+
+    double result = 0;
+    for (int n=1; n<=partials; ++n)
+    {
+        const double f = frequency * n * sqrt((1+B*n*n)/(1+B));
+        if (f > maximalFrequency) break;
+        const double center = f * binsPerHz;
+        const double width = std::max(2.0, center*tolerance);
+        const double range = std::max(0.45*frequency*binsPerHz, width+3);
+        const int q1 = std::max(1, static_cast<int>(center-range));
+        const int q2 = std::min(last, static_cast<int>(center+range));
+        if (q2-q1 < 8) break;           // sound too short or frequency too high
+        const int p1 = std::max(q1, static_cast<int>(ceil(center-width)));
+        const int p2 = std::min(q2, static_cast<int>(floor(center+width)));
+        if (p1 > p2) break;
+        const double peak = *std::max_element(power.begin()+p1, power.begin()+p2+1);
+
+        std::vector<double> surroundings(power.begin()+q1, power.begin()+q2+1);
+        const auto middle = surroundings.begin() + surroundings.size()/2;
+        std::nth_element(surroundings.begin(), middle, surroundings.end());
+        if (peak > 0 and *middle > 0)
+            result = std::max(result, 10*log10(peak / *middle));
+    }
+    return result;
+}
+
+
 //-----------------------------------------------------------------------------
 //               process the signal after recording has finished
 //-----------------------------------------------------------------------------
@@ -1015,6 +1089,12 @@ void SignalAnalyzer::signalProcessing(FFTWVector &signal, int samplingrate) {
         // While recording, wait until it is clear that the sound is not a noise
         if (mAnalyzerRole == ROLE_RECORD_KEYSTROKE and
             (signal.size() < samplingrate*TONALITY_DURATION or not isTone(identifiedKey)))
+            return;
+        // While tuning, a noise must not select the neighboring key
+        if (tuning and identifiedKey >= 0 and identifiedKey != mSelectedKey and
+            computeProminence(FFTAnalyzer::estimateFrequency(identifiedKey,
+                    mPiano->getConcertPitch(), mPiano->getKeyboard().getKeyNumberOfA4()),
+                    50) < MINIMAL_PROMINENCE)
             return;
         if ((!mKeyForced && abs(identifiedKey - mSelectedKey) == 1 && identifiedKey != -1)
             || mSelectedKey == -1) {

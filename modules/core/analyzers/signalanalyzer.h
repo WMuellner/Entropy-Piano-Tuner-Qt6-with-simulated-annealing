@@ -74,6 +74,7 @@ private:
     static const double TONALITY_DURATION;      ///< Part of the sound used to recognize noise in seconds
     static const double MINIMAL_TONALITY;       ///< Sounds with a lower tonality are regarded as noise
     static const double MINIMAL_TONALITY_TREBLE;///< The same for the highest notes
+    static const double MINIMAL_PROMINENCE;     ///< Lines that are less prominent (dB) are ignored while tuning
 
 public:
     SignalAnalyzer(AudioRecorder *recorder);
@@ -105,6 +106,7 @@ private:
     // Recognition of the recorded sound
     double computeTonality();                                       // Energy in the strongest lines
     bool isTone(int keynumber);                                     // Distinguish tones from noise
+    double computeProminence(double frequency, double cents);       // Distance of a string from the noise in dB
     double getLocalPitch(int keynumber);                            // Pitch of the recorded neighbors
     int assignKey(int keynumber, double frequency);                 // Compare with the recorded neighbors
 

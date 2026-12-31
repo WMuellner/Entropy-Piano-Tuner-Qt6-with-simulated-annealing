@@ -26,13 +26,28 @@ After changes to the core or to an algorithm, run *qmake* again and rebuild ever
 
 `build_project.bat` and `build_qtmidi.bat` are meant for Visual Studio 2022 with Qt 6.10.2 and contain fixed paths that need to be adapted.
 
+## Android, Qt Creator under Windows
+
+The build of version 2.5.0 with Qt 6.12.1 for Android (arm64-v8a) and JDK 21 under Windows is confirmed. The app starts on a Samsung Galaxy A52 with Android 14. Other processor variants have not been checked.
+
+1. **Fetch the libraries** as in step 2 above. For Android, qtmidi and Qwt are built together with the app, the separate step 3 is not needed.
+2. Open `entropypianotuner.pro` and select the kit **Android arm64-v8a** and the configuration **Release**. Each kit has its own build folder, so the Windows build is kept.
+3. **Set up the signature**, because Android does not install an unsigned release app: *Projects → Build → Build Android APK → Details*, select or create a keystore there and enable signing. Keep the keystore outside the project folder and never publish it. A new version can only be installed over the old one if it is signed with the same keystore.
+4. Run *qmake* and build. The first build takes longer, because FFTW and Qwt are built as well.
+5. Connect the phone with USB debugging switched on and run the program. Or copy the finished file to the phone and open it there. It is in the build folder at `app/android-build/build/outputs/apk/release/android-build-release-signed.apk`.
+
+- If the build stops with "duplicate class: QAndroidMidiInterface", delete the old Android build folder and build again.
+- The path to the project folder should be short. The build creates long file names, and Windows normally allows at most 260 characters.
+
+[docs/ANDROID.md](docs/ANDROID.md) describes what is different in the app compared with the PC.
+
 ## Other platforms
 
 The `.bat` files run under Windows only. Under Linux and macOS, `sh setup_dependencies.sh` fetches the same libraries.
 
-There is no confirmed build of this project for Linux, macOS or Android yet. Known obstacles:
+There is no confirmed build of this project for Linux or macOS yet. Known obstacles:
 
-- Outside Windows, the build looks for Qwt in `thirdparty/qwt-lib` of the build folder, but Qwt 6.2.0 places its library in the subfolder `lib`.
+- Under Linux and macOS, the build looks for Qwt in `thirdparty/qwt-lib` of the build folder, but Qwt 6.2.0 places its library in the subfolder `lib`.
 - Under Linux, Qwt and FFTW installed on the system are used if they are found.
 - Under macOS and iOS, building qtmidi stops with "Midi not supported". The version fetched (3ac5ac2) includes MIDI for Windows, Linux and Android only.
 

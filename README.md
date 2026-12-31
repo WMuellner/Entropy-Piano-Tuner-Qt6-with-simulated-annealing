@@ -17,7 +17,7 @@ This project is an independent continuation of the Entropy Piano Tuner by Haye H
 - **Pianos far out of tune:** *Measure pitch* uses A4 to find out how far the piano is off. You can then choose a target and tune roughly without recordings
 - Limits around the initial curve that keep keys from settling a semitone away
 - Much shorter computing time for both algorithms: only the changed part of the entropy is computed, own fast logarithm, no artificial pauses. Examples are given under [Computing time](#computing-time)
-- Run time and three figures describing the tuning curve: fifths, octaves, roughness
+- Run time and three figures describing the tuning curve: fifths, octaves, roughness, for comparison also for the recorded state
 
 **User interface**
 - Algorithm dialog stays open during the calculation (*Apply*) and shows entropy, temperature and current stage
@@ -28,6 +28,8 @@ This project is an independent continuation of the Entropy Piano Tuner by Haye H
 - A click on a key shows its recorded spectrum (blue) and the same spectrum shifted to the computed pitch (red)
 - Optional overtone view of the spectrum: the fundamental of the key at the left, numbered lines at its multiples, so that overtones of high keys and the inharmonicity become visible
 - Large tuning indicator: key, direction, deviation in cents and Hz, with spectral display and stroboscope at the same time
+- While tuning, noises such as coughing or knocking usually no longer change the measured value
+- *Quality* bar in green, yellow and red while recording, hint about strings of a key at different pitches
 - *Graphs* window with the same colours as the main window
 - Log viewer that includes the messages of the algorithms
 - Ten languages: de, en, es, fr, it (new), ko, pl, pt, ru, zh
@@ -53,7 +55,7 @@ Measured with the Human Tuner (simulated annealing) on a Windows laptop:
 | own logarithm in addition (version 2.2.0) | **6.4 s** | **6.5 s** |
 | Entropy, the same in all three states | 6.42802 | 6.40600 |
 
-Conditions: one piano recording, cooling speed Medium, seed 91, one calculation each, read from the *Run time* field. Other computers and pianos will give other times.
+Conditions: one piano recording, cooling speed Medium, seed 91, still without the narrower limit from A6 upwards, one calculation each, read from the *Run time* field. Other computers and pianos will give other times.
 
 Why it is faster is explained in [ALGORITHMS.md, section 1.4](docs/ALGORITHMS.md#14-why-the-calculation-has-become-faster). More measurements, including the Entropy minimizer, are in [section 6](docs/ALGORITHMS.md#6-measurements) there.
 
@@ -63,6 +65,7 @@ Why it is faster is explained in [ALGORITHMS.md, section 1.4](docs/ALGORITHMS.md
 |---|---|---|
 | User guide and technical documentation (PDF) | [PDF](docs/Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf) | [PDF](docs/Entropy_Piano_Tuner_Qt6_Dokumentation-DE.pdf) |
 | Algorithms | [ALGORITHMS.md](docs/ALGORITHMS.md) | [ALGORITHMS.de.md](docs/ALGORITHMS.de.md) |
+| Android app, short guide | [ANDROID.md](docs/ANDROID.md) | [ANDROID.de.md](docs/ANDROID.de.md) |
 | Building | [BUILDING.md](BUILDING.md) | [BUILDING.de.md](BUILDING.de.md) |
 
 ## Download
@@ -87,7 +90,7 @@ The libraries Qwt and qtmidi are not part of this repository. The setup scripts 
 
 ## Platforms
 
-The extensions of this project were built and used under **Windows** (Qt 6.12, MinGW-w64). The original project also supports other platforms, but there is no confirmed build of this continuation for them yet. An Android app is in progress and has not been published yet.
+The extensions of this project were built and used under **Windows** (Qt 6.12, MinGW-w64). The original project also supports other platforms, but there is no confirmed build of this continuation for them yet. An Android app is in progress and has not been published yet, see [ANDROID.md](docs/ANDROID.md).
 
 ## Known limitations
 

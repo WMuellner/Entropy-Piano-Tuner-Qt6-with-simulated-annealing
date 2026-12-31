@@ -34,8 +34,19 @@ Two limits apply at the same time, so that no key can settle in a wrong side min
 | Distance from initial curve: *Strict* | ±30 ct | ±15 ct | ±5 ct | ±15 ct | ±30 ct |
 | Distance from initial curve: *Human Tuner* | ±35 ct | ±20 ct | ±12 ct | ±20 ct | ±35 ct |
 | Distance from initial curve: *Wide* | ±45 ct | ±30 ct | ±20 ct | ±30 ct | ±45 ct |
+| Human Tuner in addition, from A6 upwards in all three models | – | – | – | ±15 ct | ±15 ct |
 
-The *Entropy minimizer* always uses the *Strict* values. In *Human Tuner* the model can be selected. Entropy values can therefore be compared directly only if the limits are the same: wider limits allow lower values from the outset.
+The *Entropy minimizer* always uses the values of the *Strict* row, also above A6. In *Human Tuner* the model can be selected, and from A6 upwards the limit of ±15 cents applies in addition. Entropy values can therefore be compared directly only if the limits are the same: wider limits allow lower values from the outset.
+
+#### Why is the permitted range narrower at the very top?
+
+Up to version 2.5.0 the range of the Human Tuner became wider and wider towards the top, with the *Human Tuner* model from ±20 cents at A6 to ±35 cents at A7. In the highest octaves, however, only few partials can be measured, and at the very top only the fundamental enters the calculation. With a difficult recording the calculation can then pull single keys far away from their neighbours. Therefore a distance of at most ±15 cents from the initial curve is permitted from A6 upwards.
+
+![Why is the permitted range narrower at the very top?](images/treble-limit-en.png)
+
+*Computed tuning curve with the previous and the new limit. For the first piano almost nothing changes. For the second one, G#7 and A7 used to be about 58 cents apart (+49 and −9 cents), with the new limit about 13 cents.*
+
+Conditions: Human Tuner, cooling *Medium*, start temperature 0.10, tolerance model *Human Tuner*, calculated under Linux. Each point is the mean of 20 calculations with different seeds. The two recordings have 88 and 85 keys. These are calculated values, not a listening test.
 
 ### 1.4 Why the calculation has become faster
 
@@ -185,7 +196,7 @@ After the calculation the field **Entropy** shows the entropy of the recorded no
 | Standard tunings, By register, Meantone (1/4 comma) | 6.567 | 6.691 |
 | Piano as recorded | 6.619 | 6.774 |
 
-(Two piano recordings, computed under Linux.)
+(Two piano recordings, computed under Linux with a version before the narrower limit from A6 upwards.)
 
 - **Lower does not automatically mean better sounding.** The entropy algorithms search for the smallest value, which is why they are the lowest here.
 - **Only with a complete recording:** if a key is missing or its data cannot be used, the field stays at 0. This means "not computed". A value from fewer keys would not be comparable. The tuning curve is computed nevertheless.
@@ -265,13 +276,13 @@ For the Human Tuner, the Entropy minimizer and the Standard tunings, the entropy
 
 *Reset to recording* computes the same values for the recording only. This shows, for example, the state of a freshly tuned piano without calculating a new tuning. The existing tuning curve is replaced.
 
-Example (Human Tuner, cooling *Medium*, start temperature 0.10, seed 91, recording with 88 keys):
+Example (Human Tuner, cooling *Medium*, start temperature 0.10, seed 91, recording with 88 keys, under Windows):
 
 | | Calculated | Recording |
 |---|---|---|
-| Entropy | 6.42802 | 6.61942 |
-| Fifths: deviation (cents) | 4.8 | 4.7 |
-| Octaves: deviation (cents) | 4.3 | 4.8 |
+| Entropy | 6.42849 | 6.61942 |
+| Fifths: deviation (cents) | 5.1 | 4.7 |
+| Octaves: deviation (cents) | 4.6 | 4.8 |
 | Curve roughness (cents) | 12.4 | 8.1 |
 
 Please note when comparing:
@@ -319,7 +330,7 @@ Please note when comparing:
 
 The run time in the program is thus much longer than the time of the computing part alone. The old version was not measured in the complete program for comparison.
 
-**Run time after the acceleration** (Windows, complete program, laptop, recording of a different piano; Human Tuner, cooling speed Medium, tolerance model Human Tuner, seed 91; one calculation each, read from the *Run time* field):
+**Run time after the acceleration** (Windows, complete program, laptop, recording of a different piano; Human Tuner, cooling speed Medium, tolerance model Human Tuner, seed 91, still without the narrower limit from A6 upwards; one calculation each, read from the *Run time* field):
 
 | State | Start temperature 0.1 | Start temperature 0.5 |
 |---|---|---|
@@ -345,8 +356,10 @@ In these measurements a lower entropy did **not** mean that fifths and octaves b
 
 - *Measure pitch* has been tested on a real piano with A4 at about 429 Hz, which is about 44 cents below 440 Hz. Larger deviations have only been checked with artificial piano tones so far.
 - While recording, the program compares flat strings with the neighbouring keys already recorded. This has been checked with piano recordings from the internet that were detuned artificially, but not on a real piano yet.
+- The noise filter for tuning has been checked with piano recordings and noises from the internet, but not on a real piano yet.
 - `.ept` files saved with the algorithm *Standard tunings* cannot be opened in version 2.2.0 and earlier versions.
+- The *Quality* bar and the hint "2 pitches" in recording mode have been checked with a few recordings. So far, red has only occurred with artificial tones.
 - The new translations have not been checked by native speakers yet.
 - The spectrum is stored only up to about 10.5 kHz. Therefore only a few overtones of the highest keys are visible after the recording. That the live curve extends beyond this has not been checked with a real recording yet.
-- The extensions were built and used in the complete program under **Windows**. For Linux and macOS there is no confirmed build of this state yet. An Android app is in progress.
+- The extensions were built and used in the complete program under **Windows**. For Linux and macOS there is no confirmed build of this state yet. The Android app has been tried on a Samsung Galaxy A52 with Android 14, see [ANDROID.md](ANDROID.md).
 

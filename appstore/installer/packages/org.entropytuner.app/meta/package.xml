@@ -2,8 +2,8 @@
 <Package>
     <DisplayName>Entropy Piano Tuner</DisplayName>
     <Description>Install the Entropy Pinano Tuner core components.</Description>
-    <Version>2.5.0</Version>
-    <ReleaseDate>2026-12-29</ReleaseDate>
+    <Version>2.6.0</Version>
+    <ReleaseDate>2026-12-31</ReleaseDate>
     <Name>org.entropytuner.app</Name>
     <Licenses>
         <License name="GNU General Public License v3.0" file="LICENSE" />

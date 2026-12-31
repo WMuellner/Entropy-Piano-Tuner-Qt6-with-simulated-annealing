@@ -17,7 +17,7 @@ Dieses Projekt entwickelt den Entropy Piano Tuner von Haye Hinrichsen und Christ
 - **Stark verstimmte Klaviere:** *Tonhöhe messen* (Measure pitch) bestimmt mit A4, wie weit das Klavier danebenliegt. Danach kann man ein Ziel wählen und ohne Aufnahmen grob stimmen
 - Grenzen um die Startkurve, damit keine Taste einen Halbton daneben einrastet
 - Deutlich kürzere Rechenzeit bei beiden Algorithmen: Die Entropie wird nur im geänderten Teil berechnet, eigener schneller Logarithmus, keine künstlichen Pausen. Beispiele stehen unter [Rechenzeit](#rechenzeit)
-- Laufzeit und drei Kennzahlen der Stimmkurve: Quinten, Oktaven, Unruhe
+- Laufzeit und drei Kennzahlen der Stimmkurve: Quinten, Oktaven, Unruhe, zum Vergleich auch für den aufgenommenen Zustand
 
 **Bedienoberfläche**
 - Der Algorithmus-Dialog bleibt während der Berechnung offen (*Anwenden*, englisch Apply) und zeigt Entropie, Temperatur und aktuelle Phase
@@ -28,6 +28,8 @@ Dieses Projekt entwickelt den Entropy Piano Tuner von Haye Hinrichsen und Christ
 - Ein Klick auf eine Taste zeigt ihr aufgenommenes Spektrum (blau) und dasselbe Spektrum, auf die berechnete Tonhöhe verschoben (rot)
 - Wählbare Obertöne-Ansicht des Spektrums: Grundton der Taste links, nummerierte Linien bei seinen Vielfachen. So werden Obertöne hoher Tasten und die Inharmonizität sichtbar
 - Große Stimmanzeige: Taste, Richtung, Abweichung in Cent und Hz, dazu Spektralanzeige und Stroboskop gleichzeitig
+- Beim Stimmen ändern Geräusche wie Husten oder Klopfen den Messwert meist nicht mehr
+- Balken *Qualität* beim Aufnehmen in Grün, Gelb und Rot, Hinweis auf verschieden hohe Saiten einer Taste
 - Fenster *Graphen* (Graphs) mit denselben Farben wie im Hauptfenster
 - Protokollanzeige, die auch die Meldungen der Algorithmen enthält
 - Zehn Sprachen: de, en, es, fr, it (neu), ko, pl, pt, ru, zh
@@ -53,7 +55,7 @@ Gemessen im Klavierstimmer-Modus (Human Tuner) auf einem Windows-Laptop:
 | zusätzlich mit eigenem Logarithmus (Version 2.2.0) | **6,4 s** | **6,5 s** |
 | Entropie, bei allen drei Ständen gleich | 6,42802 | 6,40600 |
 
-Bedingungen: eine Klavieraufnahme, Abkühlungsgeschwindigkeit Mittel, Startwert 91, je eine Berechnung, abgelesen im Feld *Laufzeit*. Auf anderen Rechnern und Klavieren ergeben sich andere Zeiten.
+Bedingungen: eine Klavieraufnahme, Abkühlungsgeschwindigkeit Mittel, Startwert 91, noch ohne die engere Grenze ab A6, je eine Berechnung, abgelesen im Feld *Laufzeit*. Auf anderen Rechnern und Klavieren ergeben sich andere Zeiten.
 
 Warum es schneller geht, erklärt [ALGORITHMS.de.md, Abschnitt 1.4](docs/ALGORITHMS.de.md#14-warum-die-berechnung-schneller-geworden-ist). Weitere Messwerte, auch zum Entropieminimierer, stehen dort in [Abschnitt 6](docs/ALGORITHMS.de.md#6-messwerte).
 
@@ -63,6 +65,7 @@ Warum es schneller geht, erklärt [ALGORITHMS.de.md, Abschnitt 1.4](docs/ALGORIT
 |---|---|---|
 | Anleitung und technische Dokumentation (PDF) | [PDF](docs/Entropy_Piano_Tuner_Qt6_Dokumentation-DE.pdf) | [PDF](docs/Entropy_Piano_Tuner_Qt6_Documentation_EN.pdf) |
 | Algorithmen | [ALGORITHMS.de.md](docs/ALGORITHMS.de.md) | [ALGORITHMS.md](docs/ALGORITHMS.md) |
+| Android-App, Kurzanleitung | [ANDROID.de.md](docs/ANDROID.de.md) | [ANDROID.md](docs/ANDROID.md) |
 | Bauanleitung | [BUILDING.de.md](BUILDING.de.md) | [BUILDING.md](BUILDING.md) |
 
 ## Download
@@ -87,7 +90,7 @@ Die Bibliotheken Qwt und qtmidi gehören nicht zu diesem Repository. Die Setup-S
 
 ## Plattformen
 
-Die Erweiterungen dieses Projekts wurden unter **Windows** gebaut und benutzt (Qt 6.12, MinGW-w64). Das ursprüngliche Projekt unterstützt weitere Plattformen, für diese Weiterentwicklung gibt es dort aber noch keinen bestätigten Bau. Eine Android-App ist in Arbeit und noch nicht veröffentlicht.
+Die Erweiterungen dieses Projekts wurden unter **Windows** gebaut und benutzt (Qt 6.12, MinGW-w64). Das ursprüngliche Projekt unterstützt weitere Plattformen, für diese Weiterentwicklung gibt es dort aber noch keinen bestätigten Bau. Eine Android-App ist in Arbeit und noch nicht veröffentlicht, siehe [ANDROID.de.md](docs/ANDROID.de.md).
 
 ## Bekannte Einschränkungen
 

@@ -34,8 +34,19 @@ Damit keine Taste auf einem falschen Nebenminimum einrastet, etwa einen Halbton 
 | Abstand zur Startkurve: *Streng* (Strict) | ±30 ct | ±15 ct | ±5 ct | ±15 ct | ±30 ct |
 | Abstand zur Startkurve: *Klavierstimmer* (Human Tuner) | ±35 ct | ±20 ct | ±12 ct | ±20 ct | ±35 ct |
 | Abstand zur Startkurve: *Frei* (Wide) | ±45 ct | ±30 ct | ±20 ct | ±30 ct | ±45 ct |
+| Klavierstimmer-Modus zusätzlich, ab A6 in allen drei Modellen | – | – | – | ±15 ct | ±15 ct |
 
-Der *Entropieminimierer* verwendet immer die Werte von *Streng*. Beim *Klavierstimmer-Modus* ist das Modell wählbar. Entropiewerte lassen sich deshalb nur bei gleichen Grenzen direkt vergleichen: Weitere Grenzen erlauben von vornherein kleinere Werte.
+Der *Entropieminimierer* verwendet immer die Werte der Zeile *Streng*, auch oberhalb von A6. Beim *Klavierstimmer-Modus* ist das Modell wählbar, ab A6 gilt zusätzlich die Grenze von ±15 Cent. Entropiewerte lassen sich deshalb nur bei gleichen Grenzen direkt vergleichen: Weitere Grenzen erlauben von vornherein kleinere Werte.
+
+#### Warum ist der erlaubte Bereich ganz oben enger?
+
+Bis Version 2.5.0 wurde der Bereich im Klavierstimmer-Modus nach oben hin immer weiter, beim Modell *Klavierstimmer* von ±20 Cent bei A6 auf ±35 Cent bei A7. In den höchsten Oktaven sind aber nur noch wenige Teiltöne messbar, ganz oben geht nur noch der Grundton in die Rechnung ein. Bei einer schwierigen Aufnahme kann die Rechnung dann einzelne Tasten weit von ihren Nachbarn wegziehen. Deshalb sind ab A6 höchstens ±15 Cent Abstand zur Startkurve erlaubt.
+
+![Warum ist der erlaubte Bereich ganz oben enger?](images/treble-limit-de.png)
+
+*Berechnete Stimmkurve mit bisheriger und neuer Grenze. Beim ersten Klavier ändert sich fast nichts. Beim zweiten lagen G#7 und A7 bisher rund 58 Cent auseinander (+49 und −9 Cent), mit der neuen Grenze noch rund 13 Cent.*
+
+Bedingungen: Klavierstimmer-Modus, Abkühlung *Mittel*, Starttemperatur 0,10, Toleranz-Modell *Klavierstimmer*, unter Linux gerechnet. Jeder Punkt ist der Mittelwert aus 20 Berechnungen mit verschiedenen Startwerten. Die beiden Aufnahmen haben 88 und 85 Tasten. Das sind Rechenwerte, kein Hörvergleich.
 
 ### 1.4 Warum die Berechnung schneller geworden ist
 
@@ -185,7 +196,7 @@ Nach der Berechnung zeigt das Feld **Entropie** (Entropy), welche Entropie die a
 | Standard-Stimmungen, Nach Lage, mitteltönig (1/4 Komma) | 6,567 | 6,691 |
 | Klavier, wie aufgenommen | 6,619 | 6,774 |
 
-(Zwei Klavieraufnahmen, gerechnet unter Linux.)
+(Zwei Klavieraufnahmen, gerechnet unter Linux mit einer Version vor der engeren Grenze ab A6.)
 
 - **Niedriger heißt nicht automatisch besser klingend.** Die Entropie-Algorithmen suchen gezielt nach dem kleinsten Wert, deshalb liegen sie hier am niedrigsten.
 - **Nur mit vollständiger Aufnahme:** Fehlt eine Taste oder sind ihre Daten unbrauchbar, bleibt das Feld auf 0. Das heißt „nicht berechnet“. Ein Wert aus weniger Tasten wäre nicht vergleichbar. Die Stimmkurve wird trotzdem berechnet.
@@ -265,13 +276,13 @@ Beim Klavierstimmer-Modus, beim Entropieminimierer und bei den Standard-Stimmung
 
 *Auf Aufnahme zurücksetzen* rechnet dieselben Werte nur für die Aufnahme aus. Damit sieht man zum Beispiel den Zustand eines frisch gestimmten Klaviers, ohne eine neue Stimmung zu berechnen. Die bisherige Stimmkurve wird dabei ersetzt.
 
-Beispiel (Klavierstimmer-Modus, Abkühlung *Mittel*, Starttemperatur 0,10, Seed 91, Aufnahme mit 88 Tasten):
+Beispiel (Klavierstimmer-Modus, Abkühlung *Mittel*, Starttemperatur 0,10, Seed 91, Aufnahme mit 88 Tasten, unter Windows):
 
 | | Berechnet | Aufnahme |
 |---|---|---|
-| Entropie | 6,42802 | 6,61942 |
-| Quinten-Abweichung (Cent) | 4,8 | 4,7 |
-| Oktaven-Abweichung (Cent) | 4,3 | 4,8 |
+| Entropie | 6,42849 | 6,61942 |
+| Quinten-Abweichung (Cent) | 5,1 | 4,7 |
+| Oktaven-Abweichung (Cent) | 4,6 | 4,8 |
 | Kurven-Unruhe (Cent) | 12,4 | 8,1 |
 
 Beim Vergleichen ist zu beachten:
@@ -319,7 +330,7 @@ Beim Vergleichen ist zu beachten:
 
 Die Laufzeit im Programm ist also deutlich länger als die Zeit des Rechenteils allein. Eine Vergleichsmessung der alten Fassung im vollständigen Programm gibt es nicht.
 
-**Laufzeit nach der Beschleunigung** (Windows, vollständiges Programm, Laptop, Aufnahme eines anderen Klaviers; Klavierstimmer-Modus, Abkühlungsgeschwindigkeit Mittel, Toleranz-Modell Klavierstimmer, Startwert 91; je eine Berechnung, abgelesen im Feld *Laufzeit*):
+**Laufzeit nach der Beschleunigung** (Windows, vollständiges Programm, Laptop, Aufnahme eines anderen Klaviers; Klavierstimmer-Modus, Abkühlungsgeschwindigkeit Mittel, Toleranz-Modell Klavierstimmer, Startwert 91, noch ohne die engere Grenze ab A6; je eine Berechnung, abgelesen im Feld *Laufzeit*):
 
 | Stand | Starttemperatur 0,1 | Starttemperatur 0,5 |
 |---|---|---|
@@ -345,8 +356,10 @@ Eine kleinere Entropie bedeutete in diesen Messungen **nicht**, dass Quinten und
 
 - *Tonhöhe messen* ist an einem echten Klavier mit A4 bei etwa 429 Hz getestet, das sind rund 44 Cent unter 440 Hz. Größere Abweichungen sind bisher nur mit künstlichen Klaviertönen geprüft.
 - Beim Aufnehmen vergleicht das Programm zu tiefe Saiten mit den schon aufgenommenen Nachbartasten. Das ist mit Klavieraufnahmen aus dem Internet geprüft, die künstlich verstimmt wurden, aber noch nicht an einem echten Klavier.
+- Der Geräusch-Filter beim Stimmen ist mit Klavieraufnahmen und Geräuschen aus dem Internet geprüft, aber noch nicht an einem echten Klavier.
 - `.ept`-Dateien, die mit dem Algorithmus *Standard-Stimmungen* gespeichert sind, lassen sich in Version 2.2.0 und früheren nicht öffnen.
+- Der Balken *Qualität* und der Hinweis „2 Tonhöhen“ beim Aufnehmen sind an wenigen Aufnahmen geprüft. Rot kam bisher nur bei künstlichen Tönen vor.
 - Die neuen Übersetzungen hat noch kein Muttersprachler geprüft.
 - Gespeichert wird das Spektrum nur bis rund 10,5 kHz. In den höchsten Tasten sind deshalb nach der Aufnahme nur wenige Obertöne zu sehen. Dass die laufende Kurve darüber hinausgeht, ist noch nicht mit einer echten Aufnahme geprüft.
-- Die Erweiterungen wurden im vollständigen Programm unter **Windows** gebaut und benutzt. Für Linux und macOS gibt es noch keinen bestätigten Bau dieses Standes. Eine Android-App ist in Arbeit.
+- Die Erweiterungen wurden im vollständigen Programm unter **Windows** gebaut und benutzt. Für Linux und macOS gibt es noch keinen bestätigten Bau dieses Standes. Die Android-App ist auf einem Samsung Galaxy A52 mit Android 14 ausprobiert, siehe [ANDROID.de.md](ANDROID.de.md).
 

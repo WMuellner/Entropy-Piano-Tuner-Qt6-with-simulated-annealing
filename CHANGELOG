@@ -1,14 +1,37 @@
-entropypianotuner (next version) unreleased; urgency=medium
+entropypianotuner (2.6.0) stable; urgency=medium
 
   * The entropy and the figures for fifths, octaves and curve roughness are
     also computed for the recorded state of the piano. The algorithm dialog
     and the message at the end of the calculation show both side by side:
-    "Calculated" on the left, "Recording" on the right. The tuning curves do
-    not change
+    "Calculated" on the left, "Recording" on the right
   * The message at the end of the calculation shows the recorded pitch of A4
   * "Reset to recording" shows the entropy and the figures of the recording
+  * Human Tuner: From A6 upwards the tuning curve may differ from the initial
+    curve by at most 15 cents in all tolerance models. This prevents single
+    keys from being pulled far away from their neighbors. Entropy values
+    differ slightly from those of earlier versions
+  * Recording: The bar "Quality" shows in green, yellow or red how clearly the
+    key stands out from the noise. Before, it showed how well the partials
+    match the inharmonicity formula. It now also works above C6 and for old
+    files. The file format does not change
+  * Recording: New hint "2 pitches" with the distance in cents if the strings
+    of a key are out of tune with each other, from 4 cents
+  * Recording: A short beep confirms a recorded key instead of an imitated
+    piano tone. No recording starts during the beep
+  * Tutorial: Description of the quality bar updated in all ten languages
+  * Tuning mode: Noises such as coughing or knocking usually no longer change
+    the displayed deviation and no longer mark a key as tuned. The last valid
+    value stays until a string is recognized again. Continuous tones like a
+    horn or a bell may still be displayed
+  * Tuning mode: After changing the key the deviation could be determined with
+    the data of the previous key and be wrong
+  * Piano files are read and written faster, their format does not change
+  * Repeated clicks on "Save" while a file is being saved are ignored
+  * Android: App "Entropy Tuner" for phones in landscape orientation with a
+    list of the piano files, enlarged keys, number pad and a tuning display
+    without tuning curve. See docs/ANDROID.md
 
- -- Walter Müllner (based on Haye Hinrichsen)  (date to be added)
+ -- Walter Müllner (based on Haye Hinrichsen)  Thu, 31 Dec 2026
 
 entropypianotuner (2.5.0) stable; urgency=medium
 

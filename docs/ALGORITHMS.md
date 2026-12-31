@@ -158,7 +158,7 @@ The same recording always gives the same result. *Calculation accuracy*, *Seed* 
 - **Not all keys are needed:** From the measured keys the program estimates the inharmonicity of all keys. The table below shows what happens with few or no recordings.
 - **Keys with measured inharmonicity** and **Keys with estimated inharmonicity** together give the number of keys of the piano, for example 77 and 8 in the test recording with 85 keys. For notes above 2250 Hz, that is from D7 on, the program never measures the inharmonicity, even if the keys were recorded. If the first field is 0 after a calculation, the curve belongs to a typical piano, not to the recorded one.
 - **Figures:** Fifths, octaves and roughness (section 5) describe only the stretch here. The intended differences of the temperament are subtracted first.
-- **Files:** An `.ept` file saved with this algorithm selected cannot be loaded by version 2.2.0.
+- **Files:** An `.ept` file saved with this algorithm selected cannot be loaded by version 2.2.0 and earlier versions.
 
 #### Standard tunings with few or no recordings
 
@@ -345,7 +345,7 @@ In these measurements a lower entropy did **not** mean that fifths and octaves b
 
 - *Measure pitch* has been tested on a real piano with A4 at about 429 Hz, which is about 44 cents below 440 Hz. Larger deviations have only been checked with artificial piano tones so far.
 - While recording, the program compares flat strings with the neighbouring keys already recorded. This has been checked with piano recordings from the internet that were detuned artificially, but not on a real piano yet.
-- `.ept` files saved with the algorithm *Standard tunings* cannot be opened in version 2.2.0.
+- `.ept` files saved with the algorithm *Standard tunings* cannot be opened in version 2.2.0 and earlier versions.
 - The new translations have not been checked by native speakers yet.
 - The spectrum is stored only up to about 10.5 kHz. Therefore only a few overtones of the highest keys are visible after the recording. That the live curve extends beyond this has not been checked with a real recording yet.
 - The extensions were built and used in the complete program under **Windows**. For Linux and macOS there is no confirmed build of this state yet. An Android app is in progress.

@@ -84,7 +84,7 @@ entropypianotuner (2.3.0) stable; urgency=medium
   * New algorithm "Standard tunings": classical tunings computed from the
     measured inharmonicity, with selectable stretch (6:3/4:2/2:1 by register,
     2:1, 4:2, 3:1) and ten temperaments. Files saved with this algorithm
-    cannot be opened with version 2.2.0
+    cannot be opened with version 2.2.0 and earlier versions
   * Fixed: while tuning, the display in Hz could show the value of another key
   * Fixed: red markers of keys not tuned yet rose with every measurement,
     because the overpull was compared with a value limited to 25 cents

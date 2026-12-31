@@ -158,7 +158,7 @@ Dieselbe Aufnahme ergibt immer dasselbe Ergebnis. *Berechnungsgenauigkeit*, *Sta
 - **Nicht alle Tasten nötig:** Aus den gemessenen Tasten schätzt das Programm die Inharmonizität aller Tasten. Was bei wenigen oder fehlenden Aufnahmen geschieht, zeigt die Tabelle weiter unten.
 - **Tasten mit gemessener Inharmonizität** und **Tasten mit geschätzter Inharmonizität** (Keys with measured / estimated inharmonicity) ergeben zusammen die Tastenzahl des Klaviers, in der Testaufnahme mit 85 Tasten zum Beispiel 77 und 8. Bei Tönen über 2250 Hz, also ab D7, misst das Programm die Inharmonizität nie, auch wenn die Tasten aufgenommen sind. Steht das erste Feld nach einer Berechnung auf 0, gehört die Kurve zu einem typischen Klavier, nicht zum aufgenommenen.
 - **Kennzahlen:** Quinten, Oktaven und Unruhe (Abschnitt 5) beschreiben hier nur die Streckung. Die gewollten Unterschiede der Temperierung werden vorher abgezogen.
-- **Dateien:** Eine `.ept`-Datei, die mit diesem Algorithmus als gewähltem gespeichert wurde, kann Version 2.2.0 nicht laden.
+- **Dateien:** Eine `.ept`-Datei, die mit diesem Algorithmus als gewähltem gespeichert wurde, können Version 2.2.0 und frühere nicht laden.
 
 #### Standard-Stimmungen ohne oder mit wenigen Aufnahmen
 
@@ -345,7 +345,7 @@ Eine kleinere Entropie bedeutete in diesen Messungen **nicht**, dass Quinten und
 
 - *Tonhöhe messen* ist an einem echten Klavier mit A4 bei etwa 429 Hz getestet, das sind rund 44 Cent unter 440 Hz. Größere Abweichungen sind bisher nur mit künstlichen Klaviertönen geprüft.
 - Beim Aufnehmen vergleicht das Programm zu tiefe Saiten mit den schon aufgenommenen Nachbartasten. Das ist mit Klavieraufnahmen aus dem Internet geprüft, die künstlich verstimmt wurden, aber noch nicht an einem echten Klavier.
-- `.ept`-Dateien, die mit dem Algorithmus *Standard-Stimmungen* gespeichert sind, lassen sich in Version 2.2.0 nicht öffnen.
+- `.ept`-Dateien, die mit dem Algorithmus *Standard-Stimmungen* gespeichert sind, lassen sich in Version 2.2.0 und früheren nicht öffnen.
 - Die neuen Übersetzungen hat noch kein Muttersprachler geprüft.
 - Gespeichert wird das Spektrum nur bis rund 10,5 kHz. In den höchsten Tasten sind deshalb nach der Aufnahme nur wenige Obertöne zu sehen. Dass die laufende Kurve darüber hinausgeht, ist noch nicht mit einer echten Aufnahme geprüft.
 - Die Erweiterungen wurden im vollständigen Programm unter **Windows** gebaut und benutzt. Für Linux und macOS gibt es noch keinen bestätigten Bau dieses Standes. Eine Android-App ist in Arbeit.

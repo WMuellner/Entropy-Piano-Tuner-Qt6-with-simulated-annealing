@@ -112,14 +112,16 @@ int HumanTunerSA::getTolerance (int keynumber)
         toleranceA6 = 30; toleranceA7 = 45;
     }
 
-    return MathTools::roundToInteger(cubicEnvelope(keynumber, toleranceA0, toleranceA2,
-                                                   toleranceA4, toleranceA6, toleranceA7));
+    const int tolerance = MathTools::roundToInteger(
+                cubicEnvelope(keynumber, toleranceA0, toleranceA2,
+                              toleranceA4, toleranceA6, toleranceA7));
 
-//	Suggestion by claude.ai to prevent high notes from "breaking away"
-//	int dkey = keynumber - mKeyNumberOfA4;
-//	int tol = (value computed above);
-//	if (dkey >= 24) tol = std::min(tol, 10);    // from A6 upwards at most ±10 cents
-//	return tol;
+    // From A6 upwards at most +/-15 cents in all models. Only few partials can
+    // be measured there, at the very top only the fundamental is left. With a
+    // wider range single keys can "break away" from their neighbours.
+    const int maxToleranceTreble = 15;
+    if (keynumber >= mKeyNumberOfA4 + 24) return std::min(tolerance, maxToleranceTreble);
+    return tolerance;
 }
 
 

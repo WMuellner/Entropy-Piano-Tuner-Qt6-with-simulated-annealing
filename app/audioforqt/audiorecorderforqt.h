@@ -50,6 +50,13 @@ protected:
                                      int bufferSizeMS) override final;
 
 private:
+#ifdef Q_OS_ANDROID
+  /// Checks the permission to use the microphone. If the user has not been
+  /// asked yet, this is done now, and the recorder starts after the answer.
+  bool hasMicrophonePermission();
+  bool mPermissionRequested = false;
+#endif
+
   QAudioSource *mAudioInput;
   QTimer mReadTimer;
 };

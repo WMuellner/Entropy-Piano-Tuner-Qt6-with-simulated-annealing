@@ -1,7 +1,5 @@
 #include "qtxmlwriter.h"
 
-#include <QTextStream>
-
 DECLARE_XML_WRITER_INTERFACE(QtXmlWriter)
 
 QtXmlWriter::QtXmlWriter()
@@ -65,17 +63,19 @@ void QtXmlWriter::writeTextElement(const std::string &name,
 void QtXmlWriter::writeDoubleListElement(const std::string &name,
                                          const std::vector<double> &values,
                                          const std::string &separator) {
-  QString tsstring;
-  QTextStream ts(&tsstring);
-  ts.setLocale(QLocale(QLocale::English));
-  for (size_t i = 0; i < values.size() - 1; ++i) {
-    // all but last with space
-    ts << values[i] << QString::fromStdString(separator);
+  // A piano file contains about a million of these numbers. QString::number is
+  // several times faster than a text stream and writes the same digits.
+  const QString space = QString::fromStdString(separator);
+  QString text;
+  text.reserve(static_cast<qsizetype>(values.size()) * 13);
+  for (size_t i = 0; i < values.size(); ++i) {
+    if (i > 0) {
+      text += space;
+    }
+    text += QString::number(values[i]);
   }
-  // last without space
-  ts << values.back();
 
-  mWriter.writeTextElement(QString::fromStdString(name), tsstring);
+  mWriter.writeTextElement(QString::fromStdString(name), text);
 }
 
 void QtXmlWriter::writeCharacters(const double &value) {

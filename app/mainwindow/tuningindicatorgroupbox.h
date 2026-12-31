@@ -41,6 +41,7 @@ class TuningIndicatorGroupBox : public QWidget
 public:
     TuningIndicatorGroupBox(QWidget *parent);
 
+    void setSpectrumVisible(bool visible);      ///< Show or hide the spectral display
     void setStroboscopeVisible(bool visible);   ///< Show or hide the stroboscope
 
 signals:

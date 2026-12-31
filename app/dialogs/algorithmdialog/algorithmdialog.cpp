@@ -41,6 +41,7 @@
 #include "core/calculation/algorithmfactorydescription.h"
 #include "core/calculation/algorithminformation.h"
 #include "core/calculation/calculationmanager.h"
+#include "core/calculation/entropyalgorithm.h"
 #include "core/config.h"
 #include "core/piano/piano.h"
 
@@ -104,6 +105,14 @@ AlgorithmDialog::AlgorithmDialog(
     : QDialog(parent), mPiano(piano) {
   EptAssert(currentAlgorithm, "Current algorithm has to exist.");
 
+#ifdef Q_OS_ANDROID
+  // The dialog shows many values at the same time: use a smaller font. It is
+  // set here because all widgets created below inherit it.
+  QFont smallFont = font();
+  smallFont.setPointSizeF(0.8 * smallFont.pointSizeF());
+  setFont(smallFont);
+#endif
+
   QRect pr(parent->contentsRect());
   setGeometry(pr.center().x() - pr.width() / 4,
               pr.center().y() - pr.height() / 4, pr.width() / 2,
@@ -134,6 +143,10 @@ AlgorithmDialog::AlgorithmDialog(
   // create default layout,
   QVBoxLayout *mainLayout = new QVBoxLayout;
   setLayout(mainLayout);
+#ifdef Q_OS_ANDROID
+  mainLayout->setContentsMargins(6, 4, 6, 4);
+  mainLayout->setSpacing(4);
+#endif
 
   // title
   QHBoxLayout *titleLayout = new QHBoxLayout;
@@ -168,6 +181,7 @@ AlgorithmDialog::AlgorithmDialog(
 
   // button box
   QDialogButtonBox *buttons = new QDialogButtonBox;
+  mButtons = buttons;
   mainLayout->addWidget(buttons);
   buttons->setStandardButtons(QDialogButtonBox::Ok | QDialogButtonBox::Apply);
 
@@ -181,6 +195,25 @@ AlgorithmDialog::AlgorithmDialog(
 
   SHOW_DIALOG(this);
 }
+
+AlgorithmDialog::~AlgorithmDialog() {
+#ifdef Q_OS_ANDROID
+  EntropyAlgorithm::setTuningCurveHidden(false);
+#endif
+}
+
+#ifdef Q_OS_ANDROID
+// A maximized dialog covers the tuning curve, so it need not be drawn meanwhile
+void AlgorithmDialog::showEvent(QShowEvent *event) {
+  QDialog::showEvent(event);
+  EntropyAlgorithm::setTuningCurveHidden(isMaximized());
+}
+
+void AlgorithmDialog::hideEvent(QHideEvent *event) {
+  EntropyAlgorithm::setTuningCurveHidden(false);
+  QDialog::hideEvent(event);
+}
+#endif
 
 bool AlgorithmDialog::eventFilter(QObject *o, QEvent *e) {
   if (o == mAlgorithmDescriptionScrollArea->widget() &&
@@ -640,6 +673,10 @@ void AlgorithmDialog::defaultButtonClicked() {
     EPT_EXCEPT(EptException::ERR_NOT_IMPLEMENTED,
                "Default button does not implement type.");
   }
+}
+
+QPushButton *AlgorithmDialog::addButton(const QString &text) {
+  return mButtons->addButton(text, QDialogButtonBox::ActionRole);
 }
 
 void AlgorithmDialog::applyClicked() {

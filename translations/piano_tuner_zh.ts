@@ -570,6 +570,16 @@
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Spectrum</source>
+        <translation>频谱</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Show or hide the spectral display during tuning.</source>
+        <translation>在调音时显示或隐藏频谱显示。</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
         <source>Stroboscope</source>
         <translation>频闪仪</translation>
     </message>
@@ -807,6 +817,14 @@
         <location filename="../app/mainwindow/mainwindow.cpp" line="388"/>
         <source>File opened</source>
         <translation>文件已打开</translation>
+    </message>
+    <message>
+        <source>Do you want to overwrite the file &quot;%1&quot;?</source>
+        <translation>是否覆盖文件“%1”？</translation>
+    </message>
+    <message>
+        <source>Saving file...</source>
+        <translation>正在保存文件...</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="391"/>
@@ -1632,6 +1650,24 @@
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="57"/>
         <source>Disable automatic key selection</source>
         <translation>禁止自动键选择</translation>
+    </message>
+</context>
+<context>
+    <name>FolderFileDialog</name>
+    <message>
+        <location filename="../app/platforms/android/folderfiledialog.cpp"/>
+        <source>Choose folder...</source>
+        <translation>选择文件夹...</translation>
+    </message>
+    <message>
+        <location filename="../app/platforms/android/folderfiledialog.cpp"/>
+        <source>Other place...</source>
+        <translation>其他位置...</translation>
+    </message>
+    <message>
+        <location filename="../app/platforms/android/folderfiledialog.cpp"/>
+        <source>Android has to allow once that the application uses a folder for the piano files. Press &quot;%1&quot; and confirm the suggested folder &quot;EntropyTuner&quot;. Then the files are listed here.</source>
+        <translation>Android 需要允许应用使用一个存放钢琴文件的文件夹（仅需一次）。请按“%1”并确认建议的文件夹“EntropyTuner”。之后文件将显示在这里。</translation>
     </message>
 </context>
 </TS>

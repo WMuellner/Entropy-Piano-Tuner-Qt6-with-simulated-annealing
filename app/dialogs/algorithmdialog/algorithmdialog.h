@@ -21,6 +21,7 @@
 #define ALGORITHMDIALOG_H
 
 #include <QDialog>
+#include <QDialogButtonBox>
 #include <QStringList>
 #include <QList>
 #include <QPair>
@@ -42,8 +43,12 @@ class AlgorithmDialog : public QDialog
     Q_OBJECT
 public:
     AlgorithmDialog(std::shared_ptr<const AlgorithmInformation> currentAlgorithm, Piano &piano, QWidget *parent);
+    ~AlgorithmDialog() override;
 
     std::shared_ptr<const AlgorithmInformation> getAlgorithmInformation() const {return mCurrentAlgorithmInformation;}
+
+    /// Add a button which does not close the dialog
+    QPushButton *addButton(const QString &text);
 
 signals:
     void algorithmApplied(std::shared_ptr<const AlgorithmInformation> info);
@@ -51,6 +56,10 @@ signals:
 private:
     void acceptCurrent();
     virtual bool eventFilter(QObject *o, QEvent *e) override final;
+#ifdef Q_OS_ANDROID
+    void showEvent(QShowEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
+#endif
 
 public slots:
     /// Take over the displayed values without closing the dialog
@@ -73,6 +82,7 @@ private:
     SingleAlgorithmParametersPtr mCurrentAlgorithmParameters;
     QComboBox *mAlgorithmSelection = nullptr;
     QScrollArea *mAlgorithmDescriptionScrollArea = nullptr;
+    QDialogButtonBox *mButtons = nullptr;
 
     class DefaultButton : public QPushButton {
     public:

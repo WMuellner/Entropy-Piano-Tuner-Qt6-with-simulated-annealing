@@ -20,6 +20,10 @@
 #include "audiorecorderforqt.h"
 #include <QTimer>
 #include <assert.h>
+#ifdef Q_OS_ANDROID
+#include <QCoreApplication>
+#include <QPermissions>
+#endif
 #include <qdebug.h>
 
 #include "core/system/log.h"
@@ -60,11 +64,39 @@ void AudioRecorderForQt::exit() {
   LogI("Qt audio recorder closed.");
 }
 
+#ifdef Q_OS_ANDROID
+bool AudioRecorderForQt::hasMicrophonePermission() {
+  const QMicrophonePermission permission;
+  switch (qApp->checkPermission(permission)) {
+  case Qt::PermissionStatus::Granted:
+    return true;
+  case Qt::PermissionStatus::Denied:
+    LogW("The user has not allowed the use of the microphone.");
+    return false;
+  case Qt::PermissionStatus::Undetermined:
+    break;
+  }
+
+  // Ask only once at a time, and start the recorder after the answer
+  if (!mPermissionRequested) {
+    mPermissionRequested = true;
+    qApp->requestPermission(permission, this, [this](const QPermission &p) {
+      mPermissionRequested = false;
+      if (p.status() == Qt::PermissionStatus::Granted) start();
+    });
+  }
+  return false;
+}
+#endif
+
 void AudioRecorderForQt::start() {
   LogI("Start Qt audio input device") if (not mAudioInput) {
     LogI("Audio input device was not created and thus cannot be started.");
     return;
   }
+#ifdef Q_OS_ANDROID
+  if (!hasMicrophonePermission()) return;
+#endif
   if (!mPCMDevice.isOpen()) {
     if (!mPCMDevice.open(QIODevice::WriteOnly)) {
       LogE("Could not open io device");

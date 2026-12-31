@@ -23,9 +23,10 @@
 #include <QMainWindow>
 #include <QUrl>
 #include <QToolButton>
+#include <functional>
 #include <memory>
 
-#include <QtMidi/qmidiautoconnector.h>
+#include <qtmidi/qmidiautoconnector.h>
 
 #include "prerequisites.h"
 
@@ -44,6 +45,7 @@
 
 class KeyboardGraphicsView;
 class MessageSignalAnalysis;
+class FileNameLabel;
 class RecordingHint;
 
 namespace Ui {
@@ -113,6 +115,18 @@ protected:
     ///////////////////////////////////////////////////////////////////////////////
     void closeEvent ( QCloseEvent * event ) override;
 
+#ifdef Q_OS_ANDROID
+    ///////////////////////////////////////////////////////////////////////////////
+    /// \brief Adapts the mode buttons to the new height.
+    ///////////////////////////////////////////////////////////////////////////////
+    void resizeEvent ( QResizeEvent * event ) override;
+
+    ///////////////////////////////////////////////////////////////////////////////
+    /// \brief Reduces the icons of the mode buttons so that all buttons are visible.
+    ///////////////////////////////////////////////////////////////////////////////
+    void fitModeButtons();
+#endif
+
     ///////////////////////////////////////////////////////////////////////////////
     /// \brief Message handling.
     /// \param m : The Message
@@ -151,6 +165,18 @@ private:
     void showRecordingHint(const MessageSignalAnalysis &message);
 
     ///////////////////////////////////////////////////////////////////////////////
+    /// \brief Show a short text on top of the window if there is no status bar.
+    /// \param text : Text, disappears after some seconds
+    ///////////////////////////////////////////////////////////////////////////////
+    void showNotice(const QString &text);
+
+    ///////////////////////////////////////////////////////////////////////////////
+    /// \brief Save, but ignore further clicks made in the meantime.
+    /// \param save : Function which saves the file
+    ///////////////////////////////////////////////////////////////////////////////
+    void saveOnce(const std::function<void()> &save);
+
+    ///////////////////////////////////////////////////////////////////////////////
     /// \brief Update the frequency label
     /// \param key : The key index.
     ///
@@ -179,6 +205,11 @@ private:
 
     /// Set to true if the piano may have been tuned since the last measurement
     /// of its pitch. Only relevant if the piano has a pitch offset.
+    bool mSaving = false;                           ///< Saving, ignore further clicks
+
+    QLabel *mNotice = nullptr;                      ///< Text shown instead of the status bar
+    QTimer *mNoticeTimer = nullptr;                 ///< Hides the text
+
     bool mPitchOutdated = false;
 
     /// The icon postfix set to @2x on devices with a higher pixeldensity of the display
@@ -200,6 +231,10 @@ private:
     /// Pointer to the TuningIndicatorGroupBox
     TuningIndicatorGroupBox *mTuningIndicatorGroup = nullptr;
 
+#ifdef Q_OS_ANDROID
+    FileNameLabel *mFileNameLabel = nullptr;        ///< Name of the file in the tool bar
+    QToolButton *mSpectrumButton = nullptr;         ///< Show the spectral display during tuning
+#endif
     QToolButton *mOvertoneButton = nullptr;         ///< Overtone view of the spectrum, not used for tuning
     QToolButton *mTuningCurveButton = nullptr;      ///< Show the tuning curve during tuning
     QToolButton *mStroboscopeButton = nullptr;      ///< Show the stroboscope during tuning

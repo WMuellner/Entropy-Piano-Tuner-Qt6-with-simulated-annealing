@@ -477,6 +477,16 @@
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Spectrum</source>
+        <translation>Espectro</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Show or hide the spectral display during tuning.</source>
+        <translation>Mostra ou oculta a visualização espectral durante a afinação.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
         <source>Stroboscope</source>
         <translation>Estroboscópio</translation>
     </message>
@@ -608,6 +618,14 @@
     <message>
         <source>File opened</source>
         <translation>Arquivo aberto</translation>
+    </message>
+    <message>
+        <source>Do you want to overwrite the file &quot;%1&quot;?</source>
+        <translation>Deseja substituir o arquivo &quot;%1&quot;?</translation>
+    </message>
+    <message>
+        <source>Saving file...</source>
+        <translation>Salvando arquivo...</translation>
     </message>
     <message>
         <source>File saved</source>
@@ -1370,6 +1388,24 @@
     <message>
         <source>Stroboscopic tuning indicator</source>
         <translation>Indicador de afinação estroboscópico</translation>
+    </message>
+</context>
+<context>
+    <name>FolderFileDialog</name>
+    <message>
+        <location filename="../app/platforms/android/folderfiledialog.cpp"/>
+        <source>Choose folder...</source>
+        <translation>Escolher pasta...</translation>
+    </message>
+    <message>
+        <location filename="../app/platforms/android/folderfiledialog.cpp"/>
+        <source>Other place...</source>
+        <translation>Outro local...</translation>
+    </message>
+    <message>
+        <location filename="../app/platforms/android/folderfiledialog.cpp"/>
+        <source>Android has to allow once that the application uses a folder for the piano files. Press &quot;%1&quot; and confirm the suggested folder &quot;EntropyTuner&quot;. Then the files are listed here.</source>
+        <translation>O Android precisa permitir uma vez que o aplicativo use uma pasta para os arquivos de piano. Pressione &quot;%1&quot; e confirme a pasta sugerida &quot;EntropyTuner&quot;. Depois os arquivos serão listados aqui.</translation>
     </message>
 </context>
 </TS>

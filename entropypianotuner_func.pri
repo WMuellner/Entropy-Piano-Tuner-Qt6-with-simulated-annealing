@@ -1,5 +1,9 @@
 include($$PWD/entropypianotuner_config.pri)
 
+# Qt for Android appends the architecture to the name of each library
+android:EPT_LIB_SUFFIX = _$${ANDROID_TARGET_ARCH}
+else:EPT_LIB_SUFFIX =
+
 defineReplace(declareStaticLibrary) {
     libname = $$1
 
@@ -66,13 +70,13 @@ defineReplace(declareSharedLibrary) {
 
 defineReplace(depends_core) {
     !contains(EPT_CONFIG, static_core) {
-        android:ANDROID_EXTRA_LIBS += $$EPT_CORE_OUT_DIR/libcore.so
+        android:ANDROID_EXTRA_LIBS += $$EPT_CORE_OUT_DIR/libcore$${EPT_LIB_SUFFIX}.so
         win32:DLLS += $$EPT_CORE_OUT_DIR/core.dll
     }
 
 
     LIBS += -L$$EPT_CORE_OUT_DIR
-    LIBS += -lcore
+    LIBS += -lcore$${EPT_LIB_SUFFIX}
 
     INCLUDEPATH += $$EPT_CORE_DIR
 
@@ -101,7 +105,7 @@ defineReplace(depends_fftw3) {
             win32 {
                 DLLS += $$FFTW_DESTDIR/libfftw3.dll
             } else:android {
-                ANDROID_EXTRA_LIBS += $$FFTW_DESTDIR/libfftw3.so
+                ANDROID_EXTRA_LIBS += $$FFTW_DESTDIR/libfftw3$${EPT_LIB_SUFFIX}.so
             } else:linux {
                 DLLS += $$FFTW_DESTDIR/libfftw3.so
             }
@@ -139,10 +143,12 @@ defineReplace(depends_qwt) {
         # use framework on mac
         LIBS += -F$$EPT_ROOT_OUT_DIR/thirdparty/qwt-lib -framework qwt
     } else:android {
-        LIBS += -lqwt
+        LIBS += -L$$EPT_ROOT_OUT_DIR/thirdparty/qwt-lib-pro/lib -lqwt$${EPT_LIB_SUFFIX}
         ANDROID_EXTRA_LIBS += \
-            $$[QT_INSTALL_LIBS]/libQt6OpenGL.so \
-            $$EPT_ROOT_OUT_DIR/thirdparty/qwt-lib/libqwt.so
+            $$EPT_ROOT_OUT_DIR/thirdparty/qwt-lib-pro/lib/libqwt$${EPT_LIB_SUFFIX}.so
+        # Qt modules used by Qwt, otherwise they are missing in the package
+        QT += svg opengl openglwidgets printsupport
+        export(QT)
     } else:!contains(EPT_THIRDPARTY_CONFIG, system_qwt) {
         LIBS += -lqwt
         DLLS += "$$EPT_ROOT_OUT_DIR/thirdparty/qwt-lib/libqwt.so*"
@@ -165,7 +171,7 @@ defineReplace(depends_qwt) {
 
 defineReplace(depends_qtmidi) {
     INCLUDEPATH += $$EPT_ROOT_DIR/qtmidi
-	LIBS += -L$$EPT_ROOT_OUT_DIR/qtmidi/qtmidi/lib -lqtmidi
+	LIBS += -L$$EPT_ROOT_OUT_DIR/qtmidi/qtmidi/lib -lqtmidi$${EPT_LIB_SUFFIX}
     win32:LIBS += -lwinmm
     export(INCLUDEPATH)
     export(LIBS)

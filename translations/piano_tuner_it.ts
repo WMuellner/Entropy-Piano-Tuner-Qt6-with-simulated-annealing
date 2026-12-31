@@ -521,6 +521,16 @@
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Spectrum</source>
+        <translation>Spettro</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
+        <source>Show or hide the spectral display during tuning.</source>
+        <translation>Mostra o nasconde la visualizzazione spettrale durante l'accordatura.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="247"/>
         <source>Stroboscope</source>
         <translation>Stroboscopio</translation>
     </message>
@@ -733,6 +743,14 @@
         <location filename="../app/mainwindow/mainwindow.cpp" line="388"/>
         <source>File opened</source>
         <translation>File aperto</translation>
+    </message>
+    <message>
+        <source>Do you want to overwrite the file &quot;%1&quot;?</source>
+        <translation>Sovrascrivere il file «%1»?</translation>
+    </message>
+    <message>
+        <source>Saving file...</source>
+        <translation>Salvataggio del file...</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/mainwindow.cpp" line="391"/>
@@ -1495,6 +1513,24 @@
         <location filename="../app/options/environment/optionspageenvironmenttuningpage.cpp" line="57"/>
         <source>Disable automatic key selection</source>
         <translation>Disattiva la selezione automatica dei tasti</translation>
+    </message>
+</context>
+<context>
+    <name>FolderFileDialog</name>
+    <message>
+        <location filename="../app/platforms/android/folderfiledialog.cpp"/>
+        <source>Choose folder...</source>
+        <translation>Scegli cartella...</translation>
+    </message>
+    <message>
+        <location filename="../app/platforms/android/folderfiledialog.cpp"/>
+        <source>Other place...</source>
+        <translation>Altra posizione...</translation>
+    </message>
+    <message>
+        <location filename="../app/platforms/android/folderfiledialog.cpp"/>
+        <source>Android has to allow once that the application uses a folder for the piano files. Press &quot;%1&quot; and confirm the suggested folder &quot;EntropyTuner&quot;. Then the files are listed here.</source>
+        <translation>Android deve consentire una volta all&apos;applicazione di usare una cartella per i file dei pianoforti. Premere «%1» e confermare la cartella proposta «EntropyTuner». I file saranno poi elencati qui.</translation>
     </message>
 </context>
 </TS>

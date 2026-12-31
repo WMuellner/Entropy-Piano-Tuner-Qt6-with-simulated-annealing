@@ -42,8 +42,12 @@
 #include <QDialogButtonBox>
 #include <QFileDialog>
 #include <QGuiApplication>
+#include <QMenu>
 #include <QMessageBox>
+#include <QPainter>
 #include <QResource>
+#include <QLabel>
+#include <QScopeGuard>
 #include <QScreen>
 #include <QScroller>
 #include <QShortcut>
@@ -54,6 +58,7 @@
 #include <QToolButton>
 #include <QUrl>
 #include <QWhatsThis>
+#include <algorithm>
 #ifndef QT_NO_PROCESS
 #include <QProcess>
 #endif
@@ -71,6 +76,10 @@
 
 #include "displaysize.h"
 #include "qtconfig.h"
+#ifdef Q_OS_ANDROID
+#include "platforms/android/filenamelabel.h"
+#include "platforms/android/touchkeyboard.h"
+#endif
 
 const int MAX_NUMBER_OF_INVALID_RECORDINGS_BEFORE_USER_INFORMATION = 3;
 
@@ -257,6 +266,36 @@ MainWindow::MainWindow(QWidget *parent)
   connect(mTuningIndicatorGroup, &TuningIndicatorGroupBox::clicked,
           mStroboscopeButton, &QToolButton::toggle);
 
+#ifdef Q_OS_ANDROID
+  // On a phone there is no space for the tuning curve. Instead each of the two
+  // displays can be hidden, so that the other one becomes larger.
+  mTuningCurveButton->setChecked(false);
+  mSpectrumButton = createViewToolButton(
+      tr("Spectrum"), ":/media/icons/overtones.png",
+      tr("Show or hide the spectral display during tuning."));
+  modeScrollLayout->insertWidget(
+      modeScrollLayout->indexOf(mStroboscopeButton), mSpectrumButton);
+  mSpectrumButton->setChecked(
+      QSettings().value("view/spectrumWhileTuning", true).toBool() ||
+      !mStroboscopeButton->isChecked());
+  mTuningIndicatorGroup->setSpectrumVisible(mSpectrumButton->isChecked());
+  mSpectrumButton->setVisible(false);
+  connect(mSpectrumButton, &QToolButton::toggled, this, [this](bool checked) {
+    // at least one display has to remain visible
+    if (!checked && !mStroboscopeButton->isChecked()) {
+      mSpectrumButton->setChecked(true);
+      return;
+    }
+    QSettings().setValue("view/spectrumWhileTuning", checked);
+    mTuningIndicatorGroup->setSpectrumVisible(checked);
+  });
+  connect(mStroboscopeButton, &QToolButton::toggled, this, [this](bool checked) {
+    if (!checked && !mSpectrumButton->isChecked()) {
+      mStroboscopeButton->setChecked(true);
+    }
+  });
+#endif
+
   // Reserve enough space for the widest text, also in other languages. Hidden
   // buttons are not taken into account by the layout.
   int buttonWidth = 0;
@@ -275,6 +314,15 @@ MainWindow::MainWindow(QWidget *parent)
 
   // helper function to get default icon from system or from local icon theme
   auto iconFromTheme = [](const QString &s) {
+#ifdef Q_OS_ANDROID
+    // Android has no such icons. Show floppy disks like the icons of Windows.
+    if (s == "document-save") {
+      return QIcon(":/media/icons/floppy-save.png");
+    }
+    if (s == "document-save-as") {
+      return QIcon(":/media/icons/floppy-save-as.png");
+    }
+#endif
     return QIcon::fromTheme(s, QIcon(":/media/icons/" + s + ".png"));
   };
 
@@ -388,6 +436,65 @@ MainWindow::MainWindow(QWidget *parent)
   helpToolBar->addAction(whatsThisAction);
 #endif // EPT_WHATS_THIS_ENABLED
 
+#ifdef Q_OS_ANDROID
+  // Offer the menus by a button at the end of the tool bar, a menu bar would
+  // take too much of the small height
+  ui->menuBar->setVisible(false);
+  QMenu *mainMenu = new QMenu(this);
+
+  QPixmap menuPixmap(96, 96);
+  menuPixmap.fill(Qt::transparent);
+  {
+    QPainter painter(&menuPixmap);
+    for (int y : {22, 44, 66}) {
+      painter.fillRect(12, y, 72, 8, Qt::black);
+    }
+  }
+  QToolButton *menuButton = new QToolButton;
+  menuButton->setIcon(QIcon(menuPixmap));
+  menuButton->setMenu(mainMenu);
+  menuButton->setPopupMode(QToolButton::InstantPopup);
+  menuButton->setStyleSheet("QToolButton::menu-indicator { image: none; }");
+  helpToolBar->addWidget(menuButton);
+
+  // No submenus, because the touch events of a submenu sometimes go to the main
+  // menu, which then closes both. Instead the chosen menu replaces the main menu.
+  for (QMenu *menu : {ui->menuFile, ui->menuTools, ui->menuHelp}) {
+    QAction *action = mainMenu->addAction(menu->title().remove('&'));
+    connect(
+        action, &QAction::triggered, menu,
+        [menu, menuButton] {
+          menu->popup(menuButton->mapToGlobal(QPoint(
+              menuButton->width() - menu->sizeHint().width(),
+              menuButton->height())));
+        },
+        Qt::QueuedConnection);
+  }
+
+  // Exit is directly in the main menu instead of the file menu
+  mainMenu->addSeparator();
+  ui->menuFile->removeAction(ui->actionExit);
+  ui->actionExit->setText(ui->actionExit->text().remove('&'));
+  mainMenu->addAction(ui->actionExit);
+
+  // the entries are short, give the finger more space
+  mainMenu->setMinimumWidth(150);
+
+  // there is no title bar, so show the name of the file in the tool bar
+  mFileNameLabel = new FileNameLabel;
+  helpToolBar->insertWidget(helpToolBar->actions().first(), mFileNameLabel);
+  tbStretch->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Ignored);
+
+  // The default minimum heights of the graphs and the keyboard add up to more
+  // than the height of a phone. The window would then stick out at the top.
+  ui->tuningCurveGraphicsView->setMinimumHeight(40);
+  ui->fourierSpectrumGraphics->setMinimumHeight(40);
+  mKeyboardGraphicsView->setMinimumHeight(40);
+
+  // large keys for the finger, opened by tapping on the keyboard
+  new TouchKeyboard(mKeyboardGraphicsView, ui->centralWidget);
+#endif
+
   // create shortcuts
   new QShortcut(QKeySequence(Qt::Key_Tab), this, SLOT(onSelectNextMode()));
   new QShortcut(QKeySequence(Qt::SHIFT | Qt::Key_Tab), this,
@@ -440,6 +547,32 @@ MainWindow::MainWindow(QWidget *parent)
 }
 
 MainWindow::~MainWindow() { delete ui; }
+
+#ifdef Q_OS_ANDROID
+void MainWindow::resizeEvent(QResizeEvent *event) {
+  QMainWindow::resizeEvent(event);
+  // wait until the layout of the tool bar is up to date
+  QTimer::singleShot(0, this, &MainWindow::fitModeButtons);
+}
+
+void MainWindow::fitModeButtons() {
+  // the tuning mode shows most buttons: four modes and two switches
+  const int maxButtons = 6;
+
+  const int maxIconSize = ui->modeToolBar->iconSize().height();
+  const int height = mOvertoneButton->parentWidget()->parentWidget()->height();
+  const int textHeight = mOvertoneButton->sizeHint().height() -
+                         mOvertoneButton->iconSize().height();
+  const int iconSize =
+      std::clamp(height / maxButtons - textHeight, maxIconSize / 3, maxIconSize);
+
+  // if they still do not fit, the buttons can be scrolled with the finger
+  for (QToolButton *b :
+       mOvertoneButton->parentWidget()->findChildren<QToolButton *>()) {
+    b->setIconSize(QSize(iconSize, iconSize));
+  }
+}
+#endif
 
 void MainWindow::init(Core *core) {
   EptAssert(core, "Core is required");
@@ -531,6 +664,7 @@ void MainWindow::handleMessage(MessagePtr m) {
       break;
     case MessageProjectFile::FILE_SAVED:
       statusBar()->showMessage(tr("File saved"));
+      showNotice(tr("File saved"));
       break;
     default:
       LogW("MessagePojectFile::Type Not implemented");
@@ -799,6 +933,12 @@ void MainWindow::updateGraphs(OperationMode mode) {
   mOvertoneButton->setVisible(!tuning);
   mTuningCurveButton->setVisible(tuning);
   mStroboscopeButton->setVisible(tuning);
+#ifdef Q_OS_ANDROID
+  mTuningCurveButton->setVisible(false);
+  mSpectrumButton->setVisible(tuning);
+  // leave more space for the displays
+  mVolumeControlGroup->setFlat(tuning);
+#endif
 
   ui->graphSplitter->setSizes(
       tuning ? QList<int>() << mTuningHeights[0] << 0 << mTuningHeights[1]
@@ -818,8 +958,16 @@ void MainWindow::updateFrequency(const Key *key) {
 }
 
 void MainWindow::updateWindowTitle() {
-  QFileInfo fi(QString::fromStdWString(
-      mCore->getProjectManager()->getCurrentFilePath()));
+  const QString filePath = QString::fromStdWString(
+      mCore->getProjectManager()->getCurrentFilePath());
+#ifdef Q_OS_ANDROID
+  // This function is called for every key whose data changes, for example many
+  // times per second during a calculation. QFileInfo would ask the system for the
+  // name each time, which takes far too long.
+  const QString fileName = FileNameLabel::nameOfFile(filePath);
+#else
+  const QString fileName = QFileInfo(filePath).fileName();
+#endif
   QString asterix = mCore->getProjectManager()->hasChangesInFile() ? "*" : "";
   QString pianoName(
       QString::fromStdWString(mCore->getPianoManager()->getPiano().getName()));
@@ -828,10 +976,15 @@ void MainWindow::updateWindowTitle() {
   if (pianoName.isEmpty() == false) {
     title = "[" + pianoName + "] - " + title;
   }
-  if (fi.fileName().isEmpty() == false) {
-    title = fi.fileName() + asterix + " - " + title;
+  if (fileName.isEmpty() == false) {
+    title = fileName + asterix + " - " + title;
   }
   setWindowTitle(title);
+
+#ifdef Q_OS_ANDROID
+  mFileNameLabel->setFileName(fileName.isEmpty() ? pianoName : fileName,
+                              asterix.isEmpty() == false);
+#endif
 }
 
 void MainWindow::updateVolumeBar() {
@@ -903,9 +1056,65 @@ void MainWindow::onToggleSpeakerMute(bool checked) {
 
 void MainWindow::onFileNew() { mCore->getProjectManager()->onNewFile(); }
 
-void MainWindow::onFileSave() { mCore->getProjectManager()->onSaveFile(); }
+void MainWindow::showNotice(const QString &text) {
+  // Small screens have no status bar, so show the text for a short time on top
+  // of the window
+  if (!statusBar()->isHidden()) {
+    return;
+  }
+  if (!mNotice) {
+    mNotice = new QLabel(this);
+    mNotice->setAttribute(Qt::WA_TransparentForMouseEvents);
+    mNotice->setStyleSheet("color: black; background: white;"
+                           " border: 2px solid gray; padding: 12px;");
+    mNoticeTimer = new QTimer(this);
+    mNoticeTimer->setSingleShot(true);
+    connect(mNoticeTimer, &QTimer::timeout, mNotice, &QWidget::hide);
+  }
+  mNotice->setText(text);
+  mNotice->adjustSize();
+  mNotice->move(rect().center() - mNotice->rect().center());
+  mNotice->show();
+  mNotice->raise();
+  mNoticeTimer->start(3000);
+}
 
-void MainWindow::onFileSaveAs() { mCore->getProjectManager()->onSaveFileAs(); }
+void MainWindow::saveOnce(const std::function<void()> &save) {
+  // Clicks during saving are delivered afterwards. Each of them would save the
+  // whole file once more, and the application would not react for a long time.
+  if (mSaving) {
+    return;
+  }
+  mSaving = true;
+  const auto finish = qScopeGuard([this] {
+    QTimer::singleShot(300, this, [this] { mSaving = false; });
+  });
+  save();
+}
+
+void MainWindow::onFileSave() {
+  saveOnce([this] {
+#ifdef Q_OS_ANDROID
+    // It is easy to tap on the button by mistake, so ask before overwriting a
+    // file. A new piano has no file yet, then the file dialog is shown.
+    const QString filePath = QString::fromStdWString(
+        mCore->getProjectManager()->getCurrentFilePath());
+    if (!filePath.isEmpty() &&
+        QMessageBox::question(
+            this, tr("Save"),
+            tr("Do you want to overwrite the file \"%1\"?")
+                .arg(FileNameLabel::nameOfFile(filePath)),
+            QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
+      return;
+    }
+#endif
+    mCore->getProjectManager()->onSaveFile();
+  });
+}
+
+void MainWindow::onFileSaveAs() {
+  saveOnce([this] { mCore->getProjectManager()->onSaveFileAs(); });
+}
 
 void MainWindow::onFileOpen() { mCore->getProjectManager()->onOpenFile(); }
 
@@ -1036,6 +1245,11 @@ void MainWindow::onTutorial() {
   QObject::connect(buttons, SIGNAL(rejected()), &helpDialog, SLOT(reject()));
 
   QScroller::grabGesture(edit);
+
+#ifdef Q_OS_ANDROID
+  // has to be set before the dialog is shown, see SHOW_DIALOG in qtconfig.h
+  helpDialog.setModal(true);
+#endif
 
   // show maximized as default
   helpDialog.showMaximized();

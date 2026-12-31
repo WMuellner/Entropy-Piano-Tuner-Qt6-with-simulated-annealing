@@ -24,6 +24,8 @@
 #include <QLabel>
 #include <QProgressBar>
 
+#include <atomic>
+
 #include "prerequisites.h"
 
 #include "core/audio/player/waveformgenerator.h"
@@ -58,6 +60,12 @@ signals:
     ///
     /// Required function to enable thread safety
     void wgPercentageChanged(int percentage);
+
+#ifdef Q_OS_ANDROID
+private:
+    std::atomic<int> mPercentage{100};          ///< latest percentage
+    std::atomic<bool> mUpdatePending{false};    ///< the display will be updated soon
+#endif
 };
 
 #endif // PROGRESSDISPLAY_H

@@ -28,6 +28,7 @@
 #include <queue>
 #include <memory>
 #include <mutex>
+#include <atomic>
 
 #include "prerequisites.h"
 #include "messagelistener.h"
@@ -74,6 +75,8 @@ public:
 
     void process();                                         ///< Main task, processing the events in the queue
 
+    bool isBusy() const;                                    ///< Messages are waiting or being processed
+
     void addListener(MessageListener *listener);            ///< Connect a new message listener
     void removeListener(MessageListener *listener);         ///< Disconnect a message listener
     void addMessage(MessagePtr message, bool dropOlder = false);  ///< Submit a message
@@ -87,6 +90,7 @@ private:
     mutable std::mutex mListenersChangesMutex;              ///< Mutex for accessing the listeners list
     std::list<MessagePtr> mMessages;                        ///< Queue of messages to be submitted
     mutable std::mutex mMessageMutex;                       ///< Mutex for accessing the queue
+    std::atomic<bool> mProcessing{false};                   ///< process() is delivering messages
 };
 
 

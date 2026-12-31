@@ -19,15 +19,35 @@
 
 #include "progressdisplay.h"
 
+#include <QTimer>
+
 ProgressDisplay::ProgressDisplay(QWidget *mainWindow) :
     ProgressOverlay(mainWindow, tr("Synthesizer"), false)
 {
+#ifdef Q_OS_ANDROID
+    // During a calculation the percentage changes more than hundred times per
+    // second, and each change repaints the window at once. On a phone this would
+    // block the user interface, so only show the latest value from time to time.
+    QObject::connect(this, &ProgressDisplay::wgPercentageChanged, this, [this] {
+        QTimer::singleShot(250, this, [this] {
+            mUpdatePending = false;
+            updatePercentage(mPercentage);
+        });
+    });
+    updatePercentage(100);
+#else
     QObject::connect(this, SIGNAL(wgPercentageChanged(int)), this, SLOT(updatePercentage(int)));
 
     emit wgPercentageChanged(100);
+#endif
 }
 
 void ProgressDisplay::queueSizeChanged(size_t size, size_t total_size)
 {
-    emit wgPercentageChanged(static_cast<int>(((total_size - size) * 100) / total_size));
+    const int percentage = static_cast<int>(((total_size - size) * 100) / total_size);
+#ifdef Q_OS_ANDROID
+    mPercentage = percentage;
+    if (mUpdatePending.exchange(true)) return;
+#endif
+    emit wgPercentageChanged(percentage);
 }

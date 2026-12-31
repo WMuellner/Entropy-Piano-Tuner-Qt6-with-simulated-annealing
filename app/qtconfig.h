@@ -33,7 +33,12 @@
 #define Q_OS_DESKTOP
 #endif
 
-#if CONFIG_DIALOG_SIZE == 2
+#if defined Q_OS_ANDROID
+// Android gives the window the right size, also after turning the device
+// The dialogs show themselves before exec() is called, which is too late to make
+// them modal; the back key would then go to the main window
+#   define SHOW_DIALOG(d) {if ((d)->inherits("QDialog")) (d)->setWindowModality(Qt::ApplicationModal); (d)->showMaximized();}
+#elif CONFIG_DIALOG_SIZE == 2
 #   define SHOW_DIALOG(d) {(d)->showMaximized(); (d)->setFixedSize(QGuiApplication::primaryScreen()->size());}
 #elif CONFIG_DIALOG_SIZE == 3
 #   define SHOW_DIALOG(d) {(d)->showFullscreen(); (d)->setFixedSize(QGuiApplication::primaryScreen()->size());}

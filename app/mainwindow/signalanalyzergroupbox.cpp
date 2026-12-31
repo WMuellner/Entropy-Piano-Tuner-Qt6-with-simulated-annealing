@@ -27,8 +27,13 @@
 
 SignalAnalyzerGroupBox::SignalAnalyzerGroupBox(QWidget *parent)
     : DisplaySizeDependingGroupBox(parent, new QHBoxLayout,
-                                   toFlag(MODE_IDLE) | toFlag(MODE_RECORDING) |
-                                       toFlag(MODE_TUNING)) {
+                                   toFlag(MODE_IDLE) | toFlag(MODE_RECORDING)
+#ifndef Q_OS_ANDROID
+                                       // no space for it on a phone, the key is
+                                       // also shown by the tuning indicator
+                                       | toFlag(MODE_TUNING)
+#endif
+                                   ) {
   setTitle(tr("Signal analyzer"));
   setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 

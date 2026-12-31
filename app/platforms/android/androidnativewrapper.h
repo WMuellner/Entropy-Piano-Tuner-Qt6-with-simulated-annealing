@@ -24,10 +24,10 @@
 #error This file may only be included on Android
 #endif
 
-#include <QAndroidJniObject>
-#include <QAndroidJniEnvironment>
+#include <QJniObject>
+#include <QJniEnvironment>
 
 void callAndroidVoidTunerApplicationFunction(const char *functionName);
-long int callAndroidLongIntTunerApplicationFunction(const char *functionName);
+long long callAndroidLongIntTunerApplicationFunction(const char *functionName);
 
 #endif // ANDROIDNATIVEWRAPPER_H

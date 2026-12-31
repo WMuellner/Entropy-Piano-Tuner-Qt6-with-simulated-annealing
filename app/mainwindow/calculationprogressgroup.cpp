@@ -156,14 +156,31 @@ void CalculationProgressGroup::handleMessage(MessagePtr m)
             mCalculationInProgress = true;
             // we started this calculation
             mStatusLabel->setText(tr("Calculation started"));
-            mStartCancelButton->setText(tr("Stop calculation"));
+            setStartButtonText(tr("Stop calculation"));
             break;
         case MessageCaluclationProgress::CALCULATION_ENDED:
             if (!mCalculationInProgress) {return;}
             onResetCalculation();
             mCalculationInProgress = false;
-            QMessageBox::information(this, tr("Calculation finished"), "<p>" + tr("The calculation finished successfully! Now you can switch to the tuning mode and tune your piano.") + "</p>"
-                                     + createMetricsTable());
+        {
+            QMessageBox box(QMessageBox::Information, tr("Calculation finished"),
+                            "<p>" + tr("The calculation finished successfully! Now you can switch to the tuning mode and tune your piano.") + "</p>"
+                            + createMetricsTable(), QMessageBox::Ok, this);
+#if defined(Q_OS_ANDROID)
+            // The native message box of Android cannot display tables. The label has
+            // its own font. Make it smaller and use the width of the screen, because
+            // otherwise the button would be outside of the screen on a phone.
+            box.setOption(QMessageBox::Option::DontUseNativeDialog);
+            if (QLabel *label = box.findChild<QLabel*>("qt_msgbox_label"))
+            {
+                QFont smallFont = label->font();
+                smallFont.setPointSizeF(0.8 * smallFont.pointSizeF());
+                label->setFont(smallFont);
+                label->setMinimumWidth(window()->width() * 2 / 3);
+            }
+#endif
+            box.exec();
+        }
             break;
         case MessageCaluclationProgress::CALCULATION_PROGRESSED:
             if (!mCalculationInProgress) {return;}
@@ -291,7 +308,7 @@ void CalculationProgressGroup::onCancelCalculation()
 {
     mStatusLabel->setText(tr("Calculation canceled"));
     setProgressPercent(0);
-    mStartCancelButton->setText(tr("Start calculation"));
+    setStartButtonText(tr("Start calculation"));
 
     cancelCalculation();
     mCalculationInProgress = false;
@@ -320,7 +337,7 @@ void CalculationProgressGroup::onResetCalculation()
     }
 
     setProgressPercent(0);
-    mStartCancelButton->setText(tr("Start calculation"));
+    setStartButtonText(tr("Start calculation"));
 
     mCalculationInProgress = false;
 }
@@ -342,6 +359,22 @@ void CalculationProgressGroup::setProgressPercent(int percent)
         mCalculationProgressBar->setRange(0, 100);
     }
     mCalculationProgressBar->setValue(qBound(0, percent, 100));
+}
+
+
+//-----------------------------------------------------------------------------
+//                   Set the text of the start/cancel button
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Show whether the button starts or stops the calculation
+/// \param text : Text for the button and for its copy in the algorithm dialog
+///////////////////////////////////////////////////////////////////////////////
+
+void CalculationProgressGroup::setStartButtonText(const QString &text)
+{
+    mStartCancelButton->setText(text);
+    if (mDialogStartButton) mDialogStartButton->setText(text);
 }
 
 
@@ -466,6 +499,14 @@ void CalculationProgressGroup::showAlgorithmInfo()
             applySelection(mAlgorithmDialog->getAlgorithmInformation());
         }
     });
+
+#ifdef Q_OS_ANDROID
+    // The dialog covers the whole screen. With a button of its own the calculation
+    // can be started and watched without closing it.
+    mDialogStartButton = mAlgorithmDialog->addButton(mStartCancelButton->text());
+    QObject::connect(mDialogStartButton, &QPushButton::clicked,
+                     this, &CalculationProgressGroup::startCancelPressed);
+#endif
 
     mAlgorithmDialog->show();
 }

@@ -28,11 +28,14 @@ import android.net.Uri;
 import android.util.Log;
 import android.view.WindowManager;
 import android.database.Cursor;
-import android.provider.MediaStore;
+import android.provider.DocumentsContract;
+import android.provider.OpenableColumns;
 import android.app.ActivityManager;
 import android.app.ActivityManager.MemoryInfo;
+import android.app.Activity;
 
-import org.qtproject.qt5.android.bindings.QtActivity;
+import org.qtproject.qt.android.bindings.QtActivity;
+import androidx.core.content.FileProvider;
 
 /**
  * Custom activity
@@ -77,7 +80,49 @@ public class TunerApplication extends QtActivity {
 
     @Override
     public void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
         parseIntent(intent);
+    }
+
+    // Provider of the files in the storage of the device
+    private static final String STORAGE_AUTHORITY = "com.android.externalstorage.documents";
+    private static final String KEY_LAST_DOCUMENT = "lastDocument";
+
+    private static boolean isFileDialog(Intent intent) {
+        return intent != null && (Intent.ACTION_OPEN_DOCUMENT.equals(intent.getAction())
+                || Intent.ACTION_CREATE_DOCUMENT.equals(intent.getAction()));
+    }
+
+    // Let the file dialog start in the folder used last, at first in "Documents".
+    // Otherwise Android shows the recently used files, which are mostly photos.
+    @Override
+    public void startActivityForResult(Intent intent, int requestCode, Bundle options) {
+        if (isFileDialog(intent)) {
+            String last = getPreferences(MODE_PRIVATE).getString(KEY_LAST_DOCUMENT, null);
+            Uri start = last != null
+                    ? Uri.parse(last)
+                    : DocumentsContract.buildDocumentUri(STORAGE_AUTHORITY, "primary:Documents");
+            intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI, start);
+        } else if (intent != null && Intent.ACTION_OPEN_DOCUMENT_TREE.equals(intent.getAction())) {
+            // suggest the folder for the piano files
+            intent.putExtra(DocumentsContract.EXTRA_INITIAL_URI,
+                    DocumentsContract.buildDocumentUri(STORAGE_AUTHORITY, DocumentFolder.suggest()));
+        }
+        super.startActivityForResult(intent, requestCode, options);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        Uri uri = data != null ? data.getData() : null;
+        if (resultCode == Activity.RESULT_OK && uri != null && DocumentsContract.isTreeUri(uri)
+                && !DocumentsContract.isDocumentUri(this, uri)) {
+            DocumentFolder.use(this, uri);
+        } else if (resultCode == Activity.RESULT_OK && uri != null
+                && STORAGE_AUTHORITY.equals(uri.getAuthority())) {
+            getPreferences(MODE_PRIVATE).edit()
+                    .putString(KEY_LAST_DOCUMENT, uri.toString()).apply();
+        }
+        super.onActivityResult(requestCode, resultCode, data);
     }
 
     public String getFileToOpen() {
@@ -91,18 +136,27 @@ public class TunerApplication extends QtActivity {
         // xml data (prefer application/xml over text/xml
         share.setType("application/xml");
         share.setAction(Intent.ACTION_SEND);
-        File file = new File(path);
-        share.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(file));
+        // other apps may only read the file through a content address
+        Uri uri = path.startsWith("content:")
+                ? Uri.parse(path)
+                : FileProvider.getUriForFile(this, getPackageName() + ".qtprovider", new File(path));
+        share.putExtra(Intent.EXTRA_STREAM, uri);
+        share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
         this.startActivity(Intent.createChooser(share, title));
     }
+
+    // Files in the chosen folder, see DocumentFolder
+    public String listFiles(String ending) { return DocumentFolder.list(this, ending); }
+    public String createFile(String name) { return DocumentFolder.create(this, name); }
+    public boolean deleteFile(String file) { return DocumentFolder.delete(this, file); }
 
     public long getPhysicalMemoryInB()
     {
         MemoryInfo mi = new MemoryInfo();
         ActivityManager activityManager = (ActivityManager) getSystemService(ACTIVITY_SERVICE);
         activityManager.getMemoryInfo(mi);
-        return mi.availMem;
+        return mi.totalMem;
     }
 
 
@@ -116,55 +170,32 @@ public class TunerApplication extends QtActivity {
                 return;
             }
 
-            Uri     uri = intent.getData();
-            String  scheme = uri.getScheme();
+            Uri uri = intent.getData();
+            if (uri == null || uri.getScheme() == null) {
+                return;
+            }
 
-            if (scheme.equals("file")) {
-                mFileToOpen = intent.getData().getPath();
-            } else if (scheme.equals("content")) {
-                // open file from application e.g. mail app
-                Cursor  cursor = getContentResolver().query(
-                        uri,
-                        new String[]{MediaStore.MediaColumns.DISPLAY_NAME},
-                        null,
-                        null,
-                        null);
-
-                cursor.moveToFirst();
-                mFileToOpen = cursor.getString(0);
-
-                // check if the file exists (downloaded) elsewise copy to tmp dir
-                File f = new File(mFileToOpen);
-                if(!f.exists()) {
-                    int nameIndex = cursor.getColumnIndex(MediaStore.MediaColumns.DISPLAY_NAME);
-                    if (nameIndex >= 0) {
-                        mFileToOpen = cursor.getString(nameIndex);
-                    } else {
-                        return;
-                    }
-                }
-                try {
-                    InputStream attachment = getContentResolver().openInputStream(intent.getData());
-                    if (attachment == null) {
-                        mFileToOpen = "";
-                        android.util.Log.e("EntropyTuner", "onStart - cannot access mail attachment");
-                    } else {
-                        mFileToOpen = this.getCacheDir() + "/" + mFileToOpen;
-                        mFileToOpenCached = true;
-                        FileOutputStream tmp = new FileOutputStream(mFileToOpen);
-                        byte[] buffer = new byte[1024];
-                        while (attachment.read(buffer) > 0) {
-                            tmp.write(buffer);
-                        }
-
-                        tmp.close();
-                        attachment.close();
+            if (uri.getScheme().equals("file")) {
+                mFileToOpen = uri.getPath();
+                mFileToOpenCached = false;
+            } else if (uri.getScheme().equals("content")) {
+                // The other app hands over a stream, copy it into the cache folder
+                File target = new File(getCacheDir(), getDisplayName(uri));
+                try (InputStream in = getContentResolver().openInputStream(uri);
+                     FileOutputStream out = new FileOutputStream(target)) {
+                    byte[] buffer = new byte[8192];
+                    int length;
+                    while ((length = in.read(buffer)) > 0) {
+                        out.write(buffer, 0, length);
                     }
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    Log.e("EntropyTuner", "Cannot read the file of the other app", e);
+                    return;
                 }
-
-                cursor.close();
+                mFileToOpen = target.getAbsolutePath();
+                mFileToOpenCached = true;
+            } else {
+                return;
             }
 
             try {
@@ -173,5 +204,19 @@ public class TunerApplication extends QtActivity {
                 e.printStackTrace();
             }
         }
+    }
+
+    // Name of the file behind a content address, without any folder
+    private String getDisplayName(Uri uri) {
+        String name = null;
+        try (Cursor cursor = getContentResolver().query(
+                uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
+            if (cursor != null && cursor.moveToFirst()) {
+                name = cursor.getString(0);
+            }
+        } catch (Exception e) {
+            Log.w("EntropyTuner", "Cannot read the file name", e);
+        }
+        return (name == null || name.isEmpty()) ? "shared.ept" : new File(name).getName();
     }
 }

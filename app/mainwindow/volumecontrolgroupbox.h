@@ -38,10 +38,19 @@ public:
 
     void setMicroMuted(bool muted);
 
+    /// Place the level at the left of the buttons and hide the marks. This needs
+    /// less height, it is used during tuning on small screens.
+    void setFlat(bool flat);
+
 private:
     VolumeControlLevel *mVolumeControlLevel = nullptr;
     QHBoxLayout *mLinesLayout = nullptr;
     QHBoxLayout *mTextLayout = nullptr;
+    QHBoxLayout *mButtonLayout = nullptr;
+    QList<QWidget *> mMarks;            ///< Lines and labels of the levels
+    bool mFlat = false;
+    double mStopLevel = 0;
+    double mOnLevel = 0;
     QToolButton *mMuteMicroButton = nullptr;
 
 signals:

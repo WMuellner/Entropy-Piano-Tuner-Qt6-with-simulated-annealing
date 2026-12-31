@@ -22,11 +22,15 @@
 #include <QDialog>
 #include <QFileDialog>
 #include <QMessageBox>
+#include <QElapsedTimer>
+#include <QLabel>
+#include <QRegularExpression>
 #include <QStandardPaths>
 #include <QDate>
 #ifdef __ANDROID__
-#include <QAndroidJniObject>
-#include <QAndroidJniEnvironment>
+#include <QJniObject>
+#include <QJniEnvironment>
+#include "platforms/android/folderfiledialog.h"
 #endif
 
 #include "core/system/log.h"
@@ -84,7 +88,18 @@ ProjectManagerForQt::Results ProjectManagerForQt::askForSaving() {
 }
 
 ProjectManagerForQt::FileDialogResult ProjectManagerForQt::getSavePath(int fileType) {
-#if CONFIG_USE_SIMPLE_FILE_DIALOG
+#if defined Q_OS_ANDROID
+    // Since Android 11 folders outside of the app can only be reached with a permission
+    // of the user. The result is an address (content://...), not a path.
+    const bool csv = !(fileType & piano::FT_EPT) && (fileType & piano::FT_CSV);
+    QString name = QString::fromStdWString(mCore->getPianoManager()->getPiano().getName());
+    if (name.isEmpty()) name = MainWindow::tr("New piano");
+    name.replace(QRegularExpression("[\\\\/:*?\"<>|]"), "_");
+    const QString file = FolderFileDialog::getSaveFile(mMainWindow, MainWindow::tr("Save"),
+                                                       name, csv ? ".csv" : ".ept");
+    if (file.isEmpty()) return std::wstring();     // canceled
+    return FileDialogResult(file.toStdWString(), csv ? piano::FT_CSV : piano::FT_EPT);
+#elif CONFIG_USE_SIMPLE_FILE_DIALOG
     Q_UNUSED(fileType);
     return SimpleFileDialog::getSaveFile(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toStdWString();
 #else
@@ -111,7 +126,14 @@ ProjectManagerForQt::FileDialogResult ProjectManagerForQt::getSavePath(int fileT
 }
 
 ProjectManagerForQt::FileDialogResult ProjectManagerForQt::getOpenPath(int fileType)  {
-#if CONFIG_USE_SIMPLE_FILE_DIALOG
+#if defined Q_OS_ANDROID
+    // The address does not always contain the file name, reading the file shows whether
+    // it is valid.
+    Q_UNUSED(fileType);
+    const QString file = FolderFileDialog::getOpenFile(mMainWindow, MainWindow::tr("Open"));
+    if (file.isEmpty()) return std::wstring();     // canceled
+    return FileDialogResult(file.toStdWString(), piano::FT_EPT);
+#elif CONFIG_USE_SIMPLE_FILE_DIALOG
     Q_UNUSED(fileType);
     return SimpleFileDialog::getOpenFile(QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)).toStdWString();
 #else
@@ -135,13 +157,13 @@ ProjectManagerForQt::Results ProjectManagerForQt::share() {
     // on android we have to call a java method, that does the sharing
 
     // get the application instance
-    QAndroidJniObject instance = QAndroidJniObject::callStaticObjectMethod("org/uniwue/tp3/TunerApplication", "getInstance", "()Lorg/uniwue/tp3/TunerApplication;");
-    QAndroidJniObject jTitle = QAndroidJniObject::fromString(MainWindow::tr("Share tuning data"));
-    QAndroidJniObject jPath = QAndroidJniObject::fromString(QString::fromStdWString(getCurrentFilePath()));
+    QJniObject instance = QJniObject::callStaticObjectMethod("org/uniwue/tp3/TunerApplication", "getInstance", "()Lorg/uniwue/tp3/TunerApplication;");
+    QJniObject jTitle = QJniObject::fromString(MainWindow::tr("Share tuning data"));
+    QJniObject jPath = QJniObject::fromString(QString::fromStdWString(getCurrentFilePath()));
     // get the path to the file to open, zero length if there is none
     instance.callMethod<void>("shareFile", "(Ljava/lang/String;Ljava/lang/String;)V", jTitle.object<jstring>(), jPath.object<jstring>());
     // check for errors
-    QAndroidJniEnvironment env;
+    QJniEnvironment env;
     if (env->ExceptionCheck()) {
         env->ExceptionDescribe();
         env->ExceptionClear();
@@ -215,6 +237,26 @@ void ProjectManagerForQt::writePianoFile(const FileDialogResult &fileInfo, const
         EPT_EXCEPT(EptException::ERR_CANNOT_WRITE_TO_FILE, QString("Could not open file '%1'").arg(QString::fromStdWString(fileInfo.path)).toStdString().c_str());
     }
 
+#ifdef Q_OS_ANDROID
+    // Saving takes a moment. Show this, otherwise it looks as if nothing happened.
+    QLabel hint(MainWindow::tr("Saving file..."), mMainWindow);
+    hint.setStyleSheet("color: black; background: white; border: 2px solid gray; padding: 12px;");
+    hint.adjustSize();
+    hint.move(mMainWindow->rect().center() - hint.rect().center());
+    hint.show();
+    QElapsedTimer timer;
+    timer.start();
+    while (timer.elapsed() < 100) {
+        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents, 20);
+    }
+
+    // Android does not clear an existing file when it is opened for writing. Otherwise the
+    // end of a longer old file would remain.
+    if (!file.resize(0)) {
+        LogW("Could not clear the file before writing");
+    }
+#endif
+
     mPianoFileWriters[fileInfo.fileType]->write(&file, piano);
 }
 
@@ -223,6 +265,22 @@ void ProjectManagerForQt::readPianoFile(const FileDialogResult &fileInfo, Piano 
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         EPT_EXCEPT(EptException::ERR_CANNOT_READ_FROM_FILE, QString("Could not open file '%1'").arg(QString::fromStdWString(fileInfo.path)).toStdString().c_str());
     }
+
+#ifdef Q_OS_ANDROID
+    // Until the application is active again after the file dialog, the screen remains black.
+    // Show the window and a hint, because reading a large file takes some seconds.
+    QLabel hint(QCoreApplication::translate("InitializeDialog", "Initializing, please wait"), mMainWindow);
+    hint.setStyleSheet("background: white; border: 2px solid gray; padding: 12px;");
+    hint.adjustSize();
+    hint.move(mMainWindow->rect().center() - hint.rect().center());
+    hint.show();
+    QElapsedTimer timer;
+    timer.start();
+    while (timer.elapsed() < 300 ||
+           (timer.elapsed() < 2000 && qApp->applicationState() != Qt::ApplicationActive)) {
+        QCoreApplication::processEvents(QEventLoop::ExcludeUserInputEvents, 50);
+    }
+#endif
 
     // Reading and drawing take a while. An open algorithm dialog belongs to the previous
     // piano, so close it now and not when the message FILE_OPENED arrives.

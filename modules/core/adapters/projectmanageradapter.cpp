@@ -45,7 +45,9 @@ ProjectManagerAdapter::FileDialogResult::FileDialogResult(const std::wstring p) 
 ProjectManagerAdapter::FileDialogResult::FileDialogResult(const std::wstring path, const piano::FileType fileType) :
     path(path),
     fileType(fileType) {
-    assert(piano::parseTypeOfFilePath(path) == fileType);
+    // The address of a document on Android (content://...) may lack the file name
+    assert(path.compare(0, 8, L"content:") == 0 ||
+           piano::parseTypeOfFilePath(path) == fileType);
 }
 
 //-----------------------------------------------------------------------------

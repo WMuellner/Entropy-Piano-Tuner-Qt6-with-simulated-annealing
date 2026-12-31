@@ -23,12 +23,14 @@
 #include <QDebug>
 #include <QFile>
 #include <QFileOpenEvent>
+#include <QKeyEvent>
 #include <QMediaPlayer>
 #include <QMessageBox>
 #include <QResource>
 #include <QScreen>
 #include <QStandardPaths>
 #include <QThread>
+#include <QWindow>
 #include <iostream>
 
 #include "core/config.h"
@@ -48,6 +50,21 @@ TunerApplication::TunerApplication(int &argc, char **argv)
 
   EptAssert(!mSingleton, "Singleton class already created");
   mSingleton = this;
+
+#ifdef Q_OS_ANDROID
+  // Android may give the focus back to the window behind a dialog that has just
+  // been opened by a touch. That window is blocked, so keys would get lost.
+  connect(
+      this, &QGuiApplication::focusWindowChanged, this,
+      [](QWindow *focusWindow) {
+        QWidget *dialog = activeModalWidget();
+        if (focusWindow && dialog && !activePopupWidget() &&
+            dialog->windowHandle() && dialog->windowHandle() != focusWindow) {
+          dialog->activateWindow();
+        }
+      },
+      Qt::QueuedConnection);
+#endif
 }
 
 TunerApplication::~TunerApplication() {
@@ -83,7 +100,7 @@ void TunerApplication::init() {
 
   // open the main window with the startup file
   mMainWindow.reset(new MainWindow());
-#ifdef Q_OS_MOBILE
+#if defined(Q_OS_MOBILE) && !defined(Q_OS_ANDROID)
   // fix fullscreen size on mobile devices
   mMainWindow->setFixedSize(primaryScreen()->size());
 #endif
@@ -248,6 +265,23 @@ void TunerApplication::timerEvent(QTimerEvent *event) {
 }
 
 bool TunerApplication::notify(QObject *receiver, QEvent *event) {
+#ifdef Q_OS_ANDROID
+  // The back key closes an open menu or dialog like Escape does. Without this
+  // Qt would send the whole application to the background.
+  if (event->type() == QEvent::KeyPress &&
+      static_cast<QKeyEvent *>(event)->key() == Qt::Key_Back) {
+    QWidget *window = activePopupWidget();
+    if (!window) {
+      window = activeModalWidget();
+    }
+    if (window) {
+      QKeyEvent escape(QEvent::KeyPress, Qt::Key_Escape, Qt::NoModifier);
+      notify(window, &escape);
+      event->accept();
+      return true;
+    }
+  }
+#endif
   try {
     return QApplication::notify(receiver, event);
   } catch (const EptException &e) {
@@ -310,6 +344,15 @@ void TunerApplication::stopCore() {
 }
 
 void TunerApplication::onApplicationStateChanged(Qt::ApplicationState state) {
+#ifdef Q_OS_ANDROID
+  // When a file is opened from another app, Android pauses and resumes this
+  // app at once and Qt may deliver the older state last. Ignore it, otherwise
+  // the core would stay stopped.
+  if (state != applicationState()) {
+    LogI("Outdated application state %d ignored", static_cast<int>(state));
+    return;
+  }
+#endif
   if (state & Qt::ApplicationSuspended) {
     // called if application is 'shut down'
     LogI("Application suspended: exiting core");

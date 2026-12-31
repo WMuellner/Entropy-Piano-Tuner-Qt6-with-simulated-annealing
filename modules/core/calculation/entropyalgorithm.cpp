@@ -23,6 +23,8 @@
 
 #include "entropyalgorithm.h"
 
+#include <atomic>
+
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -963,9 +965,30 @@ bool EntropyAlgorithm::isKeyEditable(int k)
 
 
 ///////////////////////////////////////////////////////////////////////////////
+/// \brief Leave out the updates of the tuning curve while nobody can see it
+///
+/// This is used if a dialog covers the whole window. The entropy is still
+/// updated. The curve at the end of a search is shown in any case.
+/// \param hidden : True if the tuning curve is covered
+///////////////////////////////////////////////////////////////////////////////
+
+static std::atomic<bool> tuningCurveHidden(false);
+
+void EntropyAlgorithm::setTuningCurveHidden(bool hidden)
+{
+    tuningCurveHidden = hidden;
+}
+
+
+///////////////////////////////////////////////////////////////////////////////
 /// \brief Show tuning curve and entropy, at most ten times per second
 ///
-/// The search changes the curve much faster than it can be drawn.
+/// The search changes the curve much faster than it can be drawn. If the
+/// user interface has not yet processed the previous messages, the update is
+/// left out. Otherwise the messages would pile up on slow devices and the
+/// interface would no longer react. At least one update per second is shown.
+/// On Android there is a longer break between two updates of the curve, because
+/// drawing takes much longer there. The result does not depend on the updates.
 /// \param H : Current entropy
 /// \param force : Show the values in any case
 ///////////////////////////////////////////////////////////////////////////////
@@ -973,10 +996,28 @@ bool EntropyAlgorithm::isKeyEditable(int k)
 void EntropyAlgorithm::showCurrentState(double H, bool force)
 {
     const auto now = std::chrono::steady_clock::now();
-    if (not force and now - mLastDisplay < std::chrono::milliseconds(100)) return;
+#if defined(__ANDROID__)
+    if (force or now - mLastEntropyDisplay >= std::chrono::milliseconds(100))
+    {
+        mLastEntropyDisplay = now;
+        mParameters->setDoubleParameter("entropy", H);
+    }
+    if (not force and (tuningCurveHidden or now - mLastDisplay < std::chrono::seconds(2)
+                       or MessageHandler::getSingleton().isBusy())) return;
+    mLastDisplay = now;
+    updateTuningcurve();
+#else
+    const auto elapsed = now - mLastDisplay;
+    if (not force)
+    {
+        if (elapsed < std::chrono::milliseconds(100)) return;
+        if (elapsed < std::chrono::seconds(1) and
+            MessageHandler::getSingleton().isBusy()) return;
+    }
     mLastDisplay = now;
     updateTuningcurve();
     mParameters->setDoubleParameter("entropy", H);
+#endif
 }
 
 

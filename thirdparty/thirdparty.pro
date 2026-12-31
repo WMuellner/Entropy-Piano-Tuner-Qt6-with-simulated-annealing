@@ -11,4 +11,12 @@ fftw3 {
     }
 }
 
-!contains(EPT_THIRDPARTY_CONFIG, system_qwt):SUBDIRS += qwt-lib
+!contains(EPT_THIRDPARTY_CONFIG, system_qwt) {
+    # Android needs its own project file, see the comment there
+    android {
+        SUBDIRS += qwt
+        qwt.file = qwt-lib-pro/qwt-android.pro
+    } else {
+        SUBDIRS += qwt-lib
+    }
+}

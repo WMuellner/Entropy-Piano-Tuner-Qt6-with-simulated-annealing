@@ -140,14 +140,11 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
     uint64_t attemptsCounter = 0;
     uint64_t updatesSinceLastChange = 0;
 
-    // Accept move, update displayed tuning curve, and decay stagnation counter
-    auto acceptUpdate = [&H, &updatesSinceLastChange, this](int keynumber, double Hnew)
+    // Accept move and decay stagnation counter
+    auto acceptUpdate = [&H, &updatesSinceLastChange](double Hnew)
     {
         H = Hnew;
         LogI("ENTROPY H=%lf.", H);
-        if (keynumber >= 0) updateTuningcurve(keynumber);
-        else updateTuningcurve();
-        mParameters->setDoubleParameter("entropy", H);
         updatesSinceLastChange /= 2;
     };
 
@@ -158,6 +155,7 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
     double lastProgress = 0.0;
     double pbAcc = 0.0;
     double pbVel = 0.0;
+    int shownPermille = -1;
 
     if (stepsToFinish < 0) showUnknownDuration();
 
@@ -165,6 +163,7 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
     while (not terminateThread())
     {
         updateRunTime();
+        showCurrentState(H);
         ++attemptsCounter;
         ++updatesSinceLastChange;
 
@@ -178,7 +177,13 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
             pbVel = std::max(0.0, pbVel);
             progress = pbVel * 0.001;
             lastProgress = progress;
-            showCalculationProgress(progress);
+            // Send only visible changes, not a message for every step
+            const int permille = static_cast<int>(1000 * progress);
+            if (permille != shownPermille)
+            {
+                shownPermille = permille;
+                showCalculationProgress(progress);
+            }
             if (progress > 1.0) break;
         }
 
@@ -215,7 +220,7 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
             if (Hnew < H)
             {
                 acceptTrial();
-                acceptUpdate(keynumber, Hnew);
+                acceptUpdate(Hnew);
             }
         }
         else
@@ -254,7 +259,7 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
             }
             if (Hnew < H)
             {
-                acceptUpdate(-1, Hnew);
+                acceptUpdate(Hnew);
                 methodRatio *= 0.995;
             }
             else
@@ -267,6 +272,9 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
             }
         }
     }
+
+    // The last changes may not have been shown yet
+    showCurrentState(H, true);
 }
 
 

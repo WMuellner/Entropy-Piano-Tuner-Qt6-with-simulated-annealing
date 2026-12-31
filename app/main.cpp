@@ -52,6 +52,7 @@
 #include <QLibraryInfo>
 #include <QMessageBox>
 #include <QStandardPaths>
+#include <QStyleHints>
 #include <QTranslator>
 #include <qdebug.h>
 // for disabling ffmpeg logging in certain cases
@@ -68,6 +69,9 @@
 #include "qtconfig.h"
 #include "runguard.h"
 #include "tunerapplication.h"
+#ifdef Q_OS_ANDROID
+#include "platforms/android/numberpad.h"
+#endif
 
 int main(int argc, char *argv[])
 {
@@ -89,8 +93,23 @@ int main(int argc, char *argv[])
   //  - Settings
   //  - Translation
 
+#ifdef Q_OS_ANDROID
+  // As a native menu bar Android shows a large title bar that covers our tool
+  // bar. The main window offers the menus in the tool bar instead.
+  QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuBar);
+#endif
+
   // create our application object
   TunerApplication a(argc, argv);
+
+#ifdef Q_OS_ANDROID
+  // Graphs and icons are drawn for a light background, also use it if the dark
+  // mode is active on the device
+  QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+
+  // keypad for the number fields
+  NumberPad::install();
+#endif
 
   // setup platformtools
 

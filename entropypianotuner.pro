@@ -14,6 +14,10 @@ SUBDIRS = \
     thirdparty \
     qtmidi
 
+# On Android only the library itself is needed. The examples would end up in the
+# package, and the Java part is compiled together with the app (see android.pri).
+android:qtmidi.file = qtmidi/qtmidi/qtmidi.pro
+
 app.depends = modules thirdparty qtmidi
 modules.depends = thirdparty
 

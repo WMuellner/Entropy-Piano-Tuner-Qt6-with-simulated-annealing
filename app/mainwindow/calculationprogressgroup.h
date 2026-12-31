@@ -78,6 +78,7 @@ private slots:
 
 private:
     void setProgressPercent(int percent);
+    void setStartButtonText(const QString &text);
     QString createMetricsTable() const;
 
     bool mCalculationInProgress;            ///< Flag: calculation is in progress.
@@ -86,6 +87,7 @@ private:
     QProgressBar *mCalculationProgressBar;  ///< Pointer to the progress bar
     QPushButton *mStartCancelButton;        ///< Pointer to the start and cancel button
     QPointer<AlgorithmDialog> mAlgorithmDialog;
+    QPointer<QPushButton> mDialogStartButton;   ///< Start button in the dialog, only on Android
 
 };
 

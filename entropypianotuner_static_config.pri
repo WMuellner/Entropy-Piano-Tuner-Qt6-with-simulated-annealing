@@ -12,8 +12,8 @@ android|ios|macx: EPT_CONFIG += no_shared_algorithms static_algorithms static_co
 else:             EPT_CONFIG += shared_algorithms no_static_algorithms shared_core no_static_core
 
 
-# add install rules
-EPT_CONFIG += install
+# add install rules (on Android everything that is installed goes into the package)
+!android:EPT_CONFIG += install
 
 
 #------------------------------------------------

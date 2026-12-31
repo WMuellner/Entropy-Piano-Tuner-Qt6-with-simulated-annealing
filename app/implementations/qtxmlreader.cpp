@@ -1,6 +1,7 @@
 #include "qtxmlreader.h"
 
 #include <QFile>
+#include <QStringTokenizer>
 #include <QTextStream>
 
 #include "core/system/eptexception.h"
@@ -154,15 +155,11 @@ std::string QtXmlReader::queryStringText() {
 std::vector<double> QtXmlReader::queryDoubleVectorText() {
     std::vector<double> out;
 
-    QString s = mReader.readElementText();
+    const QString s = mReader.readElementText();
 
-    QTextStream ts(&s, QIODevice::ReadOnly);
-    ts.setLocale(QLocale(QLocale::English));
-
-    double v;
-    while (ts.atEnd() == false) {
-      ts >> v;
-      out.push_back(v);
+    // much faster than reading the numbers from a QTextStream
+    for (QStringView number : QStringTokenizer(s, u' ', Qt::SkipEmptyParts)) {
+      out.push_back(number.toDouble());
     }
 
     return out;

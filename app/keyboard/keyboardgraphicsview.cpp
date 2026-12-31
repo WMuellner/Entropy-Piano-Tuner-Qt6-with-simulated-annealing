@@ -280,6 +280,14 @@ void KeyboardGraphicsView::setKeyColor(int8_t key) {
                   mSelectedKeyState, mKeyboard->at(key).isRecorded());
   QColor preliminaryColor = KEY_PRELIMINARY_COLOR;
 
+  // Setting a brush always repaints the key. During a calculation this function
+  // is called for all keys several times per second without any change.
+  auto setBrushIfChanged = [this](int index, const QBrush &brush) {
+    if (mKeysGraphicsItems[index]->brush() != brush) {
+      mKeysGraphicsItems[index]->setBrush(brush);
+    }
+  };
+
   if (mPreliminaryKey == key && mSelectedKey == key) {
     /*QLinearGradient g(0, 0, 5, 5);
     g.setSpread(QGradient::RepeatSpread);
@@ -291,19 +299,19 @@ void KeyboardGraphicsView::setKeyColor(int8_t key) {
     c.setGreen(preliminaryColor.green() * selectedKeyColor.green() / 255);
     c.setBlue(preliminaryColor.blue() * selectedKeyColor.blue() / 255);
     mKeysGraphicsItems[mSelectedKey]->setBrush(QBrush(c));*/
-    mKeysGraphicsItems[mSelectedKey]->setBrush(
-        QBrush(KEY_PRELIMINARY_AND_SELECTED_COLOR));
+    setBrushIfChanged(mSelectedKey,
+                      QBrush(KEY_PRELIMINARY_AND_SELECTED_COLOR));
   } else if (mPreliminaryKey == key) {
-    mKeysGraphicsItems[mPreliminaryKey]->setBrush(QBrush(preliminaryColor));
+    setBrushIfChanged(mPreliminaryKey, QBrush(preliminaryColor));
   } else if (mSelectedKey == key) {
-    mKeysGraphicsItems[mSelectedKey]->setBrush(QBrush(selectedKeyColor));
+    setBrushIfChanged(mSelectedKey, QBrush(selectedKeyColor));
   } else {
     if (mKeyboard->getKeyColor(key) == KC_BLACK) {
       // black
-      mKeysGraphicsItems[key]->setBrush(QBrush(Qt::black));
+      setBrushIfChanged(key, QBrush(Qt::black));
     } else {
       // white
-      mKeysGraphicsItems[key]->setBrush(QBrush(Qt::white));
+      setBrushIfChanged(key, QBrush(Qt::white));
     }
   }
 }
@@ -383,7 +391,11 @@ void KeyboardGraphicsView::updateColorMarker(int8_t key0) {
   }
 
   bool recorded(mKeyboard->at(key0).isRecorded());
-  mMarkerPixmapItems[key0]->setPixmap(getPixmapForKeyRecordingState(recorded));
+  const QPixmap pixmap(getPixmapForKeyRecordingState(recorded));
+  // Setting a pixmap always repaints the marker, even if nothing has changed.
+  if (mMarkerPixmapItems[key0]->pixmap().cacheKey() != pixmap.cacheKey()) {
+    mMarkerPixmapItems[key0]->setPixmap(pixmap);
+  }
 }
 
 QPixmap KeyboardGraphicsView::getPixmapForKeyRecordingState(bool recorded) {

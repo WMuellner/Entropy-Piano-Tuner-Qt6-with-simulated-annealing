@@ -59,6 +59,8 @@ public:
     EntropyAlgorithm(const Piano &piano, const AlgorithmFactoryDescription &description);
     virtual ~EntropyAlgorithm() {}
 
+    static void setTuningCurveHidden(bool hidden);
+
 protected:
     using SpectrumType = Key::SpectrumType;
     using Keys = Keyboard::Keys;
@@ -145,6 +147,9 @@ private:
     std::vector<double> mTrialIntensities;  ///< New accumulator values of these bins
     std::vector<double> mTrialTerms;        ///< New values of mEntropyTerms of these bins
     std::chrono::steady_clock::time_point mLastDisplay; ///< Time of the last curve update
+#if defined(__ANDROID__)
+    std::chrono::steady_clock::time_point mLastEntropyDisplay; ///< Time of the last entropy update
+#endif
 
     std::mutex mManualChangesMutex;     ///< Protects mManualChanges (GUI thread writes, worker thread reads)
     std::map<int,double> mManualChanges;///< Pending manual changes by the user: key number -> frequency

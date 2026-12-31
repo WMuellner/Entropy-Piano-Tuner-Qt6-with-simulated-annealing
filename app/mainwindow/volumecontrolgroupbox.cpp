@@ -95,6 +95,7 @@ VolumeControlGroupBox::VolumeControlGroupBox(QWidget *parent)
   textLayout->addWidget(offLabel);
 
   QHBoxLayout *onLayout = new QHBoxLayout;
+  mButtonLayout = onLayout;
   onLayout->setContentsMargins(0, 0, 0, 0);
   textLayout->addLayout(onLayout);
 
@@ -147,7 +148,18 @@ VolumeControlGroupBox::VolumeControlGroupBox(QWidget *parent)
         tr("Click this button to mute the speaker or headphone."));
   }
 
+#ifdef Q_OS_ANDROID
+  // large buttons with a gap between them, so that a finger hits the right one
+  onLayout->setSpacing(10);
+  for (int i = 0; i < onLayout->count(); ++i) {
+    if (auto *button = qobject_cast<QToolButton *>(onLayout->itemAt(i)->widget()))
+      button->setMinimumSize(58, 52);
+  }
+#endif
+
   mainLayout->addStretch();
+
+  mMarks << offLine << onLine << offLabel << onLabel;
 
   // some rudementary values
   updateLevels(0.1, 0.5);
@@ -172,19 +184,39 @@ VolumeControlGroupBox::VolumeControlGroupBox(QWidget *parent)
 }
 
 void VolumeControlGroupBox::updateLevels(double stopLevel, double onLevel) {
+  mStopLevel = stopLevel;
+  mOnLevel = onLevel;
+
   int max = 10000;
   int pos0 = stopLevel * max;
   int pos1 = onLevel * max;
 
-  mTextLayout->setStretch(0, pos0);
-  mTextLayout->setStretch(1, pos1 - pos0);
-  mTextLayout->setStretch(2, max - pos1);
+  // without marks the level and the buttons take the whole width
+  mTextLayout->setStretch(0, mFlat ? 0 : pos0);
+  mTextLayout->setStretch(1, mFlat ? 0 : pos1 - pos0);
+  mTextLayout->setStretch(2, mFlat ? 1 : max - pos1);
 
   mLinesLayout->setStretch(0, pos0);
   mLinesLayout->setStretch(1, 0);
   mLinesLayout->setStretch(2, pos1 - pos0);
   mLinesLayout->setStretch(3, 0);
   mLinesLayout->setStretch(4, max - pos1);
+}
+
+void VolumeControlGroupBox::setFlat(bool flat) {
+  if (flat == mFlat) return;
+  mFlat = flat;
+
+  for (QWidget *mark : std::as_const(mMarks)) mark->setVisible(!flat);
+  auto *mainLayout = qobject_cast<QVBoxLayout *>(mMainWidgetContainer->layout());
+  if (flat) {
+    mainLayout->removeWidget(mVolumeControlLevel);
+    mButtonLayout->insertWidget(0, mVolumeControlLevel, 1);
+  } else {
+    mButtonLayout->removeWidget(mVolumeControlLevel);
+    mainLayout->insertWidget(0, mVolumeControlLevel);
+  }
+  updateLevels(mStopLevel, mOnLevel);
 }
 
 void VolumeControlGroupBox::setMicroMuted(bool muted) {

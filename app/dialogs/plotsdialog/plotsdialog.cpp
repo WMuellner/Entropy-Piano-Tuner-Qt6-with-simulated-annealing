@@ -163,6 +163,11 @@ PlotsDialog::PlotsDialog(const Piano &piano, QWidget *parent)
   QObject::connect(buttonBox, SIGNAL(rejected()), this, SLOT(reject()));
 
   mPlot = plot;
+#ifdef Q_OS_ANDROID
+  // The size hint of the plot is taller than a phone in landscape orientation,
+  // the window would then be cut off at the top
+  plot->setMinimumSize(100, 100);
+#endif
   plot->setCanvasBackground(Qt::white);
   // plot->insertLegend( new QwtLegend() );
   plot->setAxisTitle(QwtPlot::xBottom, tr("Key index"));

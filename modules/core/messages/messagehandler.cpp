@@ -57,6 +57,7 @@ void MessageHandler::process()
     std::list<MessagePtr> list;
     mMessageMutex.lock();
     mMessages.swap(list);
+    mProcessing = !list.empty();
     mMessageMutex.unlock();
 
     // handle messages
@@ -82,6 +83,17 @@ void MessageHandler::process()
             }
         }
     }
+    mProcessing = false;
+}
+
+//----------- Check whether the listeners are behind the senders ---------------
+
+/// A thread which sends a lot of messages only for display can call this
+/// function to leave out updates instead of queueing them up.
+/// \return true if messages are waiting or are just being processed
+bool MessageHandler::isBusy() const {
+    std::lock_guard<std::mutex> lock(mMessageMutex);
+    return mProcessing or not mMessages.empty();
 }
 
 //----------------- Add a new listener to the messaging system -----------------

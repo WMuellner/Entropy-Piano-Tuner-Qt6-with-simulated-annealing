@@ -41,8 +41,20 @@ TuningIndicatorGroupBox::TuningIndicatorGroupBox(QWidget *parent) :
     mStroboscopeView = new TuningIndicatorView(this, TuningIndicatorView::DISPLAY_STROBOSCOPE);
     displayLayout->addWidget(mStroboscopeView, 5);
 
+#ifdef Q_OS_ANDROID
+    // All displays scale with their size. Allow small heights, so that the window
+    // fits on a phone.
+    setMinimumHeight(80);
+    for (TuningIndicatorView *view : {mSpectralView, mStroboscopeView}) view->setMinimumHeight(30);
+#endif
+
     connect(mSpectralView, &TuningIndicatorView::clicked, this, &TuningIndicatorGroupBox::clicked);
     connect(mStroboscopeView, &TuningIndicatorView::clicked, this, &TuningIndicatorGroupBox::clicked);
+}
+
+void TuningIndicatorGroupBox::setSpectrumVisible(bool visible)
+{
+    mSpectralView->setVisible(visible);
 }
 
 void TuningIndicatorGroupBox::setStroboscopeVisible(bool visible)

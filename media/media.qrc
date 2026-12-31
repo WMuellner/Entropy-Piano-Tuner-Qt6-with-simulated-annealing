@@ -17,6 +17,8 @@
         <file>icons/document-properties.png</file>
         <file>icons/document-save.png</file>
         <file>icons/document-save-as.png</file>
+        <file>icons/floppy-save.png</file>
+        <file>icons/floppy-save-as.png</file>
         <file>icons/edit-clear.png</file>
         <file>icons/help-browser.png</file>
         <file>icons/user-desktop.png</file>

@@ -97,6 +97,18 @@ void AudioInterfaceForQt::init() {
   if (mMode == AudioMode::Input) {
     QList<QAudioDevice> devices = QMediaDevices::audioInputs();
     mDeviceInfo = findDevice(devices);
+#ifdef Q_OS_ANDROID
+    // On Android Qt reports simply the first input of the list as default,
+    // which may be an FM tuner. Prefer the built-in microphone instead.
+    if (mDeviceInfo.isNull()) {
+      for (const auto &d : devices) {
+        if (d.description() == QLatin1String("Built in microphone")) {
+          mDeviceInfo = d;
+          break;
+        }
+      }
+    }
+#endif
     if (mDeviceInfo.isNull())
       mDeviceInfo = QMediaDevices::defaultAudioInput();
   } else {

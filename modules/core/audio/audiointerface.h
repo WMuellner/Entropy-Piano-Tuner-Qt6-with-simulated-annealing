@@ -32,6 +32,7 @@ public:
     virtual const std::string getDeviceName() const = 0;    // get the device name
     virtual int getSamplingRate() const = 0;                // get actual sampling rate
     virtual int getChannelCount() const = 0;                // get number of channels
+    virtual int getBufferSizeMS() const { return 0; }       // get buffer size in milliseconds
 
     virtual PCMDevice *getDevice() const = 0;
     virtual void setDevice(PCMDevice *device) = 0;

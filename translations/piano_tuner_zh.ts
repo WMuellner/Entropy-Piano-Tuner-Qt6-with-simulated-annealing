@@ -1230,9 +1230,34 @@
         <translation>质量</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="41"/>
-        <source>This bar displays the quality of the recording. All of the recorded keys should have an almost equal quality before starting the calculation.</source>
-        <translation>此条显示录音质量。开始前计算所有已录音的键应该有一个几乎相等的质量。</translation>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
+        <translation>此条显示所录琴键的声音与噪声相比有多清晰。绿色：有足够多的分音明显强于噪声。黄色：可以使用，但清晰的分音偏少。红色：几乎没有清晰的分音，请重新录制该键。</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
+        <source>Poor recording</source>
+        <translation>录音较差</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="102"/>
+        <source>Usable recording</source>
+        <translation>录音可用</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="108"/>
+        <source>Good recording</source>
+        <translation>录音良好</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="113"/>
+        <source>Partials clearly above the noise: %1 (good from %2)</source>
+        <translation>明显高于噪声的分音：%1（%2 个起为良好）</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
+        <translation>请更用力地弹奏该键、将麦克风移近琴弦或降低室内噪声。</translation>
     </message>
 </context>
 <context>
@@ -1264,6 +1289,36 @@
         <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="79"/>
         <source>This label shows the ground frequency of the selected key.</source>
         <translation>此标签显示当前选定键的基频。</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="118"/>
+        <source>2 pitches</source>
+        <translation>2 个音高</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="118"/>
+        <source>2 pitches?</source>
+        <translation>2 个音高？</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="119"/>
+        <source>approx. %1 cents</source>
+        <translation>约 %1 音分</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="122"/>
+        <source>The strings of this key sound at different pitches, approximately %1 cents apart.</source>
+        <translation>该键的各琴弦音高不同，相差约 %1 音分。</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="124"/>
+        <source>The strings of this key possibly sound at different pitches, approximately %1 cents apart.</source>
+        <translation>该键的各琴弦音高可能不同，相差约 %1 音分。</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="128"/>
+        <source>The recorded frequency is only that of the loudest string. For an accurate recording mute the neighboring strings and record the key again.</source>
+        <translation>所录频率仅为声音最强的那根琴弦的频率。为获得准确的录音，请将相邻琴弦止音后重新录制该键。</translation>
     </message>
 </context>
 <context>

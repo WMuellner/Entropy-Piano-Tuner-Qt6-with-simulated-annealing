@@ -80,9 +80,54 @@ SignalAnalyzerGroupBox::SignalAnalyzerGroupBox(QWidget *parent)
 
   labelsLayout->addStretch();
 
+  // Hint if the strings of the key are not in tune with each other. It is
+  // placed beside the frequency, because the height is scarce on a phone.
+  mPitchDistanceLabel = new QLabel;
+  mPitchDistanceLabel->setAlignment(Qt::AlignCenter);
+  mainLayout->addSpacing(10);
+  mainLayout->addWidget(mPitchDistanceLabel);
+  // reserve the space, so that the layout does not jump
+  showPitchDistance(88, false);
+  mPitchDistanceLabel->setMinimumSize(mPitchDistanceLabel->sizeHint());
+  showPitchDistance(0, true);
+  connect(qualityBar, &RecordingQualityBar::pitchDistanceChanged, this,
+          &SignalAnalyzerGroupBox::showPitchDistance);
+
   // set whats this texts
   mKeyLabel->setWhatsThis(tr("This label displays the current selected key."));
   mFrequencyLabel->setWhatsThis(
       tr("This label shows the ground frequency of the selected key."));
   hzLabel->setWhatsThis(mFrequencyLabel->whatsThis());
+}
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Show a hint if the strings of the key sound at different pitches
+/// \param cents : Distance of the pitches in cents, zero hides the hint
+/// \param reliable : False if the distance is uncertain
+///////////////////////////////////////////////////////////////////////////////
+void SignalAnalyzerGroupBox::showPitchDistance(double cents, bool reliable) {
+  if (cents <= 0) {
+    mPitchDistanceLabel->clear();
+    mPitchDistanceLabel->setToolTip(QString());
+    mPitchDistanceLabel->setWhatsThis(QString());
+    return;
+  }
+
+  const int distance = qRound(cents);
+  mPitchDistanceLabel->setText(
+      (reliable ? tr("2 pitches") : tr("2 pitches?")) + "\n" +
+      tr("approx. %1 cents").arg(distance));
+  const QString explanation =
+      (reliable
+           ? tr("The strings of this key sound at different pitches, "
+                "approximately %1 cents apart.")
+           : tr("The strings of this key possibly sound at different pitches, "
+                "approximately %1 cents apart."))
+          .arg(distance) +
+      "\n" +
+      tr("The recorded frequency is only that of the loudest string. For an "
+         "accurate recording mute the neighboring strings and record the key "
+         "again.");
+  mPitchDistanceLabel->setToolTip(explanation);
+  mPitchDistanceLabel->setWhatsThis(explanation);
 }

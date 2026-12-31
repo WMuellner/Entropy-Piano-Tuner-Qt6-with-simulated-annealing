@@ -65,6 +65,7 @@ public:
     Stroboscope *getStroboscope() {return &mStroboscope;}
     void setStandby (bool flag) { mStandby = flag; }
     void setWaitingFlag (bool flag) { mWaiting = flag; }
+    void blockStart (int milliseconds);     // Block the start for a while
 
     void setLimitedDuration (bool flag) { mLimitedDuration = flag; }
 
@@ -94,6 +95,7 @@ private:
     std::atomic<bool> mDiscarded;   ///< Last recording was aborted by the user
     bool   mWaiting;            ///< Wait for the data analysis to be completed
     bool   mStandby;            ///< Standby flag
+    std::atomic<int> mBlockedPackets;   ///< Remaining packets with the start blocked
     int    mPacketCounter;      ///< Counter for the number of packages
 
     int    mRecordedPackets;    ///< Duration of the recording in packets

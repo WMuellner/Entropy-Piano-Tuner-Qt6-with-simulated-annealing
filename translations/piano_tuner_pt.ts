@@ -1034,8 +1034,34 @@
         <translation>Qualidade</translation>
     </message>
     <message>
-        <source>This bar displays the quality of the recording. All of the recorded keys should have an almost equal quality before starting the calculation.</source>
-        <translation>Esta barra apresenta a qualidade da gravação. Todas as teclas gravado devem ter uma qualidade quase iguais antes de iniciar o cálculo.</translation>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
+        <translation>Esta barra mostra com que clareza a tecla gravada se destaca do ruído. Verde: há parciais suficientes claramente mais fortes do que o ruído. Amarelo: utilizável, mas com menos parciais do que o desejável. Vermelho: quase nenhum parcial claro, grave a tecla novamente.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
+        <source>Poor recording</source>
+        <translation>Gravação fraca</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="102"/>
+        <source>Usable recording</source>
+        <translation>Gravação utilizável</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="108"/>
+        <source>Good recording</source>
+        <translation>Boa gravação</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="113"/>
+        <source>Partials clearly above the noise: %1 (good from %2)</source>
+        <translation>Parciais claramente acima do ruído: %1 (bom a partir de %2)</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
+        <translation>Toque a tecla com mais força, aproxime o microfone das cordas ou reduza o ruído na sala.</translation>
     </message>
 </context>
 <context>
@@ -1062,6 +1088,36 @@
     <message>
         <source>This label shows the ground frequency of the selected key.</source>
         <translation>Esse número mostra a frequência fundamental da chave selecionada.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="118"/>
+        <source>2 pitches</source>
+        <translation>2 alturas</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="118"/>
+        <source>2 pitches?</source>
+        <translation>2 alturas?</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="119"/>
+        <source>approx. %1 cents</source>
+        <translation>aprox. %1 cents</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="122"/>
+        <source>The strings of this key sound at different pitches, approximately %1 cents apart.</source>
+        <translation>As cordas desta tecla soam em alturas diferentes, com uma distância de aproximadamente %1 cents.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="124"/>
+        <source>The strings of this key possibly sound at different pitches, approximately %1 cents apart.</source>
+        <translation>As cordas desta tecla soam possivelmente em alturas diferentes, com uma distância de aproximadamente %1 cents.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="128"/>
+        <source>The recorded frequency is only that of the loudest string. For an accurate recording mute the neighboring strings and record the key again.</source>
+        <translation>A frequência gravada é apenas a da corda mais forte. Para uma gravação precisa, abafe as cordas vizinhas e grave a tecla novamente.</translation>
     </message>
 </context>
 <context>

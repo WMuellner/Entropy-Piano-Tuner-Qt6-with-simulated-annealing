@@ -255,7 +255,7 @@ void AuditoryPreprocessing::cutLowFrequencies(Key &key)
     SpectrumType &spectrum = key.getSpectrum();
     const double f = key.getRecordedFrequency();
 //    const int lowcutindex = std::min<int>(static_cast<int>((5*ftom(f)))/6,static_cast<int>(NumberOfBins));	// does not do what is stated above!
-	const int lowcutindex = std::max(0, std::min<int>(static_cast<int>(ftom(5.0/6.0*f)), static_cast<int>(NumberOfBins)));	// suggested by claude.ai
+	const int lowcutindex = std::max(0, std::min<int>(static_cast<int>(ftom(5.0/6.0*f)), static_cast<int>(NumberOfBins)));	// 5/6 applies to the frequency, not to the index
     for (int m=0; m<lowcutindex; m++) spectrum[m]=0;
 }
 

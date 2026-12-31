@@ -67,6 +67,7 @@ AudioRecorder::AudioRecorder() :
       mDiscarded(false),        // Recording was not aborted
       mWaiting(false),          // Wait for analysis to be completed
       mStandby(false),          // Flag for standby mode
+      mBlockedPackets(0),       // Start of a recording is not blocked
       mPacketCounter(0),        // Counter for the number of packages
       mRecordedPackets(0),      // Duration of the recording in packets
       mLimitedDuration(false),  // No maximal duration
@@ -165,6 +166,25 @@ void AudioRecorder::setMuted (bool muted)
         MessageHandler::send<MessageRecorderEnergyChanged>(
                     MessageRecorderEnergyChanged::LevelType::LEVEL_INPUT, 0);
     }
+}
+
+
+//-----------------------------------------------------------------------------
+//                  Block the start of a recording for a while
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Block the start of a recording for a while
+///
+/// This function is called when the program itself plays a short sound, so that
+/// it is not mistaken for a keystroke. The time is measured by the incoming
+/// data. A running recording is not affected.
+/// \param milliseconds : Duration, beginning now
+///////////////////////////////////////////////////////////////////////////////
+
+void AudioRecorder::blockStart (int milliseconds)
+{
+    mBlockedPackets = (milliseconds + UPDATE_IN_MILLISECONDS - 1) / UPDATE_IN_MILLISECONDS;
 }
 
 //-----------------------------------------------------------------------------
@@ -413,6 +433,15 @@ void AudioRecorder::controlRecordingState (double level)
 
     // check for recording start (only if not in standby mode)
     // ------------------------------------------------------------------------
+
+    // The program is just playing a sound which must not start a recording.
+    // Afterwards the start is possible at once: if the user has already struck
+    // the next key meanwhile, it is recorded as long as it is loud enough.
+    if (mBlockedPackets > 0)
+    {
+        --mBlockedPackets;
+        return;
+    }
 
     if (mStandby or mWaiting) return;
 

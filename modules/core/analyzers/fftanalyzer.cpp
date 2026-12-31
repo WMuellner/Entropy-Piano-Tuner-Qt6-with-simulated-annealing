@@ -542,7 +542,7 @@ double FFTAnalyzer::getExpectedInharmonicity (double f)
 double FFTAnalyzer::estimateInharmonicity (FFTDataPointer fftData, SpectrumType &spectrum, double f)
 {
 
-    mOptimalSuperposition.clear();    // <-- NEW: inserted here (claude.AI)
+    mOptimalSuperposition.clear();    // no old data for keys above 1 kHz
 
     // do not evaluate inharmonicity if parameters are invalid
     if (spectrum.size()==0 or f<20) return 0;

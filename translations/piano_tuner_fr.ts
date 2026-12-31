@@ -1214,9 +1214,34 @@ Please check my translation, not shure of this one</translatorcomment>
         <translation>Qualité</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="41"/>
-        <source>This bar displays the quality of the recording. All of the recorded keys should have an almost equal quality before starting the calculation.</source>
-        <translation>Cette barre affiche la qualité de l&apos;enregistrement. Toutes les touches enregistrées devraient avoir une qualité presque égale avant de commencer le calcul.</translation>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
+        <translation>Cette barre montre à quel point la touche enregistrée se détache du bruit. Vert : suffisamment de partiels sont nettement plus forts que le bruit. Jaune : utilisable, mais avec moins de partiels que souhaitable. Rouge : presque aucun partiel net, veuillez enregistrer la touche à nouveau.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
+        <source>Poor recording</source>
+        <translation>Mauvais enregistrement</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="102"/>
+        <source>Usable recording</source>
+        <translation>Enregistrement utilisable</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="108"/>
+        <source>Good recording</source>
+        <translation>Bon enregistrement</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="113"/>
+        <source>Partials clearly above the noise: %1 (good from %2)</source>
+        <translation>Partiels nettement au-dessus du bruit : %1 (bon à partir de %2)</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
+        <translation>Jouez la touche plus fort, rapprochez le microphone des cordes ou réduisez le bruit dans la pièce.</translation>
     </message>
 </context>
 <context>
@@ -1248,6 +1273,36 @@ Please check my translation, not shure of this one</translatorcomment>
         <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="79"/>
         <source>This label shows the ground frequency of the selected key.</source>
         <translation>Cette étiquette indique la fréquence de base de la touche sélectionnée.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="118"/>
+        <source>2 pitches</source>
+        <translation>2 hauteurs</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="118"/>
+        <source>2 pitches?</source>
+        <translation>2 hauteurs ?</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="119"/>
+        <source>approx. %1 cents</source>
+        <translation>env. %1 cents</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="122"/>
+        <source>The strings of this key sound at different pitches, approximately %1 cents apart.</source>
+        <translation>Les cordes de cette touche sonnent à des hauteurs différentes, avec un écart d&apos;environ %1 cents.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="124"/>
+        <source>The strings of this key possibly sound at different pitches, approximately %1 cents apart.</source>
+        <translation>Les cordes de cette touche sonnent peut-être à des hauteurs différentes, avec un écart d&apos;environ %1 cents.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="128"/>
+        <source>The recorded frequency is only that of the loudest string. For an accurate recording mute the neighboring strings and record the key again.</source>
+        <translation>La fréquence enregistrée est seulement celle de la corde la plus forte. Pour un enregistrement précis, étouffez les cordes voisines et enregistrez la touche à nouveau.</translation>
     </message>
 </context>
 <context>

@@ -133,7 +133,7 @@ void Core::init(CoreInitialisationAdapter *initAdapter)
 
     initAdapter->updateProgress (44);   // Initialize the sound generator
     if (mEnableSoundGenerator) {
-        mSoundGenerator.reset(new SoundGenerator(mPlayerInterface));
+        mSoundGenerator.reset(new SoundGenerator(mPlayerInterface, &mAudioRecoder));
         mSoundGenerator->init();
     } else {
         LogI("SoundGenerator is disabled. Possibly low physical memory!");

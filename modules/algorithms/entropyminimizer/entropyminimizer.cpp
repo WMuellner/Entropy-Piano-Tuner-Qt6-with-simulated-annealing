@@ -150,7 +150,7 @@ void EntropyMinimizer::runZeroTempStage(int minActiveKey,
 
     // Disable section shifts during isolated temperament stage (only single-key moves)
 //    double methodRatio = fullAccumulator ? 1.0 : 0.0;
-	double methodRatio = fullAccumulator ? initialMethodRatio : 0.0;   // claude.ai
+	double methodRatio = fullAccumulator ? initialMethodRatio : 0.0;
 
     double lastProgress = 0.0;
     double pbAcc = 0.0;

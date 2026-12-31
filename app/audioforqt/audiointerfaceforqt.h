@@ -26,7 +26,7 @@ public:
 
   const QAudioFormat &getFormat() const { return mFormat; }
   const QAudioDevice &getDeviceInfo() const { return mDeviceInfo; }
-  int getBufferSizeMS() const;
+  virtual int getBufferSizeMS() const override final;
 
   virtual const std::string getDeviceName() const override final;
   virtual int getSamplingRate() const override final;

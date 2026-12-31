@@ -198,12 +198,14 @@ CORE_ANALYZER_HEADERS = \
     analyzers/fftanalyzer.h \
     analyzers/fftanalyzererrorcodes.h \
     analyzers/overpull.h \
+    analyzers/recordingrating.h \
 
 CORE_ANALYZER_SOURCES = \
     analyzers/signalanalyzer.cpp \
     analyzers/keyrecognizer.cpp \
     analyzers/fftanalyzer.cpp \
     analyzers/overpull.cpp \
+    analyzers/recordingrating.cpp \
 
 #---------------- Piano --------------------
 

@@ -29,15 +29,15 @@
 #include "prerequisites.h"
 
 #include "core/messages/messagelistener.h"
+#include "core/analyzers/recordingrating.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief Quality recording bar
 ///
 /// In the Signal-Analyzer panel the tuner application shows a vertical
-/// progress bar which indicates the quality of the recorded key. The quality
-/// is a number between 0 and 1 which is computed heuristically by the
-/// FFTAnalyzer and can be interpreted as a measure how nicely the observed
-/// partials match with the usual inharmonicity formula.
+/// progress bar which indicates the quality of the recorded key. The bar has
+/// three levels (green, yellow, red). They tell how many partials are clearly
+/// louder than the noise, see RecordingRating.
 ///////////////////////////////////////////////////////////////////////////////
 
 class RecordingQualityBar : public QProgressBar, public MessageListener
@@ -74,13 +74,22 @@ public:
     ///////////////////////////////////////////////////////////////////////////////
     virtual QSize sizeHint() const override final;
 
+signals:
+    ///////////////////////////////////////////////////////////////////////////////
+    /// \brief The displayed key has changed.
+    /// \param cents : Distance between the pitches of the strings in cents, or
+    ///                zero if only a single pitch was found
+    /// \param reliable : False if the distance is uncertain
+    ///////////////////////////////////////////////////////////////////////////////
+    void pitchDistanceChanged(double cents, bool reliable);
+
 private:
     ///////////////////////////////////////////////////////////////////////////////
-    /// \brief Function to update the current value.
-    /// \param v : The new value to display
+    /// \brief Function to update the displayed rating.
+    /// \param rating : The new rating to display
     ///
     ///////////////////////////////////////////////////////////////////////////////
-    void updateValue (float v);
+    void updateRating (const RecordingRating &rating);
 
     ///////////////////////////////////////////////////////////////////////////////
     /// \brief Message handling.
@@ -96,6 +105,9 @@ private:
     ///
     ///////////////////////////////////////////////////////////////////////////////
     void paintEvent(QPaintEvent *event) override final;
+
+private:
+    int mSelectedKey = -1;      ///< Number of the selected key
 };
 
 #endif // RECORDINGQUALITYBAR_H

@@ -1215,9 +1215,34 @@
         <translation>Jakość</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="41"/>
-        <source>This bar displays the quality of the recording. All of the recorded keys should have an almost equal quality before starting the calculation.</source>
-        <translation>Ten pasek wyświetla jakość nagrania. Wszystkie nagrane klawisze powinny mieć w przybliżeniu podobną jakość przed rozpoczęciem obliczeń.</translation>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
+        <translation>Ten pasek pokazuje, jak wyraźnie nagrany klawisz odróżnia się od szumu. Zielony: wystarczająca liczba składowych jest wyraźnie głośniejsza od szumu. Żółty: nagranie użyteczne, ale składowych jest mniej, niż byłoby pożądane. Czerwony: prawie brak wyraźnych składowych, proszę nagrać klawisz ponownie.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
+        <source>Poor recording</source>
+        <translation>Złe nagranie</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="102"/>
+        <source>Usable recording</source>
+        <translation>Użyteczne nagranie</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="108"/>
+        <source>Good recording</source>
+        <translation>Dobre nagranie</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="113"/>
+        <source>Partials clearly above the noise: %1 (good from %2)</source>
+        <translation>Składowe wyraźnie powyżej szumu: %1 (dobrze od %2)</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
+        <translation>Proszę zagrać klawisz głośniej, przysunąć mikrofon bliżej strun lub zmniejszyć hałas w pomieszczeniu.</translation>
     </message>
 </context>
 <context>
@@ -1249,6 +1274,36 @@
         <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="79"/>
         <source>This label shows the ground frequency of the selected key.</source>
         <translation>Ta etykieta wyświetla częstotliwość podstawową obecnie wybranego klawisz.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="118"/>
+        <source>2 pitches</source>
+        <translation>2 wysokości</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="118"/>
+        <source>2 pitches?</source>
+        <translation>2 wysokości?</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="119"/>
+        <source>approx. %1 cents</source>
+        <translation>ok. %1 centów</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="122"/>
+        <source>The strings of this key sound at different pitches, approximately %1 cents apart.</source>
+        <translation>Struny tego klawisza brzmią na różnych wysokościach, w odstępie około %1 centów.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="124"/>
+        <source>The strings of this key possibly sound at different pitches, approximately %1 cents apart.</source>
+        <translation>Struny tego klawisza brzmią być może na różnych wysokościach, w odstępie około %1 centów.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="128"/>
+        <source>The recorded frequency is only that of the loudest string. For an accurate recording mute the neighboring strings and record the key again.</source>
+        <translation>Nagrana częstotliwość jest tylko częstotliwością najgłośniejszej struny. Aby uzyskać dokładne nagranie, proszę wytłumić sąsiednie struny i nagrać klawisz ponownie.</translation>
     </message>
 </context>
 <context>

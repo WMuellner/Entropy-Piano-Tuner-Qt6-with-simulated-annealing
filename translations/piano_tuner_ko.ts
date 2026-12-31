@@ -1213,9 +1213,34 @@
         <translation>품질</translation>
     </message>
     <message>
-        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="41"/>
-        <source>This bar displays the quality of the recording. All of the recorded keys should have an almost equal quality before starting the calculation.</source>
-        <translation>이 바는 저장 품질을 나타냅니다.계산이 시작되기 전 모든 저장된 건반들은 거의 균일한 품질을 가지고 있습니다.</translation>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
+        <translation>이 막대는 녹음된 건반이 잡음과 얼마나 뚜렷하게 구별되는지 보여 줍니다. 녹색: 충분한 수의 부분음이 잡음보다 뚜렷하게 큽니다. 노란색: 사용할 수 있지만 부분음이 바람직한 수보다 적습니다. 빨간색: 뚜렷한 부분음이 거의 없으므로 건반을 다시 녹음하십시오.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
+        <source>Poor recording</source>
+        <translation>나쁜 녹음</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="102"/>
+        <source>Usable recording</source>
+        <translation>사용할 수 있는 녹음</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="108"/>
+        <source>Good recording</source>
+        <translation>좋은 녹음</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="113"/>
+        <source>Partials clearly above the noise: %1 (good from %2)</source>
+        <translation>잡음보다 뚜렷하게 큰 부분음: %1 (%2개부터 좋음)</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
+        <translation>건반을 더 세게 치거나 마이크를 현에 더 가까이 두거나 방 안의 소음을 줄이십시오.</translation>
     </message>
 </context>
 <context>
@@ -1247,6 +1272,36 @@
         <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="79"/>
         <source>This label shows the ground frequency of the selected key.</source>
         <translation>이 라벨은 선택된 건반의 그라운드 주기를 나타냅니다.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="118"/>
+        <source>2 pitches</source>
+        <translation>두 음높이</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="118"/>
+        <source>2 pitches?</source>
+        <translation>두 음높이?</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="119"/>
+        <source>approx. %1 cents</source>
+        <translation>약 %1센트</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="122"/>
+        <source>The strings of this key sound at different pitches, approximately %1 cents apart.</source>
+        <translation>이 건반의 현들은 서로 다른 음높이로 울리며, 차이는 약 %1센트입니다.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="124"/>
+        <source>The strings of this key possibly sound at different pitches, approximately %1 cents apart.</source>
+        <translation>이 건반의 현들은 서로 다른 음높이로 울리는 것일 수 있으며, 차이는 약 %1센트입니다.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/signalanalyzergroupbox.cpp" line="128"/>
+        <source>The recorded frequency is only that of the loudest string. For an accurate recording mute the neighboring strings and record the key again.</source>
+        <translation>녹음된 주파수는 가장 크게 울리는 현의 주파수일 뿐입니다. 정확한 녹음을 위해 옆의 현들을 뮤트한 후 건반을 다시 녹음하십시오.</translation>
     </message>
 </context>
 <context>

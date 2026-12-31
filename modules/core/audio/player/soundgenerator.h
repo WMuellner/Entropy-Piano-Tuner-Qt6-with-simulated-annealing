@@ -32,6 +32,8 @@
 #include "../../piano/piano.h"
 #include "../../messages/messagelistener.h"
 
+class AudioRecorder;
+
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief Class for managing the sound generation in the EPT.
 ///
@@ -51,7 +53,7 @@ public:
     };
 
 public:
-    SoundGenerator (AudioInterface *AudioInterface);
+    SoundGenerator (AudioInterface *AudioInterface, AudioRecorder *audioRecorder = nullptr);
     ~SoundGenerator(){}
 
     void init ();
@@ -66,6 +68,7 @@ private:
     void playResonatingReferenceSound (int keynumber);
     void stopResonatingReferenceSound ();
     void changeVolumeOfResonatingReferenceSound (double level);
+    void playConfirmationTone (int keynumber, double frequency);
     void preCalculateSoundOfKey (const int keynumber);
     void preCalculateSoundOfKey (const int keynumber, Synthesizer::Spectrum &spectrum);
     void preCalculateSoundOfAllKeys ();
@@ -80,6 +83,7 @@ private:
     int mResonatingKey;                         ///< Keynumber of the resonating sound
     double mResonatingVolume;                   ///< Volume of the resonating sound
     AudioInterface *mAudioInterface;
+    AudioRecorder *mAudioRecorder;              ///< Recorder which must not hear the confirmation tone
 };
 
 #endif // SOUNDGENERATOR_H

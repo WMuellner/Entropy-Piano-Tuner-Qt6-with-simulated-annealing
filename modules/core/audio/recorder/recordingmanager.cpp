@@ -78,8 +78,8 @@ void RecordingManager::handleMessage(MessagePtr m)
         {
             auto msa(std::static_pointer_cast<MessageSignalAnalysis>(m));
             if (msa->status() == MessageSignalAnalysis::Status::ENDED) {
-                // Tell the audio recorder to wait after completed analysis
-                // in order to avoid self-recording of the echo sound
+                // The analysis is completed, the next key can be recorded. The
+                // SoundGenerator takes care of the confirmation tone.
                 mAudioRecorder->setWaitingFlag (false);
             }
             break;

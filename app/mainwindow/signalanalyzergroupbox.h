@@ -38,8 +38,11 @@ public:
     void setFrequency(QString f) {mFrequencyLabel->setText(f);}
 
 private:
+    void showPitchDistance(double cents, bool reliable);
+
     QLabel *mKeyLabel;
     QLabel *mFrequencyLabel;
+    QLabel *mPitchDistanceLabel;    ///< Hint if the strings differ in pitch
 };
 
 #endif // SIGNALANALYZERGROUPBOX_H

@@ -25,8 +25,6 @@
 #include <QStyleFactory>
 #include <QStylePainter>
 #include <QStyleOptionFocusRect>
-#include <iostream>
-#include <cmath>
 #include "../core/messages/messagefinalkey.h"
 #include "../core/messages/messagekeyselectionchanged.h"
 
@@ -38,10 +36,10 @@ RecordingQualityBar::RecordingQualityBar(QWidget *parent) :
     QProgressBar(parent) {
 
     setFormat(tr("Quality"));
-    setWhatsThis(tr("This bar displays the quality of the recording. All of the recorded keys should have an almost equal quality before starting the calculation."));
+    setWhatsThis(tr("This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again."));
     setTextVisible(false);
 
-    setRange(0, 10000);
+    setRange(0, 3);
 
     setStyle(QStyleFactory::create("fusion"));
 
@@ -49,7 +47,7 @@ RecordingQualityBar::RecordingQualityBar(QWidget *parent) :
     setTextDirection(BottomToTop);
 
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::MinimumExpanding);
-    updateValue(0);
+    updateRating(RecordingRating());
 }
 
 
@@ -75,30 +73,58 @@ QSize RecordingQualityBar::sizeHint() const {
 //-----------------------------------------------------------------------------
 
 ///////////////////////////////////////////////////////////////////////////////
-/// \brief RecordingQualityBar::updateValue
+/// \brief RecordingQualityBar::updateRating
 ///
-/// Update the quality measure bar. According to the argument v in the range
-/// from 0 to 1 the bar is filled from bottom to top. The color changes
-/// continuously with the value from red over orange to green.
+/// Update the quality measure bar. The level determines the color and how far
+/// the bar is filled, so that it can also be read without seeing the colors.
+/// The numbers are shown in the tooltip.
 ///
-/// \param v : Quality between 0 and 1
+/// \param rating : Rating of the selected key
 ///////////////////////////////////////////////////////////////////////////////
 
-void RecordingQualityBar::updateValue(float v) {
-    if (value() == v * 10000) {
-        return;
+void RecordingQualityBar::updateRating(const RecordingRating &rating) {
+    QColor color;
+    QString text;
+    bool advice = false;
+    switch (rating.getLevel()) {
+    case RecordingRating::Level::NONE:
+        setValue(0);
+        break;
+    case RecordingRating::Level::POOR:
+        setValue(1);
+        color = QColor(220, 0, 0);
+        text = tr("Poor recording");
+        advice = true;
+        break;
+    case RecordingRating::Level::FAIR:
+        setValue(2);
+        color = QColor(240, 190, 0);
+        text = tr("Usable recording");
+        advice = true;
+        break;
+    case RecordingRating::Level::GOOD:
+        setValue(3);
+        color = QColor(0, 180, 0);
+        text = tr("Good recording");
+        break;
     }
-    setValue(v * 10000);
-    QPalette p = this->palette();
 
-    int red = static_cast<int>(255*std::pow(1-v,0.3));
-    int green = static_cast<int>(255*std::pow(v,0.5));
-    p.setColor(QPalette::Highlight, QColor(red,green,0));
+    if (!text.isEmpty()) {
+        text += "\n" + tr("Partials clearly above the noise: %1 (good from %2)")
+                .arg(rating.getClearPartials()).arg(rating.getRequiredPartials());
+    }
+    if (advice) {
+        text += "\n" + tr("Play the key louder, move the microphone closer to the strings or reduce the noise in the room.");
+    }
+    setToolTip(text);
 
-    this->setPalette(p);
+    if (color.isValid()) {
+        QPalette p = this->palette();
+        p.setColor(QPalette::Highlight, color);
+        this->setPalette(p);
+    }
 
-    update();
-    show();
+    emit pitchDistanceChanged(rating.getPitchDistance(), rating.isPitchDistanceReliable());
 }
 
 
@@ -112,22 +138,21 @@ void RecordingQualityBar::handleMessage(MessagePtr m) {
     case Message::MSG_FINAL_KEY:
     {
         auto message(std::static_pointer_cast<MessageFinalKey>(m));
-        double quality = message->getFinalKey()->getRecognitionQuality();
-        updateValue(quality);
+        // While tuning, this message is also sent for other keys
+        if (message->getKeyNumber() == mSelectedKey) {
+            updateRating(RecordingRating(*message->getFinalKey()));
+        }
         break;
     }
     case Message::MSG_KEY_SELECTION_CHANGED: {
         auto message(std::static_pointer_cast<MessageKeySelectionChanged>(m));
         const Key *key = message->getKey();
-        if (!key) {
-            updateValue(0);
-        } else {
-            updateValue(key->getRecognitionQuality());
-        }
+        mSelectedKey = message->getKeyNumber();
+        updateRating(key ? RecordingRating(*key) : RecordingRating());
         break;
     }
     case Message::MSG_RECORDING_STARTED:
-        updateValue(0);
+        updateRating(RecordingRating());
         break;
     default:
         break;

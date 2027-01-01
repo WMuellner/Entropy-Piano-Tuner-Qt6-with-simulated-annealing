@@ -68,7 +68,7 @@ private:
     void playResonatingReferenceSound (int keynumber);
     void stopResonatingReferenceSound ();
     void changeVolumeOfResonatingReferenceSound (double level);
-    void playConfirmationTone (int keynumber, double frequency);
+    void playConfirmationTone (int keynumber);
     void preCalculateSoundOfKey (const int keynumber);
     void preCalculateSoundOfKey (const int keynumber, Synthesizer::Spectrum &spectrum);
     void preCalculateSoundOfAllKeys ();

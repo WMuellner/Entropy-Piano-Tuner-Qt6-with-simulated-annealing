@@ -22,6 +22,7 @@
 //=============================================================================
 
 #include "signalanalyzer.h"
+#include "recordingrating.h"
 
 #include "../system/log.h"
 #include "../system/timer.h"
@@ -494,6 +495,13 @@ void SignalAnalyzer::analyzeSignal()
         {
             mAnalysisResult = MessageSignalAnalysis::Result::NOT_RECOGNIZED;
             MessageHandler::send<MessageNewFFTCalculated>(result.first);
+        }
+        else if (RecordingRating(*result.second).getLevel() == RecordingRating::Level::POOR)
+        {
+            // Hardly any partial stands out from the noise, for example if somebody
+            // was talking. The frequency would be arbitrary and must not replace a key.
+            LogI("No clear partials found. Cancel analysis.");
+            mAnalysisResult = MessageSignalAnalysis::Result::NO_TONE;
         }
         else
         {

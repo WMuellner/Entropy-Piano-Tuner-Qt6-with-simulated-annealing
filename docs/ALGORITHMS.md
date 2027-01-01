@@ -358,7 +358,7 @@ In these measurements a lower entropy did **not** mean that fifths and octaves b
 - While recording, the program compares flat strings with the neighbouring keys already recorded. This has been checked with piano recordings from the internet that were detuned artificially, but not on a real piano yet.
 - The noise filter for tuning has been checked with piano recordings and noises from the internet, on a real piano only briefly so far.
 - `.ept` files saved with the algorithm *Standard tunings* cannot be opened in version 2.2.0 and earlier versions.
-- The *Quality* bar and the hint "2 pitches" in recording mode have been checked with a few recordings. So far, red has only occurred with artificial tones.
+- The *Quality* bar and the hint "2 pitches" in recording mode have been checked with a few recordings. The detection of disturbing noises, the comparison with the neighbouring keys and the rejection of recordings without clear partials have been checked with stored recordings and mixtures of tones and noises, and with version 2.6.1 on a phone at a real piano, where not all keys were recorded.
 - The new translations have not been checked by native speakers yet.
 - The spectrum is stored only up to about 10.5 kHz. Therefore only a few overtones of the highest keys are visible after the recording. That the live curve extends beyond this has not been checked with a real recording yet.
 - The extensions were built and used in the complete program under **Windows**. For Linux and macOS there is no confirmed build of this state yet. The Android app has been tried on a Samsung Galaxy A52 with Android 14, see [ANDROID.md](ANDROID.md).

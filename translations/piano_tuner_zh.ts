@@ -1015,6 +1015,26 @@
         <source>Measure pitch</source>
         <translation>测量音高</translation>
     </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="926"/>
+        <source>Saved, but %1 cents higher than the neighboring keys</source>
+        <translation>已保存，但比相邻琴键高 %1 音分</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="927"/>
+        <source>Saved, but %1 cents lower than the neighboring keys</source>
+        <translation>已保存，但比相邻琴键低 %1 音分</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="928"/>
+        <source>If the key does not really sound that way, please play it again.</source>
+        <translation>如果该键实际上并非如此发声，请重新弹奏。</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="933"/>
+        <source>Saved, but with a disturbing noise</source>
+        <translation>已保存，但有干扰噪声</translation>
+    </message>
 </context>
 <context>
     <name>PitchDialog</name>
@@ -1231,8 +1251,8 @@
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
-        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
-        <translation>此条显示所录琴键的声音与噪声相比有多清晰。绿色：有足够多的分音明显强于噪声。黄色：可以使用，但清晰的分音偏少。红色：几乎没有清晰的分音，请重新录制该键。</translation>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable, or a disturbing noise was recorded as well. Red: hardly any clear partials, please record the key again.</source>
+        <translation>此条显示所录琴键的声音与噪声相比有多清晰。绿色：有足够多的分音明显强于噪声。黄色：可以使用，但清晰的分音偏少，或同时录入了干扰噪声。红色：几乎没有清晰的分音，请重新录制该键。</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
@@ -1258,6 +1278,11 @@
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
         <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
         <translation>请更用力地弹奏该键、将麦克风移近琴弦或降低室内噪声。</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Disturbing noise: only %1 % of the sound belongs to the key. Please record it again.</source>
+        <translation>干扰噪声：只有 %1 % 的声音属于该键。请重新录制。</translation>
     </message>
 </context>
 <context>

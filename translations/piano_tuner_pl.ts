@@ -1006,6 +1006,26 @@
         <source>Measure pitch</source>
         <translation>Zmierz wysokość</translation>
     </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="926"/>
+        <source>Saved, but %1 cents higher than the neighboring keys</source>
+        <translation>Zapisano, ale o %1 centów wyżej niż sąsiednie klawisze</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="927"/>
+        <source>Saved, but %1 cents lower than the neighboring keys</source>
+        <translation>Zapisano, ale o %1 centów niżej niż sąsiednie klawisze</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="928"/>
+        <source>If the key does not really sound that way, please play it again.</source>
+        <translation>Jeśli klawisz w rzeczywistości tak nie brzmi, zagraj go ponownie.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="933"/>
+        <source>Saved, but with a disturbing noise</source>
+        <translation>Zapisano, ale z zakłócającym hałasem</translation>
+    </message>
 </context>
 <context>
     <name>PitchDialog</name>
@@ -1216,8 +1236,8 @@
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
-        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
-        <translation>Ten pasek pokazuje, jak wyraźnie nagrany klawisz odróżnia się od szumu. Zielony: wystarczająca liczba składowych jest wyraźnie głośniejsza od szumu. Żółty: nagranie użyteczne, ale składowych jest mniej, niż byłoby pożądane. Czerwony: prawie brak wyraźnych składowych, proszę nagrać klawisz ponownie.</translation>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable, or a disturbing noise was recorded as well. Red: hardly any clear partials, please record the key again.</source>
+        <translation>Ten pasek pokazuje, jak wyraźnie nagrany klawisz odróżnia się od szumu. Zielony: wystarczająca liczba składowych jest wyraźnie głośniejsza od szumu. Żółty: nagranie użyteczne, ale składowych jest mniej, niż byłoby pożądane, albo nagrano także zakłócający hałas. Czerwony: prawie brak wyraźnych składowych, proszę nagrać klawisz ponownie.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
@@ -1243,6 +1263,11 @@
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
         <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
         <translation>Proszę zagrać klawisz głośniej, przysunąć mikrofon bliżej strun lub zmniejszyć hałas w pomieszczeniu.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Disturbing noise: only %1 % of the sound belongs to the key. Please record it again.</source>
+        <translation>Zakłócający hałas: tylko %1 % dźwięku należy do klawisza. Proszę nagrać go ponownie.</translation>
     </message>
 </context>
 <context>

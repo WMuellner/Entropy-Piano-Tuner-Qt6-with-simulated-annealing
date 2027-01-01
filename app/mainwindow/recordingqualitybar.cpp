@@ -36,7 +36,7 @@ RecordingQualityBar::RecordingQualityBar(QWidget *parent) :
     QProgressBar(parent) {
 
     setFormat(tr("Quality"));
-    setWhatsThis(tr("This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again."));
+    setWhatsThis(tr("This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable, or a disturbing noise was recorded as well. Red: hardly any clear partials, please record the key again."));
     setTextVisible(false);
 
     setRange(0, 3);
@@ -113,7 +113,10 @@ void RecordingQualityBar::updateRating(const RecordingRating &rating) {
         text += "\n" + tr("Partials clearly above the noise: %1 (good from %2)")
                 .arg(rating.getClearPartials()).arg(rating.getRequiredPartials());
     }
-    if (advice) {
+    if (rating.isDisturbed()) {
+        text += "\n" + tr("Disturbing noise: only %1 % of the sound belongs to the key. Please record it again.")
+                .arg(qRound(100*rating.getPartialShare()));
+    } else if (advice) {
         text += "\n" + tr("Play the key louder, move the microphone closer to the strings or reduce the noise in the room.");
     }
     setToolTip(text);

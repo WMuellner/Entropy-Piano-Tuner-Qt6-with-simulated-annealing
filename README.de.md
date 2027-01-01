@@ -29,7 +29,7 @@ Dieses Projekt entwickelt den Entropy Piano Tuner von Haye Hinrichsen und Christ
 - Wählbare Obertöne-Ansicht des Spektrums: Grundton der Taste links, nummerierte Linien bei seinen Vielfachen. So werden Obertöne hoher Tasten und die Inharmonizität sichtbar
 - Große Stimmanzeige: Taste, Richtung, Abweichung in Cent und Hz, dazu Spektralanzeige und Stroboskop gleichzeitig
 - Beim Stimmen ändern Geräusche wie Husten oder Klopfen den Messwert meist nicht mehr
-- Balken *Qualität* beim Aufnehmen in Grün, Gelb und Rot, Hinweis auf verschieden hohe Saiten einer Taste
+- Balken *Qualität* beim Aufnehmen in Grün, Gelb und Rot, Hinweise auf Störgeräusche, auffällige Tonhöhen und verschieden hohe Saiten einer Taste
 - Fenster *Graphen* (Graphs) mit denselben Farben wie im Hauptfenster
 - Protokollanzeige, die auch die Meldungen der Algorithmen enthält
 - Zehn Sprachen: de, en, es, fr, it (neu), ko, pl, pt, ru, zh

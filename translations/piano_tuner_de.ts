@@ -1006,6 +1006,26 @@
         <source>Measure pitch</source>
         <translation>Tonhöhe messen</translation>
     </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="926"/>
+        <source>Saved, but %1 cents higher than the neighboring keys</source>
+        <translation>Gespeichert, aber %1 Cent höher als die Nachbartasten</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="927"/>
+        <source>Saved, but %1 cents lower than the neighboring keys</source>
+        <translation>Gespeichert, aber %1 Cent tiefer als die Nachbartasten</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="928"/>
+        <source>If the key does not really sound that way, please play it again.</source>
+        <translation>Falls die Taste nicht wirklich so klingt, bitte noch einmal spielen.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="933"/>
+        <source>Saved, but with a disturbing noise</source>
+        <translation>Gespeichert, aber mit Störgeräusch</translation>
+    </message>
 </context>
 <context>
     <name>PitchDialog</name>
@@ -1216,8 +1236,8 @@
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
-        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
-        <translation>Diese Leiste zeigt, wie deutlich sich die aufgenommene Taste vom Rauschen abhebt. Grün: genügend Teiltöne sind deutlich lauter als das Rauschen. Gelb: brauchbar, aber weniger Teiltöne als wünschenswert. Rot: kaum deutliche Teiltöne, bitte die Taste noch einmal aufnehmen.</translation>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable, or a disturbing noise was recorded as well. Red: hardly any clear partials, please record the key again.</source>
+        <translation>Diese Leiste zeigt, wie deutlich sich die aufgenommene Taste vom Rauschen abhebt. Grün: genügend Teiltöne sind deutlich lauter als das Rauschen. Gelb: brauchbar, aber weniger Teiltöne als wünschenswert, oder ein Störgeräusch wurde mit aufgenommen. Rot: kaum deutliche Teiltöne, bitte die Taste noch einmal aufnehmen.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
@@ -1243,6 +1263,11 @@
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
         <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
         <translation>Schlagen Sie die Taste kräftiger an, stellen Sie das Mikrofon näher an die Saiten oder verringern Sie die Geräusche im Raum.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Disturbing noise: only %1 % of the sound belongs to the key. Please record it again.</source>
+        <translation>Störgeräusch: Nur %1 % des Klangs gehören zur Taste. Bitte noch einmal aufnehmen.</translation>
     </message>
 </context>
 <context>

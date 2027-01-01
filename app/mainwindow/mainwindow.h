@@ -164,6 +164,9 @@ private:
     /// Tell the user in large letters why the last recording was not saved
     void showRecordingHint(const MessageSignalAnalysis &message);
 
+    /// Tell the user in large letters if the recording was saved but is doubtful
+    void showDoubtfulRecordingHint(int keynumber, const Key &key);
+
     ///////////////////////////////////////////////////////////////////////////////
     /// \brief Show a short text on top of the window if there is no status bar.
     /// \param text : Text, disappears after some seconds
@@ -249,7 +252,7 @@ private:
 
     /// Progress display on the lower right side
     ProgressDisplay *mProgressDisplay = nullptr;
-    RecordingHint *mRecordingHint = nullptr;    ///< message if a recording was not saved
+    RecordingHint *mRecordingHint = nullptr;    ///< message if a recording was not saved or is doubtful
 
     QToolBar *mFileToolBar = nullptr;
 

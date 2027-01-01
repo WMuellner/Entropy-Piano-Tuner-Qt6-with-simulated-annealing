@@ -29,7 +29,7 @@ This project is an independent continuation of the Entropy Piano Tuner by Haye H
 - Optional overtone view of the spectrum: the fundamental of the key at the left, numbered lines at its multiples, so that overtones of high keys and the inharmonicity become visible
 - Large tuning indicator: key, direction, deviation in cents and Hz, with spectral display and stroboscope at the same time
 - While tuning, noises such as coughing or knocking usually no longer change the measured value
-- *Quality* bar in green, yellow and red while recording, hint about strings of a key at different pitches
+- *Quality* bar in green, yellow and red while recording, hints about disturbing noises, conspicuous pitches and strings of a key at different pitches
 - *Graphs* window with the same colours as the main window
 - Log viewer that includes the messages of the algorithms
 - Ten languages: de, en, es, fr, it (new), ko, pl, pt, ru, zh

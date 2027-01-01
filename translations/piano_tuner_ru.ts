@@ -1007,6 +1007,26 @@
         <source>Measure pitch</source>
         <translation>Измерить высоту</translation>
     </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="926"/>
+        <source>Saved, but %1 cents higher than the neighboring keys</source>
+        <translation>Сохранено, но на %1 центов выше соседних клавиш</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="927"/>
+        <source>Saved, but %1 cents lower than the neighboring keys</source>
+        <translation>Сохранено, но на %1 центов ниже соседних клавиш</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="928"/>
+        <source>If the key does not really sound that way, please play it again.</source>
+        <translation>Если клавиша на самом деле так не звучит, сыграйте её ещё раз.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="933"/>
+        <source>Saved, but with a disturbing noise</source>
+        <translation>Сохранено, но с посторонним шумом</translation>
+    </message>
 </context>
 <context>
     <name>PitchDialog</name>
@@ -1217,8 +1237,8 @@
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
-        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
-        <translation>Эта полоса показывает, насколько отчётливо записанная клавиша выделяется на фоне шума. Зелёный: достаточное количество обертонов заметно громче шума. Жёлтый: запись пригодна, но обертонов меньше, чем желательно. Красный: отчётливых обертонов почти нет, запишите клавишу ещё раз.</translation>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable, or a disturbing noise was recorded as well. Red: hardly any clear partials, please record the key again.</source>
+        <translation>Эта полоса показывает, насколько отчётливо записанная клавиша выделяется на фоне шума. Зелёный: достаточное количество обертонов заметно громче шума. Жёлтый: запись пригодна, но обертонов меньше, чем желательно, или вместе с клавишей записан посторонний шум. Красный: отчётливых обертонов почти нет, запишите клавишу ещё раз.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
@@ -1244,6 +1264,11 @@
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
         <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
         <translation>Нажмите клавишу сильнее, поднесите микрофон ближе к струнам или уменьшите шум в помещении.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Disturbing noise: only %1 % of the sound belongs to the key. Please record it again.</source>
+        <translation>Посторонний шум: только %1 % звука относится к клавише. Запишите её ещё раз.</translation>
     </message>
 </context>
 <context>

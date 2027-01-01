@@ -26,6 +26,7 @@
 
 #include "prerequisites.h"
 #include "../piano/key.h"
+#include "../piano/piano.h"
 
 ///////////////////////////////////////////////////////////////////////////////
 /// \brief Practical rating of a recorded key
@@ -34,7 +35,9 @@
 ///
 /// 1. Is the recording clear enough? This is the number of partials which are
 ///    clearly louder than the noise between them. The higher the key the fewer
-///    partials exist, therefore fewer are required.
+///    partials exist, therefore fewer are required. In addition, most of the
+///    energy has to be in the partials. Otherwise a disturbing noise (coughing,
+///    knocking, talking) was recorded together with the key.
 ///
 /// 2. Do the strings of the key sound at different pitches? Then the recorded
 ///    frequency is only that of the loudest string, and the neighboring strings
@@ -58,7 +61,7 @@ public:
     {
         NONE,       ///< Nothing recorded
         POOR,       ///< Hardly any partial can be distinguished from the noise
-        FAIR,       ///< Usable, but fewer clear partials than desirable
+        FAIR,       ///< Usable, but fewer clear partials than desirable or a noise
         GOOD        ///< Enough clear partials
     };
 
@@ -73,6 +76,12 @@ public:
     /// Number of clear partials which are needed for a good level
     int    getRequiredPartials() const { return mRequiredPartials; }
 
+    /// Share of the energy which belongs to the partials of the key (0...1)
+    double getPartialShare() const { return mPartialShare; }
+
+    /// Was a disturbing noise recorded together with the key?
+    bool   isDisturbed() const { return mDisturbed; }
+
     /// Largest distance between the pitches of the strings in cents, or zero if
     /// only a single pitch was found
     double getPitchDistance() const { return mPitchDistance; }
@@ -80,6 +89,9 @@ public:
     /// Is the pitch distance reliable? In the high treble only one or two
     /// partials are left, and two devices did not always agree.
     bool   isPitchDistanceReliable() const { return mPitchDistanceReliable; }
+
+    /// Distance to the pitch of the neighboring keys in cents, zero if unknown
+    static double getNeighborDistance (const Piano &piano, int keynumber, double frequency);
 
 private:
     /// Partial found in the spectrum
@@ -90,12 +102,15 @@ private:
     };
 
     void findPartials (const Key &key);
+    void findPartialShare (const Key &key);
     void findPitchDistance (const Key::SpectrumType &spectrum);
 
     std::vector<Partial> mPartials;             ///< Partials within the spectrum
     Level  mLevel = Level::NONE;                ///< Resulting level
     int    mClearPartials = 0;                  ///< Number of clear partials
     int    mRequiredPartials = 0;               ///< Partials for a good level
+    double mPartialShare = 0;                   ///< Share of the energy in partials
+    bool   mDisturbed = false;                  ///< Disturbing noise in the recording
     double mPitchDistance = 0;                  ///< Pitch distance in cents
     bool   mPitchDistanceReliable = true;       ///< Pitch distance is reliable
 };

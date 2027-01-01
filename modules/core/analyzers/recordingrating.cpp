@@ -42,6 +42,21 @@ const int PEAK_RANGE = 25;
 /// Height above the noise in dB at which a partial counts as clear
 const double CLEAR_DECIBEL = 20;
 
+/// All energy up to this distance in cents from a partial belongs to the key
+const int SHARE_RANGE = 35;
+
+/// Highest partial taken into account for the share of the energy
+const int MAX_SHARE_PARTIAL = 39;
+
+/// Number of neighboring keys used for a comparison of the pitch ...
+const int MAX_NEIGHBORS = 5;
+
+/// ... at least this number is needed ...
+const int MIN_NEIGHBORS = 3;
+
+/// ... and they must not be farther away than this number of keys
+const int NEIGHBOR_RANGE = 6;
+
 /// Different pitches are searched up to this distance in cents
 const int PITCH_RANGE = 30;
 
@@ -82,6 +97,33 @@ int requiredPartials (double f)
     return 1;
 }
 
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Share of the energy which has to belong to the partials
+///
+/// Undisturbed recordings usually reach more than 0.9. From D7 on the tone is
+/// short and weak, and a single undisturbed recording has shown only 0.58.
+/// \param f : Frequency of the key in Hz
+///////////////////////////////////////////////////////////////////////////////
+
+double requiredShare (double f)
+{
+    return f < 2283 ? 0.6 : 0.5;
+}
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Inharmonicity of a key
+///
+/// Without a measured value the average of pianos is used (see FFTAnalyzer).
+///////////////////////////////////////////////////////////////////////////////
+
+double getInharmonicity (const Key &key)
+{
+    const double f = key.getRecordedFrequency();
+    const double B = key.getMeasuredInharmonicity();
+    if (B > 0) return B;
+    return f > 100 ? exp(-15.45 + 1.354*log(f)) : 0.000099575;
+}
+
 } // namespace
 
 
@@ -108,6 +150,11 @@ RecordingRating::RecordingRating (const Key &key)
     else if (mClearPartials > 0 and 2*mClearPartials >= mRequiredPartials) mLevel = Level::FAIR;
     else mLevel = Level::POOR;
 
+    // A noise recorded together with the key lowers the level
+    findPartialShare(key);
+    mDisturbed = (mPartialShare < requiredShare(key.getRecordedFrequency()));
+    if (mDisturbed and mLevel == Level::GOOD) mLevel = Level::FAIR;
+
     findPitchDistance(key.getSpectrum());
     mPitchDistanceReliable = (key.getRecordedFrequency() < RELIABLE_PITCH_FREQUENCY);
 }
@@ -132,9 +179,7 @@ void RecordingRating::findPartials (const Key &key)
     if (std::none_of(spectrum.begin(), spectrum.end(), [](double x) { return x > 0; })) return;
 
     const double f = key.getRecordedFrequency();
-    double B = key.getMeasuredInharmonicity();
-    // Without a measured value use the average of pianos (see FFTAnalyzer)
-    if (B <= 0) B = (f > 100 ? exp(-15.45 + 1.354*log(f)) : 0.000099575);
+    const double B = getInharmonicity(key);
 
     // Append the part of the spectrum between two frequencies
     std::vector<double> noise;
@@ -170,6 +215,87 @@ void RecordingRating::findPartials (const Key &key)
         mPartials.push_back({static_cast<int>(position),
                              10*log10(std::max(peak,tiny) / std::max(level,tiny))});
     }
+}
+
+
+//-----------------------------------------------------------------------------
+//                   Share of the energy in the partials
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Find the share of the energy which belongs to the partials
+///
+/// A piano string produces sharp lines, whereas coughing, knocking and talking
+/// spread over the whole spectrum. The range below the fundamental is ignored,
+/// since it contains the rumble of the room.
+/// \param key : The key with spectrum, recorded frequency and inharmonicity
+///////////////////////////////////////////////////////////////////////////////
+
+void RecordingRating::findPartialShare (const Key &key)
+{
+    const Key::SpectrumType &spectrum = key.getSpectrum();
+    const int size = static_cast<int>(spectrum.size());
+    const double f = key.getRecordedFrequency();
+    const double B = getInharmonicity(key);
+
+    // first index that does not belong to the range below the fundamental
+    const double lowest = std::max(f*5/6, Key::IndexToFrequency(0));
+    int next = std::max(0, static_cast<int>(Key::FrequencyToRealIndex(lowest)));
+
+    double total = 0, partials = 0;
+    for (int i = next; i < size; ++i) total += spectrum[i];
+
+    for (int n = 1; n <= MAX_SHARE_PARTIAL; ++n)
+    {
+        const double fn = f * n * sqrt((1 + B*n*n) / (1 + B));
+        const int position = static_cast<int>(Key::FrequencyToRealIndex(fn));
+        if (position - SHARE_RANGE >= size) break;
+        // high partials overlap, therefore each index is counted only once
+        const int end = std::min(size, position + SHARE_RANGE + 1);
+        for (int i = std::max(next, position - SHARE_RANGE); i < end; ++i) partials += spectrum[i];
+        next = std::max(next, end);
+    }
+    mPartialShare = (total > 0 ? partials/total : 0);
+}
+
+
+//-----------------------------------------------------------------------------
+//                 Compare the pitch with the neighboring keys
+//-----------------------------------------------------------------------------
+
+///////////////////////////////////////////////////////////////////////////////
+/// \brief Distance to the pitch of the neighboring keys
+///
+/// A noise or another key sounding at the same time may lead to a wrong
+/// frequency. The neighboring keys tell whether it is plausible, even if the
+/// whole piano is out of tune. The median of them is used, so that a single
+/// wrong neighbor does not matter. Keys which have been tuned after the
+/// recording are ignored, since they have a different pitch now.
+/// \param piano : The piano with the keys recorded so far
+/// \param keynumber : Number of the key, which itself is not compared
+/// \param frequency : Recorded frequency of this key in Hz
+/// \return Distance in cents, positive if the key is too high. Zero if there
+/// are not enough recorded neighbors.
+///////////////////////////////////////////////////////////////////////////////
+
+double RecordingRating::getNeighborDistance (const Piano &piano, int keynumber, double frequency)
+{
+    const int numberOfKeys = piano.getKeyboard().getNumberOfKeys();
+    if (keynumber < 0 or keynumber >= numberOfKeys or frequency <= 0) return 0;
+
+    std::vector<double> distances;
+    for (int d = 1; d <= NEIGHBOR_RANGE; ++d) for (const int k : {keynumber-d, keynumber+d})
+    {
+        if (k < 0 or k >= numberOfKeys or static_cast<int>(distances.size()) >= MAX_NEIGHBORS) continue;
+        const Key &key = piano.getKey(k);
+        if (not key.isRecorded() or key.getRecordedFrequency() < 20 or key.getTunedFrequency() > 0) continue;
+        distances.push_back(1200*log2(frequency/key.getRecordedFrequency()) - 100*(keynumber-k));
+    }
+    if (static_cast<int>(distances.size()) < MIN_NEIGHBORS) return 0;
+
+    std::sort(distances.begin(), distances.end());
+    const size_t middle = distances.size()/2;
+    return distances.size() % 2 == 1 ? distances[middle] : (distances[middle-1]+distances[middle])/2;
 }
 
 

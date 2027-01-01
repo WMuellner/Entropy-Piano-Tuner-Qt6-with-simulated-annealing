@@ -3,6 +3,20 @@ entropypianotuner (2.6.1) stable; urgency=medium
   * Fixed: Selecting a key could play its sound although the speaker was
     switched off, noticed on Android. Sounds of keys selected while the speaker
     is off are no longer played after it has been switched on again
+  * Fixed: In recording mode, selecting a key does not play its computed sound
+    any more. With the speaker switched on, the microphone could pick it up when
+    keys of an already calculated piano were recorded again, and a wrong pitch
+    could be saved
+  * Recording: A recorded key is confirmed by its recorded sound, played for a
+    moment, instead of the beep of version 2.6.0. The next recording cannot
+    start before this sound has faded away
+  * Recording: The bar "Quality" also turns yellow if a disturbing noise was
+    recorded together with the key. New hint "Saved, but with a disturbing
+    noise"
+  * Recording: Recordings with hardly any clear partials (so far shown in red)
+    are not saved any more, a previous recording of the key is kept
+  * Recording: New hint if a saved key is more than 50 cents higher or lower
+    than the neighboring keys
   * Android: The app is offered as an APK file, see docs/ANDROID.md
 
  -- Walter Müllner (based on Haye Hinrichsen)  Fri, 01 Jan 2027

@@ -843,6 +843,26 @@
         <source>Measure pitch</source>
         <translation>Medir altura</translation>
     </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="926"/>
+        <source>Saved, but %1 cents higher than the neighboring keys</source>
+        <translation>Salvo, mas %1 cents mais alto do que as teclas vizinhas</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="927"/>
+        <source>Saved, but %1 cents lower than the neighboring keys</source>
+        <translation>Salvo, mas %1 cents mais baixo do que as teclas vizinhas</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="928"/>
+        <source>If the key does not really sound that way, please play it again.</source>
+        <translation>Se a tecla não soa realmente assim, toque-a novamente.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="933"/>
+        <source>Saved, but with a disturbing noise</source>
+        <translation>Salvo, mas com um ruído perturbador</translation>
+    </message>
 </context>
 <context>
     <name>PitchDialog</name>
@@ -1035,8 +1055,8 @@
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
-        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
-        <translation>Esta barra mostra com que clareza a tecla gravada se destaca do ruído. Verde: há parciais suficientes claramente mais fortes do que o ruído. Amarelo: utilizável, mas com menos parciais do que o desejável. Vermelho: quase nenhum parcial claro, grave a tecla novamente.</translation>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable, or a disturbing noise was recorded as well. Red: hardly any clear partials, please record the key again.</source>
+        <translation>Esta barra mostra com que clareza a tecla gravada se destaca do ruído. Verde: há parciais suficientes claramente mais fortes do que o ruído. Amarelo: utilizável, mas com menos parciais do que o desejável, ou um ruído perturbador também foi gravado. Vermelho: quase nenhum parcial claro, grave a tecla novamente.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
@@ -1062,6 +1082,11 @@
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
         <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
         <translation>Toque a tecla com mais força, aproxime o microfone das cordas ou reduza o ruído na sala.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Disturbing noise: only %1 % of the sound belongs to the key. Please record it again.</source>
+        <translation>Ruído perturbador: apenas %1 % do som pertence à tecla. Grave-a novamente.</translation>
     </message>
 </context>
 <context>

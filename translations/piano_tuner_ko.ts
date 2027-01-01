@@ -1004,6 +1004,26 @@
         <source>Measure pitch</source>
         <translation>피치 측정</translation>
     </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="926"/>
+        <source>Saved, but %1 cents higher than the neighboring keys</source>
+        <translation>저장되었지만 이웃 건반보다 %1센트 높습니다</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="927"/>
+        <source>Saved, but %1 cents lower than the neighboring keys</source>
+        <translation>저장되었지만 이웃 건반보다 %1센트 낮습니다</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="928"/>
+        <source>If the key does not really sound that way, please play it again.</source>
+        <translation>건반이 실제로 그렇게 울리지 않는다면 다시 눌러 주세요.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/mainwindow.cpp" line="933"/>
+        <source>Saved, but with a disturbing noise</source>
+        <translation>저장되었지만 방해되는 소음이 있습니다</translation>
+    </message>
 </context>
 <context>
     <name>PitchDialog</name>
@@ -1214,8 +1234,8 @@
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="39"/>
-        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable. Red: hardly any clear partials, please record the key again.</source>
-        <translation>이 막대는 녹음된 건반이 잡음과 얼마나 뚜렷하게 구별되는지 보여 줍니다. 녹색: 충분한 수의 부분음이 잡음보다 뚜렷하게 큽니다. 노란색: 사용할 수 있지만 부분음이 바람직한 수보다 적습니다. 빨간색: 뚜렷한 부분음이 거의 없으므로 건반을 다시 녹음하십시오.</translation>
+        <source>This bar shows how clearly the recorded key stands out from the noise. Green: enough partials are clearly louder than the noise. Yellow: usable, but fewer partials than desirable, or a disturbing noise was recorded as well. Red: hardly any clear partials, please record the key again.</source>
+        <translation>이 막대는 녹음된 건반이 잡음과 얼마나 뚜렷하게 구별되는지 보여 줍니다. 녹색: 충분한 수의 부분음이 잡음보다 뚜렷하게 큽니다. 노란색: 사용할 수 있지만 부분음이 바람직한 수보다 적거나 방해되는 소음이 함께 녹음되었습니다. 빨간색: 뚜렷한 부분음이 거의 없으므로 건반을 다시 녹음하십시오.</translation>
     </message>
     <message>
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="96"/>
@@ -1241,6 +1261,11 @@
         <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
         <source>Play the key louder, move the microphone closer to the strings or reduce the noise in the room.</source>
         <translation>건반을 더 세게 치거나 마이크를 현에 더 가까이 두거나 방 안의 소음을 줄이십시오.</translation>
+    </message>
+    <message>
+        <location filename="../app/mainwindow/recordingqualitybar.cpp" line="117"/>
+        <source>Disturbing noise: only %1 % of the sound belongs to the key. Please record it again.</source>
+        <translation>방해되는 소음: 소리의 %1 %만 이 건반의 소리입니다. 다시 녹음하십시오.</translation>
     </message>
 </context>
 <context>

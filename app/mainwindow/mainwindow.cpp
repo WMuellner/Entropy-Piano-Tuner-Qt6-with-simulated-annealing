@@ -18,6 +18,7 @@
  *****************************************************************************/
 
 #include "mainwindow.h"
+#include "../core/analyzers/recordingrating.h"
 #include "../core/messages/message.h"
 #include "../core/messages/messagecaluclationprogress.h"
 #include "../core/messages/messagefinalkey.h"
@@ -838,6 +839,7 @@ void MainWindow::handleMessage(MessagePtr m) {
     // changed. Show only the frequency of the selected key.
     if (message->getKeyNumber() == mKeyboardGraphicsView->getSelectedKeyIndex()) {
       updateFrequency(keyptr.get());
+      showDoubtfulRecordingHint(message->getKeyNumber(), *keyptr);
     }
     break;
   }
@@ -904,6 +906,33 @@ void MainWindow::showRecordingHint(const MessageSignalAnalysis &message) {
                 .arg(detected, selected),
       tr("To record %1, select it on the screen first and play it again.")
           .arg(detected));
+}
+
+void MainWindow::showDoubtfulRecordingHint(int keynumber, const Key &key) {
+  if (mClosing || mCurrentMode != MODE_RECORDING) {
+    return;
+  }
+
+  // A larger distance to the neighboring keys is unusual even if the piano is
+  // out of tune. Probably another key or a noise was recorded.
+  const double maximalDistance = 50;
+  const double distance = RecordingRating::getNeighborDistance(
+      mCore->getPianoManager()->getPiano(), keynumber,
+      key.getRecordedFrequency());
+  if (qAbs(distance) > maximalDistance) {
+    const int cents = qRound(qAbs(distance));
+    mRecordingHint->showHint(
+        distance > 0
+            ? tr("Saved, but %1 cents higher than the neighboring keys").arg(cents)
+            : tr("Saved, but %1 cents lower than the neighboring keys").arg(cents),
+        tr("If the key does not really sound that way, please play it again."));
+    return;
+  }
+
+  if (RecordingRating(key).isDisturbed()) {
+    mRecordingHint->showHint(tr("Saved, but with a disturbing noise"),
+                             tr("Please play the key again."));
+  }
 }
 
 void MainWindow::rememberGraphHeights() {

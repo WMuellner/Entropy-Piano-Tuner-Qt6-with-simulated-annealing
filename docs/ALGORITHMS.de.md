@@ -358,7 +358,7 @@ Eine kleinere Entropie bedeutete in diesen Messungen **nicht**, dass Quinten und
 - Beim Aufnehmen vergleicht das Programm zu tiefe Saiten mit den schon aufgenommenen Nachbartasten. Das ist mit Klavieraufnahmen aus dem Internet geprüft, die künstlich verstimmt wurden, aber noch nicht an einem echten Klavier.
 - Der Geräusch-Filter beim Stimmen ist mit Klavieraufnahmen und Geräuschen aus dem Internet geprüft, an einem echten Klavier bisher nur kurz.
 - `.ept`-Dateien, die mit dem Algorithmus *Standard-Stimmungen* gespeichert sind, lassen sich in Version 2.2.0 und früheren nicht öffnen.
-- Der Balken *Qualität* und der Hinweis „2 Tonhöhen“ beim Aufnehmen sind an wenigen Aufnahmen geprüft. Rot kam bisher nur bei künstlichen Tönen vor.
+- Der Balken *Qualität* und der Hinweis „2 Tonhöhen“ beim Aufnehmen sind an wenigen Aufnahmen geprüft. Das Erkennen von Störgeräuschen, der Vergleich mit den Nachbartasten und das Verwerfen von Aufnahmen ohne deutliche Teiltöne sind mit gespeicherten Aufnahmen und Mischungen aus Tönen und Geräuschen geprüft, außerdem mit Version 2.6.1 am Handy an einem echten Klavier, dort aber nicht mit allen Tasten.
 - Die neuen Übersetzungen hat noch kein Muttersprachler geprüft.
 - Gespeichert wird das Spektrum nur bis rund 10,5 kHz. In den höchsten Tasten sind deshalb nach der Aufnahme nur wenige Obertöne zu sehen. Dass die laufende Kurve darüber hinausgeht, ist noch nicht mit einer echten Aufnahme geprüft.
 - Die Erweiterungen wurden im vollständigen Programm unter **Windows** gebaut und benutzt. Für Linux und macOS gibt es noch keinen bestätigten Bau dieses Standes. Die Android-App ist auf einem Samsung Galaxy A52 mit Android 14 ausprobiert, siehe [ANDROID.de.md](ANDROID.de.md).

@@ -113,6 +113,13 @@ void SoundGenerator::handleMessage(MessagePtr m)
             mSynthesizer.releaseSound(mSelectedKey);
         }
         mSelectedKey = message->getKeyNumber();
+
+        // While recording the microphone would pick up the sound of the key. It
+        // could start a recording by itself or, since the selection moves during
+        // a keystroke, falsify the pitch of the string. Only the short
+        // confirmation tone is played, see playConfirmationTone.
+        if (mOperationMode == MODE_RECORDING) break;
+
         if (mSelectedKey >= 0 && mSelectedKey < mNumberOfKeys && mPiano)
         {
             const auto mode = Settings::getSingleton().getSoundGeneratorMode();
@@ -252,7 +259,7 @@ void SoundGenerator::handleMessage(MessagePtr m)
     // RECALCULATE THE SOUND AND PLAY A CONFIRMATION TONE IN THE RECORDING MODE
     case Message::MSG_FINAL_KEY:
         {
-            // confirm the recorded key in recording mode by a short beep.
+            // confirm the recorded key in recording mode by a short sound.
             if (mOperationMode==MODE_RECORDING)
             {
                 auto message(std::static_pointer_cast<MessageFinalKey>(m));
@@ -262,7 +269,7 @@ void SoundGenerator::handleMessage(MessagePtr m)
                 if (keynumber == mSelectedKey and spectrum.size() > 0)
                 {
                     preCalculateSoundOfKey (keynumber,spectrum);
-                    playConfirmationTone(keynumber,message->getFinalKey()->getRecordedFrequency());
+                    playConfirmationTone(keynumber);
                 }
             }
         }
@@ -288,39 +295,33 @@ void SoundGenerator::handleMessage(MessagePtr m)
 //-----------------------------------------------------------------------------
 
 ///////////////////////////////////////////////////////////////////////////////
-/// \brief Confirm the recording of a key by a short beep
+/// \brief Confirm the recording of a key by playing it back for a moment
 ///
-/// The beep is a pure tone with the note name of the recorded key. It is
-/// shifted by octaves to the range between 440 and 880 Hz, where the small
-/// loudspeakers of laptops and phones work well. While it can be heard, the
-/// start of the next recording is blocked. If the loudspeaker is muted, there
-/// is no beep and therefore no need to wait.
+/// The recorded sound is played at its recorded pitch and fades out quickly, so
+/// that the user can hear which sound has been stored. The start of the next
+/// recording is blocked until the sound has certainly faded away. If the
+/// loudspeaker is muted, there is no sound and therefore no need to wait.
 /// \param keynumber : Number of the key
-/// \param frequency : Recorded frequency of the key in Hz
 ///////////////////////////////////////////////////////////////////////////////
 
-void SoundGenerator::playConfirmationTone (int keynumber, double frequency)
+void SoundGenerator::playConfirmationTone (int keynumber)
 {
-    if (frequency <= 0) return;
     if (mAudioInterface and mAudioInterface->isSuspended()) return;
 
-    // quarter tone tolerance, so that a flat A does not jump by an octave
-    const double lowest = 440 * pow(2, -0.5/12);
-    while (frequency < lowest) frequency *= 2;
-    while (frequency >= 2*lowest) frequency /= 2;
+    // Start within 1/50 second, then decay. Including the reverb the sound is
+    // weaker by 60 dB after less than one second. The rest is a reserve for the
+    // way through the audio system and the room to the microphone. The signal
+    // analyzer pauses for the same time after each recording anyway.
+    const int BLOCK_MS = 1500;
 
-    // Start within 1/50 second, then decay. After BEEP_MS milliseconds the
-    // beep including the reverb has faded away.
-    const int BEEP_MS = 250;
-    // Time for the way through the audio system and the room to the microphone
-    const int LATENCY_MS = 200;
+    // This call waits until the waveform is ready, so block the start afterwards
+    mSynthesizer.playSound(keynumber,1,0.6,Envelope(50,8,0,30),true,false);
 
     if (mAudioRecorder)
     {
         const int buffer = (mAudioInterface ? mAudioInterface->getBufferSizeMS() : 0);
-        mAudioRecorder->blockStart(BEEP_MS + LATENCY_MS + buffer);
+        mAudioRecorder->blockStart(BLOCK_MS + buffer);
     }
-    mSynthesizer.playSound(keynumber,frequency,2,Envelope(50,15,0,30),false,false);
 }
 
 

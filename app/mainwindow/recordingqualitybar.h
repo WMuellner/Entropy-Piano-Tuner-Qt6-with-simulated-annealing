@@ -37,7 +37,8 @@
 /// In the Signal-Analyzer panel the tuner application shows a vertical
 /// progress bar which indicates the quality of the recorded key. The bar has
 /// three levels (green, yellow, red). They tell how many partials are clearly
-/// louder than the noise, see RecordingRating.
+/// louder than the noise and whether a disturbing noise was recorded as well,
+/// see RecordingRating.
 ///////////////////////////////////////////////////////////////////////////////
 
 class RecordingQualityBar : public QProgressBar, public MessageListener

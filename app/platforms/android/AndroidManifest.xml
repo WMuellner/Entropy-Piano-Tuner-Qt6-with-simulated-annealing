@@ -1,5 +1,5 @@
 <?xml version="1.0"?>
-<manifest package="io.github.wmuellner.entropytuner" xmlns:android="http://schemas.android.com/apk/res/android" android:versionName="2.6.0" android:versionCode="35" android:installLocation="auto">
+<manifest package="io.github.wmuellner.entropytuner" xmlns:android="http://schemas.android.com/apk/res/android" android:versionName="2.6.1" android:versionCode="36" android:installLocation="auto">
     <!-- The minimum and the target version of Android are set by Qt. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>

@@ -356,7 +356,7 @@ Eine kleinere Entropie bedeutete in diesen Messungen **nicht**, dass Quinten und
 
 - *Tonhöhe messen* ist an einem echten Klavier mit A4 bei etwa 429 Hz getestet, das sind rund 44 Cent unter 440 Hz. Größere Abweichungen sind bisher nur mit künstlichen Klaviertönen geprüft.
 - Beim Aufnehmen vergleicht das Programm zu tiefe Saiten mit den schon aufgenommenen Nachbartasten. Das ist mit Klavieraufnahmen aus dem Internet geprüft, die künstlich verstimmt wurden, aber noch nicht an einem echten Klavier.
-- Der Geräusch-Filter beim Stimmen ist mit Klavieraufnahmen und Geräuschen aus dem Internet geprüft, aber noch nicht an einem echten Klavier.
+- Der Geräusch-Filter beim Stimmen ist mit Klavieraufnahmen und Geräuschen aus dem Internet geprüft, an einem echten Klavier bisher nur kurz.
 - `.ept`-Dateien, die mit dem Algorithmus *Standard-Stimmungen* gespeichert sind, lassen sich in Version 2.2.0 und früheren nicht öffnen.
 - Der Balken *Qualität* und der Hinweis „2 Tonhöhen“ beim Aufnehmen sind an wenigen Aufnahmen geprüft. Rot kam bisher nur bei künstlichen Tönen vor.
 - Die neuen Übersetzungen hat noch kein Muttersprachler geprüft.

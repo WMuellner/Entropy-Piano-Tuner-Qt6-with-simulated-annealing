@@ -7,13 +7,18 @@ This short guide only describes what is different on the phone compared with the
 ## 1. Requirements and installation
 
 - **Android 9 to 17.** So far the app has been tried on a Samsung Galaxy A52 with Android 14.
+- The offered APK file is for devices with a **64-bit ARM processor** (arm64-v8a).
 - The app only runs in **landscape** orientation.
 
-To install the app from an APK file:
+To install the app:
 
-1. Copy the APK file to the phone and tap it.
-2. If it does not come from an app store, Android asks once whether apps from this source may be installed. This has to be allowed.
+1. Download the file `EntropyTuner-Qt6-v…-Android-arm64.apk` from the [Releases](https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/releases) page on the phone, or copy it from the PC to the phone. Then tap the file.
+2. As it does not come from an app store, Android asks once whether apps from this source may be installed. This has to be allowed.
 3. Start the app *Entropy Tuner*. When it asks for the **microphone**, grant the permission. Without it the app can neither record nor measure while tuning.
+
+From January 2027 on, Google is [gradually introducing](https://developer.android.com/blog/posts/android-developer-verification-2027) a check of the developer registration for all sources of apps. Android may then require additional steps to install apps that are not registered.
+
+The licences of the included components are offered on the Releases page as a separate file, `EntropyTuner-Qt6-v…-Android-Licenses.zip`.
 
 ## 2. The screen
 

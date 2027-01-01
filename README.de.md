@@ -70,7 +70,7 @@ Warum es schneller geht, erklärt [ALGORITHMS.de.md, Abschnitt 1.4](docs/ALGORIT
 
 ## Download
 
-Für Windows (64 Bit) gibt es das Programm als ZIP-Datei unter [Releases](https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/releases). ZIP vollständig entpacken und `entropypianotuner.exe` starten; Qt muss nicht installiert sein. Auf anderen Systemen muss man das Programm selbst bauen.
+Für Windows (64 Bit) gibt es das Programm als ZIP-Datei unter [Releases](https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/releases). ZIP vollständig entpacken und `entropypianotuner.exe` starten; Qt muss nicht installiert sein. Für Android-Handys gibt es ab Version 2.6.1 eine APK-Datei, siehe [ANDROID.de.md](docs/ANDROID.de.md). Auf anderen Systemen muss man das Programm selbst bauen.
 
 ## Kurzanleitung
 
@@ -90,7 +90,7 @@ Die Bibliotheken Qwt und qtmidi gehören nicht zu diesem Repository. Die Setup-S
 
 ## Plattformen
 
-Die Erweiterungen dieses Projekts wurden unter **Windows** gebaut und benutzt (Qt 6.12, MinGW-w64). Das ursprüngliche Projekt unterstützt weitere Plattformen, für diese Weiterentwicklung gibt es dort aber noch keinen bestätigten Bau. Eine Android-App ist in Arbeit und noch nicht veröffentlicht, siehe [ANDROID.de.md](docs/ANDROID.de.md).
+Die Erweiterungen dieses Projekts wurden unter **Windows** gebaut und benutzt (Qt 6.12, MinGW-w64). Das ursprüngliche Projekt unterstützt weitere Plattformen, für diese Weiterentwicklung gibt es dort außer für Android aber noch keinen bestätigten Bau. Die Android-App ist bisher auf einem Samsung Galaxy A52 mit Android 14 ausprobiert, siehe [ANDROID.de.md](docs/ANDROID.de.md).
 
 ## Bekannte Einschränkungen
 

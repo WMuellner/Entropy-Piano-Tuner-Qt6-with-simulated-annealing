@@ -7,13 +7,18 @@ Diese Kurzanleitung beschreibt nur, was auf dem Handy anders ist als am PC. Wie 
 ## 1. Voraussetzungen und Installation
 
 - **Android 9 bis 17.** Ausprobiert ist die App bisher auf einem Samsung Galaxy A52 mit Android 14.
+- Die angebotene APK-Datei ist für Geräte mit **64-Bit-ARM-Prozessor** (arm64-v8a).
 - Die App läuft nur im **Querformat**.
 
-So installiert man die App aus einer APK-Datei:
+So installiert man die App:
 
-1. Die APK-Datei auf das Handy kopieren und antippen.
-2. Kommt sie nicht aus einem App-Store, fragt Android einmal, ob Apps aus dieser Quelle installiert werden dürfen. Das muss man erlauben.
+1. Die Datei `EntropyTuner-Qt6-v…-Android-arm64.apk` von der Seite [Releases](https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/releases) am Handy herunterladen oder vom PC auf das Handy kopieren. Dann die Datei antippen.
+2. Weil sie nicht aus einem App-Store kommt, fragt Android einmal, ob Apps aus dieser Quelle installiert werden dürfen. Das muss man erlauben.
 3. Die App *Entropy Tuner* starten. Wenn sie nach dem **Mikrofon** fragt, die Berechtigung erteilen. Ohne sie kann die App weder aufnehmen noch beim Stimmen messen.
+
+Google führt ab Januar 2027 [schrittweise](https://developer.android.com/blog/posts/android-developer-verification-2027) eine Prüfung der Entwickler-Registrierung für alle Bezugsquellen von Apps ein. Android kann dann für nicht registrierte Apps zusätzliche Schritte bei der Installation verlangen.
+
+Die Lizenzen der enthaltenen Bestandteile stehen auf der Seite Releases in einer eigenen Datei, `EntropyTuner-Qt6-v…-Android-Licenses.zip`.
 
 ## 2. Der Bildschirm
 

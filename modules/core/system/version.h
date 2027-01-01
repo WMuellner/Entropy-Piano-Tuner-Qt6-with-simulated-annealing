@@ -23,12 +23,12 @@
 // Define the version of the entropy tuner program
 #define EPT_VERSION_MAJOR      2
 #define EPT_VERSION_MINOR      6
-#define EPT_VERSION_PATCH      0
+#define EPT_VERSION_PATCH      1
 
-#define EPT_VERSION_STRING     "2.6.0"
+#define EPT_VERSION_STRING     "2.6.1"
 
 // The rolling version is an integer that increments with each published verion
-#define EPT_VERSION_ROLLING    35
+#define EPT_VERSION_ROLLING    36
 
 
 // define the version of the dependencies

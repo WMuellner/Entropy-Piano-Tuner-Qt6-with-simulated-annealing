@@ -1,3 +1,12 @@
+entropypianotuner (2.6.1) stable; urgency=medium
+
+  * Fixed: Selecting a key could play its sound although the speaker was
+    switched off, noticed on Android. Sounds of keys selected while the speaker
+    is off are no longer played after it has been switched on again
+  * Android: The app is offered as an APK file, see docs/ANDROID.md
+
+ -- Walter Müllner (based on Haye Hinrichsen)  Fri, 01 Jan 2027
+
 entropypianotuner (2.6.0) stable; urgency=medium
 
   * The entropy and the figures for fifths, octaves and curve roughness are

@@ -70,7 +70,7 @@ Why it is faster is explained in [ALGORITHMS.md, section 1.4](docs/ALGORITHMS.md
 
 ## Download
 
-For Windows (64 bit), the program is offered as a ZIP file under [Releases](https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/releases). Extract it completely and start `entropypianotuner.exe`; Qt does not need to be installed. On other systems, build the program yourself.
+For Windows (64 bit), the program is offered as a ZIP file under [Releases](https://github.com/WMuellner/Entropy-Piano-Tuner-Qt6-with-simulated-annealing/releases). Extract it completely and start `entropypianotuner.exe`; Qt does not need to be installed. For Android phones there is an APK file from version 2.6.1 on, see [ANDROID.md](docs/ANDROID.md). On other systems, build the program yourself.
 
 ## Quick start
 
@@ -90,7 +90,7 @@ The libraries Qwt and qtmidi are not part of this repository. The setup scripts 
 
 ## Platforms
 
-The extensions of this project were built and used under **Windows** (Qt 6.12, MinGW-w64). The original project also supports other platforms, but there is no confirmed build of this continuation for them yet. An Android app is in progress and has not been published yet, see [ANDROID.md](docs/ANDROID.md).
+The extensions of this project were built and used under **Windows** (Qt 6.12, MinGW-w64). The original project also supports other platforms, but apart from Android there is no confirmed build of this continuation for them yet. The Android app has so far been tried on a Samsung Galaxy A52 with Android 14, see [ANDROID.md](docs/ANDROID.md).
 
 ## Known limitations
 

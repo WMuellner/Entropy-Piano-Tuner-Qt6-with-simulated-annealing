@@ -19,6 +19,7 @@
 
 #include "synthesizer.h"
 #include "hammerknock.h"
+#include "../audiointerface.h"
 
 #include "../../system/log.h"
 #include "../../math/mathtools.h"
@@ -243,6 +244,11 @@ void Synthesizer::playSound (const int keynumber,
 //	LogI("Synthesizer::playSound: key=%d, freq=%f, vol=%f, keys=%d, sr=%d, ch=%d", keynumber, frequency, volume, mNumberOfKeys, mSampleRate, mChannels);
 
     if (frequency <= 0 or volume <= 0 or mNumberOfKeys == 0) return;
+
+    // No new sounds while the speaker is muted, otherwise they would be queued
+    // and could be heard later when the speaker is switched on again
+    if (mAudioInterface and mAudioInterface->isSuspended()) return;
+
     Tone tone;
     tone.keynumber = keynumber;
     tone.frequency = frequency;

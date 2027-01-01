@@ -108,6 +108,11 @@ void AudioPlayerForQt::start() {
       return;
     }
   }
+  // While muted the sink stays silent, even a short start would be audible.
+  // suspendChanged() starts it as soon as the speaker is switched on again.
+  if (isSuspended()) {
+    return;
+  }
   if (mAudioSink->state() == QAudio::StoppedState) {
     mAudioSink->start(&mPCMDevice);
   } else if (mAudioSink->state() == QAudio::IdleState) {
@@ -115,9 +120,6 @@ void AudioPlayerForQt::start() {
     mAudioSink->start(&mPCMDevice);
   } else if (mAudioSink->state() == QAudio::SuspendedState) {
     mAudioSink->resume();
-  }
-  if (isSuspended()) {
-    mAudioSink->suspend();
   }
 }
 
@@ -135,7 +137,7 @@ void AudioPlayerForQt::suspendChanged(bool v) {
     if (v) {
       mAudioSink->suspend();
     } else {
-      mAudioSink->resume();
+      start();
     }
   }
 }

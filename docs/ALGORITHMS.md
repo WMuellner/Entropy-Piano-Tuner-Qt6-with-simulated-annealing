@@ -356,7 +356,7 @@ In these measurements a lower entropy did **not** mean that fifths and octaves b
 
 - *Measure pitch* has been tested on a real piano with A4 at about 429 Hz, which is about 44 cents below 440 Hz. Larger deviations have only been checked with artificial piano tones so far.
 - While recording, the program compares flat strings with the neighbouring keys already recorded. This has been checked with piano recordings from the internet that were detuned artificially, but not on a real piano yet.
-- The noise filter for tuning has been checked with piano recordings and noises from the internet, but not on a real piano yet.
+- The noise filter for tuning has been checked with piano recordings and noises from the internet, on a real piano only briefly so far.
 - `.ept` files saved with the algorithm *Standard tunings* cannot be opened in version 2.2.0 and earlier versions.
 - The *Quality* bar and the hint "2 pitches" in recording mode have been checked with a few recordings. So far, red has only occurred with artificial tones.
 - The new translations have not been checked by native speakers yet.
